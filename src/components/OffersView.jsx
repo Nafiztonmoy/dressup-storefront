@@ -44,6 +44,9 @@ export default function OffersView({
     .map((id) => catalogById[id])
     .filter(Boolean);
   const bogoProducts = (offers.bogo || []).map((id) => catalogById[id]).filter(Boolean);
+  const comboSingleProducts = (offers.comboProducts || [])
+    .map((id) => catalogById[id])
+    .filter(Boolean);
   const clearProducts = (offers.clear || []).map((id) => catalogById[id]).filter(Boolean);
   const shortProducts = (offers.short || [])
     .map((item) => ({ ...item, product: catalogById[item.id] }))
@@ -132,19 +135,43 @@ export default function OffersView({
           </section>
         )}
 
-        {/* Curated Combos */}
+        {/* Curated Combos & CSV Combo Packs */}
         {show('combo') && (
-          <section>
-            <div className="mb-6">
-              <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B223C] font-semibold">
-                {isBn ? 'একসাথে কিনুন, বেশি বাঁচান' : 'Bundle & Save'}
-              </span>
-              <h2 className="font-editorial text-3xl font-semibold text-[#1E1815]">
-                {isBn ? 'নির্বাচিত কম্বো সেট' : 'Curated Combos'}
-              </h2>
-            </div>
+          <section className="space-y-8">
+            <div>
+              <div className="mb-6">
+                <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B223C] font-semibold">
+                  {isBn ? 'একসাথে কিনুন, বেশি বাঁচান' : 'Bundle & Save'}
+                </span>
+                <h2 className="font-editorial text-3xl font-semibold text-[#1E1815]">
+                  {isBn ? 'কম্বো প্যাক ও বাস্কেট অফার' : 'Combo Packs & Basket Offers'}
+                </h2>
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {comboSingleProducts.length > 0 && (
+                <div className="mb-8">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#6B5E57] mb-3.5">
+                    {isBn ? 'ক্যাটালগ কম্বো অফার' : 'Ready-Made Combo Deals'}
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3.5 sm:gap-4">
+                    {comboSingleProducts.map((p) => (
+                      <ProductCard
+                        key={p.id}
+                        product={p}
+                        offers={offers}
+                        lang={lang}
+                        isWished={wishlist.has(p.id)}
+                        onToggleWish={onToggleWish}
+                        onQuickAdd={onQuickAdd}
+                        onOpenQuickView={onOpenQuickView}
+                        onOpenProduct={onOpenProduct}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {offers.combos.map((combo) => {
                 const prods = combo.items.map((id) => catalogById[id]).filter(Boolean);
                 const regularTotal = prods.reduce((s, p) => s + p.price, 0);
@@ -218,6 +245,7 @@ export default function OffersView({
                   </div>
                 );
               })}
+              </div>
             </div>
           </section>
         )}

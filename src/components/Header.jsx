@@ -388,7 +388,7 @@ export default function Header({
                           {isBn ? item.badgeBn : item.badgeEn}
                         </span>
                         <img
-                          src={imgSrc(item.img)}
+                          src={imgSrc((item.productId && catalogById[item.productId]?.img) || item.img)}
                           alt={item.en}
                           className="w-11 h-11 rounded-lg object-cover border border-black/10 group-hover:scale-105 transition-transform duration-300"
                         />
@@ -771,7 +771,7 @@ export default function Header({
                           className="w-full p-3 rounded-xl bg-white border border-[#E5DDD2] text-left flex items-center gap-3"
                         >
                           <img
-                            src={imgSrc(item.img)}
+                            src={imgSrc((item.productId && catalogById[item.productId]?.img) || item.img)}
                             alt={item.en}
                             className="w-11 h-11 rounded-lg object-cover shrink-0"
                           />

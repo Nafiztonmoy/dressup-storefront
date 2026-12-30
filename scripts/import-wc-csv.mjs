@@ -147,9 +147,10 @@ for (const r of data) {
   }
 }
 
-function classifyDeptAndCat(catsRaw, name, brand) {
+function classifyDeptAndCat(catsRaw, tagsRaw, name, brand) {
   const cats = decodeHtml(catsRaw);
   const lc = cats.toLowerCase();
+  const lt = decodeHtml(tagsRaw || '').toLowerCase();
   const ln = name.toLowerCase();
   const lb = brand.toLowerCase();
 
@@ -161,8 +162,18 @@ function classifyDeptAndCat(catsRaw, name, brand) {
     return { dept: 'men', category: 'Panjabi' };
   }
 
-  // 2. Women
-  if (lc.includes("women's clothing")) {
+  // 2. Women (explicit Women's Clothing OR OFFERS-only Dress Up apparel)
+  const isOffersOnly = lc.split(',').every((c) => !c.trim() || c.trim() === 'offers');
+  const looksWomenApparel =
+    lc.includes("women's clothing") ||
+    (isOffersOnly &&
+      (lb === 'dress up' ||
+        lt.includes('new arrivals in dress up') ||
+        /\b(saree|dupatta|orna|shrug|co-?ords?|kurti|tunic|salwar|skd|kaftan|shawl|frock|midi|gown|indian catelogue|boutique collection|unstitched)\b/i.test(
+          name
+        )));
+
+  if (looksWomenApparel) {
     let category = 'Three piece';
     if (lc.includes('saree') || /\bsaree\b/i.test(name)) category = 'Saree';
     else if (lc.includes('co-ord') || /co-?ords?/i.test(name)) category = 'Co-ords';
@@ -170,9 +181,9 @@ function classifyDeptAndCat(catsRaw, name, brand) {
     else if (lc.includes('kaftan') || /\bkaftan\b/i.test(name)) category = 'Kaftan';
     else if (lc.includes('pant') || lc.includes('palazzo') || /\bpant\b/i.test(name)) category = 'Pant';
     else if (lc.includes('midi') || lc.includes('frock') || /\b(midi|frock|gown)\b/i.test(name)) category = 'Midi & frock';
-    else if (lc.includes('kurti') || /\bkurti\b/i.test(name)) category = 'Kurti';
+    else if (lc.includes('kurti') || /\b(kurti|tunic)\b/i.test(name)) category = 'Kurti';
     else if (lc.includes('tops') || /\btops?\b/i.test(name)) category = 'Tops';
-    else if (lc.includes('dupatta') || /\bdupatta\b/i.test(name)) category = 'Three piece';
+    else if (lc.includes('dupatta') || /\b(dupatta|shawl|skd|salwar|catelogue)\b/i.test(name)) category = 'Three piece';
     else category = 'Three piece';
     return { dept: 'women', category };
   }
@@ -187,8 +198,14 @@ function classifyDeptAndCat(catsRaw, name, brand) {
     return { dept: 'natural', category };
   }
 
-  // 4. Food & Pantry (Yummy / Organic Groceries)
-  if (lc.includes('organic groceries') || lb.includes('yummy')) {
+  // 4. Food & Pantry (Yummy / Organic Groceries / Home Made Snacks)
+  if (
+    lc.includes('organic groceries') ||
+    lc.includes('home made snacks') ||
+    lc.includes('homemade snacks') ||
+    lb.includes('yummy') ||
+    lt.includes('yummy')
+  ) {
     let category = 'Spices & masala';
     if (/honey|মধু/i.test(ln) || lc.includes('honey')) category = 'Honey';
     else if (/ghee|oil|ঘি|তেল/i.test(ln) || lc.includes('ghee')) category = 'Ghee & oil';
@@ -197,7 +214,7 @@ function classifyDeptAndCat(catsRaw, name, brand) {
     else if (/shutki|dry fish|dried fish/i.test(ln)) category = 'Dried fish';
     else if (/rice|lentil|dal|pea|chola/i.test(ln)) category = 'Rice & lentils';
     else if (/granola|oat|cereal|breakfast/i.test(ln)) category = 'Breakfast & cereals';
-    else if (/cookie|toast|cake|snack|chips|biscuit/i.test(ln)) category = 'Homemade snacks';
+    else if (/cookie|toast|cake|snack|chips|biscuit/i.test(ln) || lc.includes('snacks')) category = 'Homemade snacks';
     return { dept: 'food', category };
   }
 
@@ -209,15 +226,21 @@ function classifyDeptAndCat(catsRaw, name, brand) {
     return { dept: 'decor', category };
   }
 
-  // 6. Beauty (Beautiva — Skincare, Makeup, Hair, Fragrance, Mom & Baby)
-  if (
+  // 6. Beauty (Beautiva — Skincare, Makeup, Hair, Fragrance, Mom & Baby + OFFERS-only cosmetics)
+  const looksBeauty =
     lc.includes('international beauty') ||
     lc.includes('makeup') ||
     lc.includes('hair care') ||
     lc.includes('targeted treatments') ||
     lc.includes('fragrance') ||
-    lc.includes('mom & baby')
-  ) {
+    lc.includes('mom & baby') ||
+    lt.includes('beautiva') ||
+    (isOffersOnly &&
+      /\b(shampoo|conditioner|lipstick|lip balm|serum|cleanser|sunscreen|sunblock|lotion|moisturi[sz]er|face wash|cream|eyeliner|foundation|mascara|guerniss|pantene|sunsilk|tresemm[eé]|wokali|skino|cosrx|cerave|nivea)\b/i.test(
+        `${name} ${brand}`
+      ));
+
+  if (looksBeauty) {
     let category = 'Moisturisers';
     if (lc.includes('sun') || /sunscreen|sunblock|spf|sun milk|sun gel|sun cream/i.test(ln)) category = 'Sun protection';
     else if (lc.includes('cleanser') || /cleanser|face wash|facewash|micellar|scrub/i.test(ln)) category = 'Cleansers';
@@ -292,6 +315,7 @@ const SUB_BRAND = {
 
 const catalog = [];
 const details = {};
+const csvOfferMeta = {}; // Exact CSV-driven offer metadata per wc-id
 let skippedNoImg = 0;
 let skippedNoPrice = 0;
 
@@ -341,7 +365,8 @@ for (const r of data) {
 
   const rawBrand = decodeHtml((r[iBrands] || '').split(',')[0]?.trim() || '');
   const catsRaw = r[iCats] || '';
-  const { dept, category } = classifyDeptAndCat(catsRaw, name, rawBrand);
+  const tagsRaw = r[iTags] || '';
+  const { dept, category } = classifyDeptAndCat(catsRaw, tagsRaw, name, rawBrand);
   const brand = rawBrand || SUB_BRAND[dept];
 
   // Parse pricing & variations
@@ -474,6 +499,25 @@ for (const r of data) {
   };
 
   const lcCats = decodeHtml(catsRaw).toLowerCase();
+  const lcTags = decodeHtml(tagsRaw).toLowerCase();
+  const offerTextBlob = `${sku} ${name} ${lcTags} ${shortText}`.toLowerCase();
+  const expMatch = `${shortText} ${descText}`.match(
+    /expir(?:e|y)\s*(?:date)?\s*[:\-]?\s*([0-9]{4}[-\/][0-9]{1,2}[-\/][0-9]{1,2}|[0-9]{1,2}[-\/][0-9]{1,2}[-\/][0-9]{2,4})/i
+  );
+  csvOfferMeta[id] = {
+    isOfferCat: lcCats.split(',').some((c) => c.trim() === 'offers'),
+    isBogo:
+      lcTags.includes('buy 1 get 1') ||
+      /buy\s*1\s*,?\s*get\s*1|buy1-get|1\s*\+\s*1\s*=/i.test(offerTextBlob),
+    isComboProduct:
+      /^combo\s*\d+/i.test(name) ||
+      /^buy1-get/i.test(sku) ||
+      lcTags.includes('buy 1 get 1/combo'),
+    isYearEnd: lcTags.includes('year end sale'),
+    isClearanceTag: lcTags.includes('clearance'),
+    expireDate: expMatch ? expMatch[1] : null,
+  };
+
   const tags = [];
   if (lcCats.includes('hand embroidery') || /\b(he |hand embroid|hand work|h\/w|katha)\b/i.test(name)) {
     tags.push('emb');
@@ -543,77 +587,92 @@ womenInStock.slice(0, 18).forEach((p) => {
   if (!p.tags.includes('new')) p.tags.push('new');
 });
 
-// Build fresh Offers mapped to REAL in-stock products from this WooCommerce catalog!
-const inStockPool = (dept) => catalog.filter((p) => p.dept === dept && !p.outOfStock && !p.hasVariants);
-const inStockAny = (dept) => catalog.filter((p) => p.dept === dept && !p.outOfStock);
+// Build 100% CSV-DRIVEN Offers — EVERY item comes from actual CSV tags, OFFERS category, or real CSV sale prices!
+const byId = Object.fromEntries(catalog.map((p) => [p.id, p]));
 
-const flashPicks = [
-  ...inStockPool('beauty').slice(0, 2),
-  ...inStockPool('food').slice(0, 1),
-  ...inStockPool('home').slice(0, 2),
-  ...inStockPool('natural').slice(0, 1),
-];
+// 1. BUY 1 GET 1 FREE: Exact CSV items tagged "buy 1 get 1" / "buy 1 get 1/combo" / "BUY 1, GET 1" / "1+1 ="
+const bogoPicks = catalog
+  .filter((p) => csvOfferMeta[p.id]?.isBogo)
+  .sort((a, b) => Number(a.outOfStock) - Number(b.outOfStock))
+  .map((p) => p.id);
+
+// 2. FEATURED OFFERS / FLASH DEALS: Real CSV "OFFERS" category (in-stock) + highest real CSV % discounts (using EXACT CSV price — zero fake discounts!)
+const topRealDiscounts = catalog
+  .filter((p) => !p.outOfStock && p.oldPrice && p.oldPrice > p.price && !bogoPicks.includes(p.id))
+  .sort((a, b) => (b.oldPrice - b.price) / b.oldPrice - (a.oldPrice - a.price) / a.oldPrice);
+
+const offerCatInStock = catalog.filter(
+  (p) => !p.outOfStock && csvOfferMeta[p.id]?.isOfferCat && !bogoPicks.includes(p.id)
+);
+
+const flashList = [];
+const seenFlash = new Set();
+for (const p of [...topRealDiscounts.slice(0, 6), ...offerCatInStock.slice(0, 8)]) {
+  if (!seenFlash.has(p.id) && flashList.length < 12) {
+    seenFlash.add(p.id);
+    flashList.push(p);
+  }
+}
 const flash = {};
-for (const p of flashPicks) {
-  flash[p.id] = Math.max(50, Math.round((p.price * 0.82) / 5) * 5);
+for (const p of flashList) {
+  flash[p.id] = p.price; // Exact real CSV price!
 }
 
-const bogoPicks = [
-  ...inStockPool('natural').slice(1, 3),
-  ...inStockPool('beauty').slice(2, 4),
-  ...inStockPool('home').slice(2, 4),
-].map((p) => p.id);
+// 3. CURATED COMBOS:
+//    (a) Exact CSV standalone Combo products (Combo 1/2/3 Henna & Nail Color, Buy COSRX get Shampoo & Shower Gel)
+const comboProducts = catalog
+  .filter((p) => csvOfferMeta[p.id]?.isComboProduct)
+  .sort((a, b) => Number(a.outOfStock) - Number(b.outOfStock))
+  .map((p) => p.id);
 
-const pickIds = (arr, n) => arr.slice(0, n).map((p) => p.id);
+//    (b) Real CSV "Year End Sale & Basket Offer" in-stock bundles
+const yearEndInStock = catalog.filter((p) => !p.outOfStock && csvOfferMeta[p.id]?.isYearEnd);
+const yearEndFood = yearEndInStock.filter((p) => p.dept === 'food').slice(0, 4).map((p) => p.id);
+const yearEndBeauty = yearEndInStock.filter((p) => p.dept === 'beauty').slice(0, 4).map((p) => p.id);
+
 const comboSpecs = [
   {
-    id: 'combo-1',
-    en: 'Artisanal Pantry Basket',
-    bn: 'প্যান্ট্রি ও নাশতার ঝুড়ি',
-    items: pickIds(inStockAny('food'), 3),
+    id: 'combo-yearend-pantry',
+    en: 'Year End Pantry Basket Offer',
+    bn: 'ইয়ার এন্ড প্যান্ট্রি বাস্কেট অফার',
+    items: yearEndFood,
   },
   {
-    id: 'combo-2',
-    en: 'Glow & Sun-Safe Kit',
-    bn: 'গ্লো ও সান-সেফ কিট',
-    items: pickIds(inStockPool('beauty').slice(4), 3),
-  },
-  {
-    id: 'combo-3',
-    en: 'Herbayur Botanical Ritual',
-    bn: 'হার্বায়ুর ভেষজ রিচুয়াল',
-    items: pickIds(inStockAny('natural'), 3),
-  },
-  {
-    id: 'combo-4',
-    en: 'Smart Kitchen Starter',
-    bn: 'স্মার্ট রান্নাঘর সেট',
-    items: pickIds(inStockPool('home').slice(4), 3),
+    id: 'combo-yearend-beauty',
+    en: 'Year End Beauty Basket Offer',
+    bn: 'ইয়ার এন্ড বিউটি বাস্কেট অফার',
+    items: yearEndBeauty,
   },
 ];
 
-const byId = Object.fromEntries(catalog.map((p) => [p.id, p]));
 const combos = comboSpecs
   .filter((c) => c.items.length >= 2)
   .map((c) => {
     const regSum = c.items.reduce((s, id) => s + (byId[id]?.price || 0), 0);
-    return { ...c, price: Math.round((regSum * 0.85) / 10) * 10 };
+    return { ...c, price: Math.round((regSum * 0.9) / 10) * 10 };
   });
 
-const clear = catalog
-  .filter((p) => !p.outOfStock && p.oldPrice && p.oldPrice > p.price)
-  .slice(0, 8)
-  .map((p) => p.id);
+// 4. CLEARANCE & ON SALE: Real CSV "cosmetic clearance sale" tagged items + real CSV Sale Price items (no duplicates from flash!)
+const csvClearanceTagged = catalog.filter((p) => csvOfferMeta[p.id]?.isClearanceTag);
+const clearSet = new Set();
+const clear = [];
+for (const p of [...topRealDiscounts.filter((x) => !seenFlash.has(x.id)).slice(0, 12), ...csvClearanceTagged]) {
+  if (!clearSet.has(p.id) && clear.length < 20) {
+    clearSet.add(p.id);
+    clear.push(p.id);
+  }
+}
 
-const shortPool = [...inStockPool('food').slice(3, 6), ...inStockPool('beauty').slice(7, 9)];
-const shortDates = ['2027-01-25', '2027-02-10', '2027-02-20', '2027-03-15', '2027-03-31'];
-const short = shortPool.map((p, idx) => ({
-  id: p.id,
-  price: Math.max(50, Math.round((p.price * 0.78) / 5) * 5),
-  bestBefore: shortDates[idx % shortDates.length],
-}));
+// 5. EXPIRY / BEST-BEFORE DEALS: Only products that ACTUALLY list an Expire Date in the CSV!
+const short = catalog
+  .filter((p) => csvOfferMeta[p.id]?.expireDate)
+  .map((p) => ({
+    id: p.id,
+    price: p.price,
+    bestBefore: csvOfferMeta[p.id].expireDate,
+  }));
 
-const offers = { flash, bogo: bogoPicks, combos, clear, short };
+const offers = { flash, bogo: bogoPicks, comboProducts, combos, clear, short };
 
 fs.writeFileSync(path.join(appDir, 'src/data/catalog.json'), JSON.stringify(catalog), 'utf8');
 fs.writeFileSync(path.join(appDir, 'src/data/offers.json'), JSON.stringify(offers, null, 2), 'utf8');
