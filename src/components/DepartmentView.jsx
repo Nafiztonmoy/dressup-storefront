@@ -99,7 +99,7 @@ export default function DepartmentView({
     return [...baseProducts, ...catalog.filter((p) => !seen.has(p.id))].slice(0, 24);
   }, [baseProducts, catalog]);
 
-  const visibleSlots = 4;
+  const visibleSlots = 3;
   const maxSlideIdx = Math.max(0, bannerShowcase.length - visibleSlots);
 
   useEffect(() => {
@@ -470,10 +470,10 @@ export default function DepartmentView({
     <div className="pb-20 lg:pb-12">
       {/* Department Editorial Header with Smooth Live Sliding Product Showcase on the Right */}
       <div className="bg-gradient-to-r from-[#F6EFE5] via-[#FAF7F2] to-[#F3E9DD] text-[#1E1815] border-b border-[#E5DDD2] overflow-hidden">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             {/* Left: Breadcrumb, Title & Tagline */}
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-4">
               <div className="flex items-center gap-1.5 text-xs text-[#6B5E57] mb-2">
                 <button
                   type="button"
@@ -542,43 +542,13 @@ export default function DepartmentView({
               </div>
             </div>
 
-            {/* Right: Smooth Auto-Sliding Large Visual Lookbook Strip (Pure photos, zero price/text clutter!) */}
+            {/* Right: Extra-Large Pure Photo Slider (No heading text — bold editorial visual frames!) */}
             {bannerShowcase.length > 0 && (
               <div
-                className="lg:col-span-7"
+                className="lg:col-span-8 relative group/slider"
                 onMouseEnter={() => setBannerPaused(true)}
                 onMouseLeave={() => setBannerPaused(false)}
               >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8B223C]">
-                    {isBn
-                      ? `লুকবুক প্রিভিউ · ${bannerIdx + 1} / ${bannerShowcase.length}`
-                      : `Collection Lookbook · ${bannerIdx + 1} / ${bannerShowcase.length}`}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setBannerIdx((prev) => (prev <= 0 ? maxSlideIdx : prev - 1))
-                      }
-                      aria-label="Previous featured products"
-                      className="w-7 h-7 rounded-full bg-white/90 border border-[#DDD3C5] hover:bg-[#1E1815] hover:text-white hover:border-[#1E1815] flex items-center justify-center text-[#1E1815] transition-all duration-200 cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setBannerIdx((prev) => (prev >= maxSlideIdx ? 0 : prev + 1))
-                      }
-                      aria-label="Next featured products"
-                      className="w-7 h-7 rounded-full bg-white/90 border border-[#DDD3C5] hover:bg-[#1E1815] hover:text-white hover:border-[#1E1815] flex items-center justify-center text-[#1E1815] transition-all duration-200 cursor-pointer"
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
                 <div className="overflow-hidden rounded-2xl">
                   <div
                     className="flex transition-transform duration-800 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
@@ -589,35 +559,51 @@ export default function DepartmentView({
                     {bannerShowcase.map((item) => (
                       <div
                         key={item.id}
-                        className="w-1/3 sm:w-1/4 shrink-0 pr-3"
+                        className="w-1/2 sm:w-1/3 shrink-0 pr-3.5"
                       >
                         <button
                           type="button"
                           onClick={() => onOpenProduct(item)}
                           title={item.name}
-                          className="group relative block w-full aspect-[3/3.7] rounded-2xl overflow-hidden border-2 border-white shadow-md shadow-[#1E1815]/8 bg-white transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-xl cursor-pointer"
+                          className="group relative block w-full aspect-[4/4.5] rounded-2xl overflow-hidden border-2 border-white shadow-lg shadow-[#1E1815]/10 bg-white transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-xl cursor-pointer"
                         >
                           <img
                             src={imgSrc(item.img)}
                             alt={item.name}
                             loading="lazy"
-                            className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-108 ${
+                            className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-106 ${
                               item.square
-                                ? 'object-contain bg-white p-2'
+                                ? 'object-contain bg-white p-2.5'
                                 : 'object-cover object-top'
                             }`}
                           />
-                          {/* Subtle hover-only editorial caption (clean photo at rest!) */}
-                          <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-[#1E1815]/75 via-[#1E1815]/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-left">
-                            <p className="text-[10px] font-medium text-white line-clamp-1">
-                              {item.category}
-                            </p>
-                          </div>
                         </button>
                       </div>
                     ))}
                   </div>
                 </div>
+
+                {/* Subtle edge arrows on hover (zero text clutter above photos!) */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setBannerIdx((prev) => (prev <= 0 ? maxSlideIdx : prev - 1))
+                  }
+                  aria-label="Previous featured products"
+                  className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/90 border border-[#DDD3C5] shadow-md items-center justify-center text-[#1E1815] opacity-0 group-hover/slider:opacity-100 hover:bg-[#1E1815] hover:text-white transition-all duration-200 cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setBannerIdx((prev) => (prev >= maxSlideIdx ? 0 : prev + 1))
+                  }
+                  aria-label="Next featured products"
+                  className="hidden sm:flex absolute right-5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/90 border border-[#DDD3C5] shadow-md items-center justify-center text-[#1E1815] opacity-0 group-hover/slider:opacity-100 hover:bg-[#1E1815] hover:text-white transition-all duration-200 cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
             )}
           </div>
