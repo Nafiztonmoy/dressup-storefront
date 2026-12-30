@@ -50,9 +50,13 @@ function parseCSV(text) {
 
 function decodeHtml(str) {
   return String(str || '')
+    .replace(/\\r\\n|\\n|\\r/g, '\n')
+    .replace(/\\t/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')
     .replace(/&#039;|&#39;|&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&nbsp;/g, ' ')
@@ -62,12 +66,14 @@ function decodeHtml(str) {
 function stripHtml(html) {
   return decodeHtml(
     String(html || '')
+      .replace(/\\r\\n|\\n|\\r/g, '\n')
       .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<\/p>|<\/li>|<\/h[1-6]>|<\/tr>/gi, '\n')
+      .replace(/<\/p>|<\/li>|<\/h[1-6]>|<\/tr>|<\/div>/gi, '\n')
       .replace(/<[^>]+>/g, ' ')
   )
     .replace(/[ \t]+/g, ' ')
-    .replace(/\n\s*\n+/g, '\n')
+    .replace(/\s*\n\s*/g, '\n')
+    .replace(/\n{2,}/g, '\n')
     .trim();
 }
 
