@@ -6,7 +6,6 @@ import {
   Sun,
   Moon,
   ShoppingBag,
-  ChevronLeft,
   ChevronRight,
   RotateCcw,
 } from 'lucide-react';
@@ -69,9 +68,6 @@ export default function DepartmentView({
   const [routinePicks, setRoutinePicks] = useState({});
   const [showRoutine, setShowRoutine] = useState(route.sub === 'routine');
 
-  const [bannerIdx, setBannerIdx] = useState(0);
-  const [bannerPaused, setBannerPaused] = useState(false);
-
   // Sync sub when route changes
   useEffect(() => {
     setSelectedSub(route.sub === 'routine' ? 'all' : route.sub || 'all');
@@ -83,7 +79,6 @@ export default function DepartmentView({
     setSelConcerns([]);
     setOnSaleOnly(false);
     setSortBy('featured');
-    setBannerIdx(0);
   }, [route.dept, route.sub, route.query, route.view]);
 
   const baseProducts = useMemo(() => {
@@ -91,24 +86,8 @@ export default function DepartmentView({
     return catalog.filter((p) => p.dept === deptObj.id);
   }, [catalog, isSearch, route.query, deptObj]);
 
-  // Smooth rotating showcase pool for the right side of every Department Header
-  // Uses the department's real products (and supplements with full 333 catalog if < 4 items, e.g. Men)
-  const bannerShowcase = useMemo(() => {
-    if (baseProducts.length >= 4) return baseProducts;
-    const seen = new Set(baseProducts.map((p) => p.id));
-    return [...baseProducts, ...catalog.filter((p) => !seen.has(p.id))].slice(0, 24);
-  }, [baseProducts, catalog]);
-
-  const visibleSlots = 3;
-  const maxSlideIdx = Math.max(0, bannerShowcase.length - visibleSlots);
-
-  useEffect(() => {
-    if (bannerPaused || maxSlideIdx === 0) return;
-    const t = setInterval(() => {
-      setBannerIdx((prev) => (prev >= maxSlideIdx ? 0 : prev + 1));
-    }, 2800);
-    return () => clearInterval(t);
-  }, [bannerPaused, maxSlideIdx]);
+  const bannerImg = isSearch ? 'hd/craft-dhaka.jpg' : deptObj.heroImg;
+  const isPortraitBanner = deptObj?.id === 'women' || deptObj?.id === 'men';
 
   // Available facet values from baseProducts
   const availableSizes = useMemo(() => {
@@ -468,12 +447,12 @@ export default function DepartmentView({
 
   return (
     <div className="pb-20 lg:pb-12">
-      {/* Department Editorial Header with Smooth Live Sliding Product Showcase on the Right */}
+      {/* Department Editorial Header with Crisp Static HD Editorial Photo */}
       <div className="bg-gradient-to-r from-[#F6EFE5] via-[#FAF7F2] to-[#F3E9DD] text-[#1E1815] border-b border-[#E5DDD2] overflow-hidden">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
             {/* Left: Breadcrumb, Title & Tagline */}
-            <div className="lg:col-span-4">
+            <div className="lg:col-span-5">
               <div className="flex items-center gap-1.5 text-xs text-[#6B5E57] mb-2">
                 <button
                   type="button"
@@ -509,7 +488,7 @@ export default function DepartmentView({
                   : deptObj.nameEn}
               </h1>
               {!isSearch && (
-                <p className="text-sm text-[#574B44] mt-1.5 max-w-md leading-relaxed">
+                <p className="text-sm text-[#574B44] mt-2 max-w-md leading-relaxed">
                   {isBn ? deptObj.taglineBn : deptObj.taglineEn}
                 </p>
               )}
@@ -542,70 +521,18 @@ export default function DepartmentView({
               </div>
             </div>
 
-            {/* Right: Extra-Large Pure Photo Slider (No heading text — bold editorial visual frames!) */}
-            {bannerShowcase.length > 0 && (
-              <div
-                className="lg:col-span-8 relative group/slider"
-                onMouseEnter={() => setBannerPaused(true)}
-                onMouseLeave={() => setBannerPaused(false)}
-              >
-                <div className="overflow-hidden rounded-2xl">
-                  <div
-                    className="flex transition-transform duration-800 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-                    style={{
-                      transform: `translate3d(-${(bannerIdx * 100) / visibleSlots}%, 0, 0)`,
-                    }}
-                  >
-                    {bannerShowcase.map((item) => (
-                      <div
-                        key={item.id}
-                        className="w-1/2 sm:w-1/3 shrink-0 pr-3.5"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => onOpenProduct(item)}
-                          title={item.name}
-                          className="group relative block w-full aspect-[4/4.5] rounded-2xl overflow-hidden border-2 border-white shadow-lg shadow-[#1E1815]/10 bg-white transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-xl cursor-pointer"
-                        >
-                          <img
-                            src={imgSrc(item.img)}
-                            alt={item.name}
-                            loading="lazy"
-                            className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-106 ${
-                              item.square
-                                ? 'object-contain bg-white p-2.5'
-                                : 'object-cover object-top'
-                            }`}
-                          />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Subtle edge arrows on hover (zero text clutter above photos!) */}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setBannerIdx((prev) => (prev <= 0 ? maxSlideIdx : prev - 1))
-                  }
-                  aria-label="Previous featured products"
-                  className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/90 border border-[#DDD3C5] shadow-md items-center justify-center text-[#1E1815] opacity-0 group-hover/slider:opacity-100 hover:bg-[#1E1815] hover:text-white transition-all duration-200 cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setBannerIdx((prev) => (prev >= maxSlideIdx ? 0 : prev + 1))
-                  }
-                  aria-label="Next featured products"
-                  className="hidden sm:flex absolute right-5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/90 border border-[#DDD3C5] shadow-md items-center justify-center text-[#1E1815] opacity-0 group-hover/slider:opacity-100 hover:bg-[#1E1815] hover:text-white transition-all duration-200 cursor-pointer"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+            {/* Right: One Bold Static HD Editorial Photograph (Aarong Flagship Look) */}
+            <div className="lg:col-span-7">
+              <div className="relative w-full h-[210px] sm:h-[260px] lg:h-[290px] rounded-2xl overflow-hidden border-2 border-white shadow-xl shadow-[#1E1815]/10 bg-[#EAE2D6]">
+                <img
+                  src={imgSrc(bannerImg)}
+                  alt={isSearch ? 'Dress Up Collection' : deptObj.nameEn}
+                  className={`w-full h-full object-cover ${
+                    isPortraitBanner ? 'object-[center_18%]' : 'object-center'
+                  }`}
+                />
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>

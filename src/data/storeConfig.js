@@ -46,7 +46,7 @@ export const DEPARTMENTS = [
     subBrand: 'Dress Up Atelier',
     taglineEn: 'Hand-embroidered heritage, festive sarees & everyday silhouettes',
     taglineBn: 'হাতের কাজের ঐতিহ্য, উৎসবের শাড়ি ও প্রতিদিনের পোশাক',
-    heroImg: 'hd/hero-1.jpg',
+    heroImg: 'hd/banner-women.jpg',
     tileImg: 'hd/hero-1.jpg',
     cats: [
       'New arrivals',
@@ -73,7 +73,7 @@ export const DEPARTMENTS = [
     subBrand: 'Beautiva',
     taglineEn: 'Curated international skincare & haircare, organized by concern',
     taglineBn: 'বিশ্বস্ত আন্তর্জাতিক স্কিন ও হেয়ার কেয়ার, ত্বকের প্রয়োজন অনুযায়ী',
-    heroImg: 'hd/world-beauty.jpg',
+    heroImg: 'hd/banner-beauty.jpg',
     tileImg: 'hd/world-beauty.jpg',
     cats: [
       'Sun protection',
@@ -121,8 +121,8 @@ export const DEPARTMENTS = [
     subBrand: 'China Bazaar',
     taglineEn: 'Thoughtful kitchenware, smart organizers & everyday tech essentials',
     taglineBn: 'স্মার্ট রান্নাঘরের সরঞ্জাম, অর্গানাইজার ও দৈনন্দিন গ্যাজেট',
-    heroImg: 'kitchen',
-    tileImg: 'kitchen',
+    heroImg: 'hd/banner-home.jpg',
+    tileImg: 'hd/banner-home.jpg',
     cats: [
       'Kitchen Utensils',
       'Organizers',
