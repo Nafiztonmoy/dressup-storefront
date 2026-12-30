@@ -188,10 +188,10 @@ export default function HeroSection({ lang, navigate }) {
                       key={s.id}
                       src={imgSrc(s.img)}
                       alt={s.titleEn}
-                      className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-800 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         active
                           ? 'opacity-100 scale-100 z-10'
-                          : 'opacity-0 scale-106 z-0 pointer-events-none'
+                          : 'opacity-0 scale-[1.03] z-0 pointer-events-none'
                       }`}
                     />
                   );
@@ -208,10 +208,10 @@ export default function HeroSection({ lang, navigate }) {
                         key={`${s.id}-accent`}
                         src={imgSrc(s.accentImg)}
                         alt="Craft highlight"
-                        className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-800 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           active
                             ? 'opacity-100 scale-100 z-10'
-                            : 'opacity-0 scale-108 z-0 pointer-events-none'
+                            : 'opacity-0 scale-[1.04] z-0 pointer-events-none'
                         }`}
                       />
                     );

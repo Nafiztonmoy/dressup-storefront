@@ -39,6 +39,7 @@ export default function Header({
   setSearchOpen,
 }) {
   const [megaDept, setMegaDept] = useState(null); // dept id, 'offers', or 'kids'
+  const [renderedPanel, setRenderedPanel] = useState('women'); // keeps content alive during smooth fade-out
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileActiveDept, setMobileActiveDept] = useState('women');
   const [query, setQuery] = useState('');
@@ -61,16 +62,18 @@ export default function Header({
 
   const handleEnterMenu = (id) => {
     clearTimeout(megaTimerRef.current);
+    if (id !== 'kids') setRenderedPanel(id);
     setMegaDept(id);
   };
 
   const handleLeaveHeader = () => {
     clearTimeout(megaTimerRef.current);
-    megaTimerRef.current = setTimeout(() => setMegaDept(null), 180);
+    megaTimerRef.current = setTimeout(() => setMegaDept(null), 160);
   };
 
   const searchResults = query.trim() ? searchCatalog(catalog, query).slice(0, 6) : [];
-  const activeDeptObj = DEPARTMENTS.find((d) => d.id === megaDept);
+  const isMegaOpen = Boolean(megaDept && megaDept !== 'kids');
+  const activeDeptObj = DEPARTMENTS.find((d) => d.id === renderedPanel);
   const mobileDeptObj = DEPARTMENTS.find((d) => d.id === mobileActiveDept);
 
   const handleSearchSubmit = (e) => {
@@ -189,14 +192,18 @@ export default function Header({
                   }`}
                 >
                   {isBn ? dept.shortBn : dept.shortEn}
-                  {(isActive || megaDept === dept.id) && (
-                    <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#8B223C] rounded-full" />
-                  )}
+                  <span
+                    className={`absolute bottom-0 left-3 right-3 h-[2px] bg-[#8B223C] rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isActive || megaDept === dept.id
+                        ? 'opacity-100 scale-x-100'
+                        : 'opacity-0 scale-x-0'
+                    }`}
+                  />
                 </button>
               );
             })}
 
-            {/* Kids — Hover / Click shows crisp "Coming Soon" popover */}
+            {/* Kids — Hover / Click shows silky smooth "Coming Soon" popover */}
             <div
               className="relative"
               onMouseEnter={() => handleEnterMenu('kids')}
@@ -205,36 +212,43 @@ export default function Header({
               <button
                 type="button"
                 onClick={() => setMegaDept((curr) => (curr === 'kids' ? null : 'kids'))}
-                className={`relative px-3 py-2 text-[13px] font-medium tracking-wide transition-colors cursor-pointer ${
+                className={`relative px-3 py-2 text-[13px] font-medium tracking-wide transition-colors duration-200 cursor-pointer ${
                   megaDept === 'kids'
                     ? 'text-[#8B223C]'
                     : 'text-[#1E1815] hover:text-[#8B223C]'
                 }`}
               >
                 {isBn ? 'শিশু' : 'Kids'}
-                {megaDept === 'kids' && (
-                  <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#8B223C] rounded-full" />
-                )}
+                <span
+                  className={`absolute bottom-0 left-3 right-3 h-[2px] bg-[#8B223C] rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    megaDept === 'kids' ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
+                  }`}
+                />
               </button>
 
-              {megaDept === 'kids' && (
-                <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 z-50 w-64">
-                  <div className="rounded-2xl bg-[#FAF7F2] border border-[#E5DDD2] shadow-2xl shadow-[#1E1815]/15 p-4 text-center">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#8B223C] text-white text-[10px] font-bold uppercase tracking-[0.18em]">
-                      <Sparkles className="w-3 h-3" />
-                      {isBn ? 'শীঘ্রই আসছে' : 'Coming Soon'}
-                    </span>
-                    <p className="font-editorial text-xl font-semibold text-[#1E1815] mt-2">
-                      {isBn ? 'ড্রেস আপ কিডস' : 'Dress Up Kids'}
-                    </p>
-                    <p className="text-xs text-[#6B5E57] mt-1 leading-relaxed">
-                      {isBn
-                        ? 'নরম কটন ও উৎসবের ছোটদের পোশাক শীঘ্রই আসছে।'
-                        : 'Soft breathable cottons & festive mini silhouettes — launching soon.'}
-                    </p>
-                  </div>
+              <div
+                aria-hidden={megaDept !== 'kids'}
+                className={`absolute left-1/2 -translate-x-1/2 top-full pt-2 z-50 w-64 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  megaDept === 'kids'
+                    ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto'
+                    : 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
+                }`}
+              >
+                <div className="rounded-2xl bg-[#FAF7F2] border border-[#E5DDD2] shadow-2xl shadow-[#1E1815]/15 p-4 text-center">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#8B223C] text-white text-[10px] font-bold uppercase tracking-[0.18em]">
+                    <Sparkles className="w-3 h-3" />
+                    {isBn ? 'শীঘ্রই আসছে' : 'Coming Soon'}
+                  </span>
+                  <p className="font-editorial text-xl font-semibold text-[#1E1815] mt-2">
+                    {isBn ? 'ড্রেস আপ কিডস' : 'Dress Up Kids'}
+                  </p>
+                  <p className="text-xs text-[#6B5E57] mt-1 leading-relaxed">
+                    {isBn
+                      ? 'নরম কটন ও উৎসবের ছোটদের পোশাক শীঘ্রই আসছে।'
+                      : 'Soft breathable cottons & festive mini silhouettes — launching soon.'}
+                  </p>
                 </div>
-              )}
+              </div>
             </div>
 
             {/* Offers & Deals Dropdown Trigger (BOGO, Flash Sale, Combos, Clearance, Short-Dated) */}
@@ -305,119 +319,28 @@ export default function Header({
           </div>
         </div>
 
-        {/* Desktop Editorial Department Mega-Menu */}
-        {activeDeptObj && (
-          <div
-            className="hidden lg:block absolute left-0 right-0 top-full z-50 bg-[#FAF7F2] border-b border-[#E5DDD2] shadow-2xl shadow-[#1E1815]/15"
-            onMouseEnter={() => clearTimeout(megaTimerRef.current)}
-            onMouseLeave={handleLeaveHeader}
-          >
-            <div className="max-w-[1380px] mx-auto px-8 py-7 grid grid-cols-12 gap-8">
-              <div className="col-span-5 border-r border-[#E5DDD2] pr-6">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B223C] font-semibold">
-                    {activeDeptObj.subBrand}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => navigate({ view: 'dept', dept: activeDeptObj.id, sub: 'all' })}
-                    className="text-xs font-semibold text-[#1E1815] hover:text-[#8B223C] flex items-center gap-1 cursor-pointer"
-                  >
-                    {isBn ? 'সব দেখুন' : 'View All'}
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                <h3 className="font-editorial text-2xl font-semibold text-[#1E1815] mb-1">
-                  {isBn ? activeDeptObj.nameBn : activeDeptObj.nameEn}
-                </h3>
-                <p className="text-xs text-[#6B5E57] mb-5">
-                  {isBn ? activeDeptObj.taglineBn : activeDeptObj.taglineEn}
-                </p>
+        {/* Soft Backdrop Veil while Desktop Mega-Menu is Open */}
+        <div
+          aria-hidden="true"
+          onClick={() => setMegaDept(null)}
+          className={`hidden lg:block fixed inset-x-0 bottom-0 top-[106px] z-40 bg-[#1E1815]/20 backdrop-blur-[1px] transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isMegaOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
+        />
 
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-                  {activeDeptObj.cats.map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => navigate({ view: 'dept', dept: activeDeptObj.id, sub: cat })}
-                      className="text-left text-sm text-[#3B322C] hover:text-[#8B223C] hover:translate-x-0.5 transition-all py-1 cursor-pointer"
-                    >
-                      {catLabel(cat)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="col-span-4 border-r border-[#E5DDD2] pr-6">
-                <span className="block text-[11px] uppercase tracking-[0.2em] text-[#6B5E57] font-semibold mb-4">
-                  {isBn ? 'বাছাইকৃত পণ্য' : 'Curated Highlights'}
-                </span>
-                <div className="grid grid-cols-2 gap-4">
-                  {activeDeptObj.featuredIds.slice(0, 2).map((pid) => {
-                    const p = catalogById[pid];
-                    if (!p) return null;
-                    return (
-                      <button
-                        key={pid}
-                        type="button"
-                        onClick={() => navigate({ view: 'product', id: p.id })}
-                        className="group text-left cursor-pointer"
-                      >
-                        <div className="aspect-[4/5] rounded-lg overflow-hidden bg-[#F2ECE3] mb-2">
-                          <img
-                            src={imgSrc(p.img)}
-                            alt={p.name}
-                            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                          />
-                        </div>
-                        <p className="text-xs font-medium text-[#1E1815] line-clamp-2 group-hover:text-[#8B223C]">
-                          {p.name}
-                        </p>
-                        <p className="text-xs font-semibold text-[#8B223C] mt-0.5">
-                          {formatTk(p.minPrice || p.price)}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="col-span-3 flex flex-col justify-between bg-[#F2ECE3] rounded-xl p-5">
-                <div>
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-[#8B223C] font-bold">
-                    {isBn ? 'একই ডেলিভারিতে' : 'One Cart · Five Worlds'}
-                  </span>
-                  <h4 className="font-editorial text-xl font-semibold text-[#1E1815] mt-1 mb-2">
-                    {isBn
-                      ? 'ড্রেস আপের সব ব্র্যান্ড একসাথে অর্ডার করুন'
-                      : 'Combine fashion, skincare, pantry & home in one delivery'}
-                  </h4>
-                  <p className="text-xs text-[#6B5E57] leading-relaxed">
-                    {isBn
-                      ? 'ঢাকার ভেতরে ১–২ দিনে ডেলিভারি (৳ ৬০), এবং ৳ ৩,০০০+ অর্ডারে ফ্রি ডেলিভারি।'
-                      : 'Inside Dhaka 1–2 days (৳ 60), nationwide 3–5 days, free shipping over ৳ 3,000.'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigate({ view: 'offers', tab: 'bogo' })}
-                  className="mt-4 w-full py-2.5 px-3 rounded-lg bg-[#8B223C] hover:bg-[#6E182E] text-white text-xs font-semibold text-center transition-colors cursor-pointer"
-                >
-                  {isBn ? 'বাই ১ গেট ১ ও অফার দেখুন →' : 'See Buy 1 Get 1 & Deals →'}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Desktop Interactive DEALS & OFFERS Mega-Menu (Buy 1 Get 1 Free, Flash Sale, Combos, Clearance, Short-Dated) */}
-        {megaDept === 'offers' && (
-          <div
-            className="hidden lg:block absolute left-0 right-0 top-full z-50 bg-[#FAF7F2] border-b border-[#E5DDD2] shadow-2xl shadow-[#1E1815]/15"
-            onMouseEnter={() => clearTimeout(megaTimerRef.current)}
-            onMouseLeave={handleLeaveHeader}
-          >
-            <div className="max-w-[1380px] mx-auto px-8 py-7">
+        {/* Persistent Smoothly Animated Desktop Mega-Menu Container (zero snap on hover/leave!) */}
+        <div
+          aria-hidden={!isMegaOpen}
+          onMouseEnter={() => clearTimeout(megaTimerRef.current)}
+          onMouseLeave={handleLeaveHeader}
+          className={`hidden lg:block absolute left-0 right-0 top-full z-50 bg-[#FAF7F2] border-b border-[#E5DDD2] shadow-2xl shadow-[#1E1815]/15 origin-top transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isMegaOpen
+              ? 'opacity-100 translate-y-0 pointer-events-auto'
+              : 'opacity-0 -translate-y-2.5 pointer-events-none'
+          }`}
+        >
+          {renderedPanel === 'offers' ? (
+            <div key="mega-offers" className="max-w-[1380px] mx-auto px-8 py-7 animate-menu-content">
               <div className="flex items-center justify-between mb-5">
                 <div>
                   <span className="text-[11px] uppercase tracking-[0.22em] text-[#8B223C] font-bold">
@@ -432,7 +355,7 @@ export default function Header({
                 <button
                   type="button"
                   onClick={() => navigate({ view: 'offers', tab: 'all' })}
-                  className="px-4 py-2 rounded-full bg-[#1E1815] hover:bg-[#8B223C] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-[#1E1815] hover:bg-[#8B223C] text-white text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
                 >
                   <span>{isBn ? 'সব অফার দেখুন' : 'View All Deals'}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -445,10 +368,10 @@ export default function Header({
                     key={item.tab}
                     type="button"
                     onClick={() => navigate({ view: 'offers', tab: item.tab })}
-                    className={`group rounded-2xl p-4 text-left border transition-all flex flex-col justify-between cursor-pointer ${
+                    className={`group rounded-2xl p-4 text-left border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 flex flex-col justify-between cursor-pointer ${
                       item.tab === 'bogo'
                         ? 'bg-[#8B223C] text-white border-[#8B223C] shadow-md'
-                        : 'bg-white text-[#1E1815] border-[#E5DDD2] hover:border-[#8B223C]'
+                        : 'bg-white text-[#1E1815] border-[#E5DDD2] hover:border-[#8B223C] hover:shadow-md'
                     }`}
                   >
                     <div>
@@ -465,7 +388,7 @@ export default function Header({
                         <img
                           src={imgSrc(item.img)}
                           alt={item.en}
-                          className="w-11 h-11 rounded-lg object-cover border border-black/10 group-hover:scale-105 transition-transform"
+                          className="w-11 h-11 rounded-lg object-cover border border-black/10 group-hover:scale-105 transition-transform duration-300"
                         />
                       </div>
                       <h4 className="font-editorial text-xl font-semibold leading-tight">
@@ -485,24 +408,125 @@ export default function Header({
                       }`}
                     >
                       {isBn ? 'এখনই দেখুন' : 'Shop now'}
-                      <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                      <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200" />
                     </span>
                   </button>
                 ))}
               </div>
             </div>
-          </div>
-        )}
+          ) : (
+            activeDeptObj && (
+              <div
+                key={`mega-${activeDeptObj.id}`}
+                className="max-w-[1380px] mx-auto px-8 py-7 grid grid-cols-12 gap-8 animate-menu-content"
+              >
+                <div className="col-span-5 border-r border-[#E5DDD2] pr-6">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B223C] font-semibold">
+                      {activeDeptObj.subBrand}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => navigate({ view: 'dept', dept: activeDeptObj.id, sub: 'all' })}
+                      className="text-xs font-semibold text-[#1E1815] hover:text-[#8B223C] flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      {isBn ? 'সব দেখুন' : 'View All'}
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <h3 className="font-editorial text-2xl font-semibold text-[#1E1815] mb-1">
+                    {isBn ? activeDeptObj.nameBn : activeDeptObj.nameEn}
+                  </h3>
+                  <p className="text-xs text-[#6B5E57] mb-5">
+                    {isBn ? activeDeptObj.taglineBn : activeDeptObj.taglineEn}
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+                    {activeDeptObj.cats.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => navigate({ view: 'dept', dept: activeDeptObj.id, sub: cat })}
+                        className="text-left text-sm text-[#3B322C] hover:text-[#8B223C] hover:translate-x-1 transition-all duration-200 py-1 cursor-pointer"
+                      >
+                        {catLabel(cat)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="col-span-4 border-r border-[#E5DDD2] pr-6">
+                  <span className="block text-[11px] uppercase tracking-[0.2em] text-[#6B5E57] font-semibold mb-4">
+                    {isBn ? 'বাছাইকৃত পণ্য' : 'Curated Highlights'}
+                  </span>
+                  <div className="grid grid-cols-2 gap-4">
+                    {activeDeptObj.featuredIds.slice(0, 2).map((pid) => {
+                      const p = catalogById[pid];
+                      if (!p) return null;
+                      return (
+                        <button
+                          key={pid}
+                          type="button"
+                          onClick={() => navigate({ view: 'product', id: p.id })}
+                          className="group text-left cursor-pointer"
+                        >
+                          <div className="aspect-[4/5] rounded-lg overflow-hidden bg-[#F2ECE3] mb-2">
+                            <img
+                              src={imgSrc(p.img)}
+                              alt={p.name}
+                              className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500 ease-out"
+                            />
+                          </div>
+                          <p className="text-xs font-medium text-[#1E1815] line-clamp-2 group-hover:text-[#8B223C] transition-colors">
+                            {p.name}
+                          </p>
+                          <p className="text-xs font-semibold text-[#8B223C] mt-0.5">
+                            {formatTk(p.minPrice || p.price)}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="col-span-3 flex flex-col justify-between bg-[#F2ECE3] rounded-xl p-5">
+                  <div>
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-[#8B223C] font-bold">
+                      {isBn ? 'একই ডেলিভারিতে' : 'One Cart · Five Worlds'}
+                    </span>
+                    <h4 className="font-editorial text-xl font-semibold text-[#1E1815] mt-1 mb-2">
+                      {isBn
+                        ? 'ড্রেস আপের সব ব্র্যান্ড একসাথে অর্ডার করুন'
+                        : 'Combine fashion, skincare, pantry & home in one delivery'}
+                    </h4>
+                    <p className="text-xs text-[#6B5E57] leading-relaxed">
+                      {isBn
+                        ? 'ঢাকার ভেতরে ১–২ দিনে ডেলিভারি (৳ ৬০), এবং ৳ ৩,০০০+ অর্ডারে ফ্রি ডেলিভারি।'
+                        : 'Inside Dhaka 1–2 days (৳ 60), nationwide 3–5 days, free shipping over ৳ 3,000.'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate({ view: 'offers', tab: 'bogo' })}
+                    className="mt-4 w-full py-2.5 px-3 rounded-lg bg-[#8B223C] hover:bg-[#6E182E] text-white text-xs font-semibold text-center transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                  >
+                    {isBn ? 'বাই ১ গেট ১ ও অফার দেখুন →' : 'See Buy 1 Get 1 & Deals →'}
+                  </button>
+                </div>
+              </div>
+            )
+          )}
+        </div>
       </header>
 
       {/* Command Search Overlay */}
       {searchOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#1E1815]/50 backdrop-blur-sm flex items-start justify-center pt-6 sm:pt-16 px-4"
+          className="fixed inset-0 z-50 bg-[#1E1815]/50 backdrop-blur-sm flex items-start justify-center pt-6 sm:pt-16 px-4 animate-backdrop"
           onClick={() => setSearchOpen(false)}
         >
           <div
-            className="w-full max-w-2xl bg-[#FAF7F2] rounded-2xl shadow-2xl border border-[#E5DDD2] overflow-hidden animate-fade-up"
+            className="w-full max-w-2xl bg-[#FAF7F2] rounded-2xl shadow-2xl border border-[#E5DDD2] overflow-hidden animate-modal-in"
             onClick={(e) => e.stopPropagation()}
           >
             <form
@@ -656,11 +680,11 @@ export default function Header({
       {/* Mobile Full Department & Deals Drawer */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#1E1815]/50 backdrop-blur-xs lg:hidden flex"
+          className="fixed inset-0 z-50 bg-[#1E1815]/50 backdrop-blur-xs lg:hidden flex animate-backdrop"
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="w-full max-w-md bg-[#FAF7F2] h-full flex flex-col shadow-2xl"
+            className="w-full max-w-md bg-[#FAF7F2] h-full flex flex-col shadow-2xl animate-slide-left"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 py-3.5 border-b border-[#E5DDD2] bg-white flex items-center justify-between">

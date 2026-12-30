@@ -71,11 +71,11 @@ export function QuickViewModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1E1815]/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-[#1E1815]/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-backdrop"
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-lg bg-[#FAF7F2] rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#E5DDD2] overflow-hidden animate-fade-up"
+        className="w-full sm:max-w-lg bg-[#FAF7F2] rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#E5DDD2] overflow-hidden animate-modal-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-5 flex gap-4 bg-white border-b border-[#E5DDD2]">
@@ -187,11 +187,11 @@ export function CartDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1E1815]/55 backdrop-blur-xs flex justify-end"
+      className="fixed inset-0 z-50 bg-[#1E1815]/55 backdrop-blur-xs flex justify-end animate-backdrop"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#FAF7F2] h-full flex flex-col shadow-2xl"
+        className="w-full max-w-md bg-[#FAF7F2] h-full flex flex-col shadow-2xl animate-slide-right"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-4 bg-white border-b border-[#E5DDD2] flex items-center justify-between">
@@ -394,11 +394,11 @@ export function WishlistDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1E1815]/55 backdrop-blur-xs flex justify-end"
+      className="fixed inset-0 z-50 bg-[#1E1815]/55 backdrop-blur-xs flex justify-end animate-backdrop"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#FAF7F2] h-full flex flex-col shadow-2xl"
+        className="w-full max-w-md bg-[#FAF7F2] h-full flex flex-col shadow-2xl animate-slide-right"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-4 bg-white border-b border-[#E5DDD2] flex items-center justify-between">
@@ -583,11 +583,11 @@ export function CheckoutDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1E1815]/60 backdrop-blur-xs flex justify-end"
+      className="fixed inset-0 z-50 bg-[#1E1815]/60 backdrop-blur-xs flex justify-end animate-backdrop"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-[#FAF7F2] h-full flex flex-col shadow-2xl"
+        className="w-full max-w-lg bg-[#FAF7F2] h-full flex flex-col shadow-2xl animate-slide-right"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-5 py-4 bg-white border-b border-[#E5DDD2] flex items-center justify-between shrink-0">
@@ -840,11 +840,11 @@ export function TrackOrderModal({ open, lang, orders, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1E1815]/60 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#1E1815]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-backdrop"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#FAF7F2] rounded-2xl border border-[#E5DDD2] p-6 shadow-2xl animate-fade-up"
+        className="w-full max-w-md bg-[#FAF7F2] rounded-2xl border border-[#E5DDD2] p-6 shadow-2xl animate-modal-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
@@ -933,11 +933,11 @@ export function ShowroomModal({ open, lang, onClose }) {
   const isBn = lang === 'bn';
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1E1815]/60 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#1E1815]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-backdrop"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#FAF7F2] rounded-2xl border border-[#E5DDD2] p-6 shadow-2xl animate-fade-up"
+        className="w-full max-w-md bg-[#FAF7F2] rounded-2xl border border-[#E5DDD2] p-6 shadow-2xl animate-modal-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
@@ -985,11 +985,11 @@ export function SizeGuideModal({ open, lang, onClose }) {
   const isBn = lang === 'bn';
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1E1815]/60 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#1E1815]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-backdrop"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-[#FAF7F2] rounded-2xl border border-[#E5DDD2] p-6 shadow-2xl animate-fade-up"
+        className="w-full max-w-lg bg-[#FAF7F2] rounded-2xl border border-[#E5DDD2] p-6 shadow-2xl animate-modal-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
@@ -1084,7 +1084,7 @@ export function ConciergeChat({ lang }) {
   return (
     <div className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40">
       {open ? (
-        <div className="w-[330px] sm:w-[360px] rounded-2xl bg-[#FAF7F2] border border-[#E5DDD2] shadow-2xl overflow-hidden animate-fade-up">
+        <div className="w-[330px] sm:w-[360px] rounded-2xl bg-[#FAF7F2] border border-[#E5DDD2] shadow-2xl overflow-hidden origin-bottom-right animate-modal-in">
           <div className="px-4 py-3.5 bg-[#1E1815] text-white flex items-center justify-between">
             <div>
               <p className="text-sm font-semibold">Dress Up Concierge</p>

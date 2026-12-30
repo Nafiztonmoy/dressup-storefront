@@ -32,7 +32,7 @@ export default function ProductCard({
 
   return (
     <article
-      className={`group flex flex-col bg-white rounded-xl border border-[#ECE4D9] hover:border-[#D4C5B4] hover:shadow-md hover:shadow-[#1E1815]/6 transition-all duration-300 overflow-hidden ${
+      className={`group flex flex-col bg-white rounded-xl border border-[#ECE4D9] hover:border-[#D4C5B4] hover:shadow-lg hover:shadow-[#1E1815]/8 hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden ${
         compact ? 'w-[180px] sm:w-[202px] shrink-0' : 'w-full'
       }`}
     >
@@ -96,9 +96,9 @@ export default function ProductCard({
           <Heart className={`w-4 h-4 ${isWished ? 'fill-current' : ''}`} />
         </button>
 
-        {/* Desktop Hover Quick Action Bar (Replaces confusing `v` icon!) */}
+        {/* Desktop Hover Quick Action Bar (Silky smooth slide-up) */}
         {!product.outOfStock && (
-          <div className="hidden sm:block absolute inset-x-2.5 bottom-2.5 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-200">
+          <div className="hidden sm:block absolute inset-x-2.5 bottom-2.5 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
             {product.hasVariants ? (
               <button
                 type="button"

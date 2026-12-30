@@ -830,11 +830,11 @@ export default function DepartmentView({
       {/* Mobile Filter Sheet */}
       {mobileFilterOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#1E1815]/55 backdrop-blur-xs lg:hidden flex justify-end"
+          className="fixed inset-0 z-50 bg-[#1E1815]/55 backdrop-blur-xs lg:hidden flex justify-end animate-backdrop"
           onClick={() => setMobileFilterOpen(false)}
         >
           <div
-            className="w-full max-w-sm bg-[#FAF7F2] h-full flex flex-col shadow-2xl"
+            className="w-full max-w-sm bg-[#FAF7F2] h-full flex flex-col shadow-2xl animate-slide-right"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-5 py-4 border-b border-[#E5DDD2] bg-white flex items-center justify-between">

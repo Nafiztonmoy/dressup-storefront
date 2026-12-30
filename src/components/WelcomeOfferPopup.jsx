@@ -17,14 +17,14 @@ export default function WelcomeOfferPopup({ open, lang, onClose, onNavigate }) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-[#1E1815]/70 backdrop-blur-[3px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[60] bg-[#1E1815]/70 backdrop-blur-[3px] flex items-center justify-center p-4 animate-backdrop"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Dress Up Seasonal Offer"
     >
       <div
-        className="relative w-full max-w-[660px] animate-fade-up"
+        className="relative w-full max-w-[660px] animate-modal-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Minimal floating close X button right outside top-right corner (Aarong style) */}

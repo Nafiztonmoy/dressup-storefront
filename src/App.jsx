@@ -266,7 +266,10 @@ export default function App() {
         setSearchOpen={setSearchOpen}
       />
 
-      <main className="flex-1">
+      <main
+        key={`${route.view}-${route.dept || ''}-${route.id || ''}-${route.tab || ''}-${route.query || ''}`}
+        className="flex-1 animate-page-in"
+      >
         {route.view === 'home' && (
           <HomeView
             lang={lang}
@@ -425,7 +428,7 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#1E1815] text-white text-xs sm:text-sm font-medium shadow-2xl border border-white/15 animate-fade-up"
+          className="fixed bottom-20 lg:bottom-6 left-1/2 z-50 px-5 py-3 rounded-full bg-[#1E1815] text-white text-xs sm:text-sm font-medium shadow-2xl border border-white/15 animate-toast"
         >
           {toast}
         </div>
