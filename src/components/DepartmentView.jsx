@@ -20,11 +20,16 @@ import { formatTk, imgSrc, searchCatalog } from '../utils/storeHelpers';
 import ProductCard from './ProductCard';
 import { WOMEN_EDIT_TYPES, WomenTypeIcon } from './WomenTypeIcons';
 
-const PRICE_BUCKETS = [
-  { id: '0-1000', en: 'Under ৳ 1,000', bn: '৳ ১,০০০ এর নিচে', min: 0, max: 1000 },
-  { id: '1000-2500', en: '৳ 1,000 – ৳ 2,500', bn: '৳ ১,০০০ – ৳ ২,৫০০', min: 1000, max: 2500 },
-  { id: '2500-99999', en: 'Over ৳ 2,500', bn: '৳ ২,৫০০ এর উপরে', min: 2500, max: 99999 },
-];
+const COLOR_SWATCHES = {
+  Pink: { hex: '#D97296', bn: 'গোলাপি' },
+  Red: { hex: '#9E1F36', bn: 'লাল ও মেরুন' },
+  'Yellow & Orange': { hex: '#E09432', bn: 'হলুদ ও কমলা' },
+  Green: { hex: '#3B6E4C', bn: 'সবুজ' },
+  Blue: { hex: '#2E6295', bn: 'নীল' },
+  Neutrals: { hex: '#8A7B6E', bn: 'সাদা, কালো ও বেইজ' },
+};
+
+const COLOR_ORDER = ['Pink', 'Red', 'Yellow & Orange', 'Green', 'Blue', 'Neutrals'];
 
 export default function DepartmentView({
   lang,
@@ -49,10 +54,10 @@ export default function DepartmentView({
   const [sortBy, setSortBy] = useState('featured');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  // Faceted filter state
-  const [selSizes, setSelSizes] = useState([]);
-  const [selPrices, setSelPrices] = useState([]);
-  const [selColors, setSelColors] = useState([]);
+  // Unified slider & facet filter state
+  const [sizeIdx, setSizeIdx] = useState(0); // 0 = All sizes
+  const [colorIdx, setColorIdx] = useState(0); // 0 = All colors
+  const [maxPrice, setMaxPrice] = useState(null); // null = All prices
   const [selBrands, setSelBrands] = useState([]);
   const [selConcerns, setSelConcerns] = useState([]);
   const [onSaleOnly, setOnSaleOnly] = useState(false);
@@ -67,9 +72,9 @@ export default function DepartmentView({
   React.useEffect(() => {
     setSelectedSub(route.sub === 'routine' ? 'all' : route.sub || 'all');
     setShowRoutine(route.sub === 'routine');
-    setSelSizes([]);
-    setSelPrices([]);
-    setSelColors([]);
+    setSizeIdx(0);
+    setColorIdx(0);
+    setMaxPrice(null);
     setSelBrands([]);
     setSelConcerns([]);
     setOnSaleOnly(false);
@@ -89,8 +94,21 @@ export default function DepartmentView({
   }, [baseProducts]);
 
   const availableColors = useMemo(() => {
-    return [...new Set(baseProducts.map((p) => p.color).filter(Boolean))];
+    const present = new Set(baseProducts.map((p) => p.color).filter(Boolean));
+    return COLOR_ORDER.filter((c) => present.has(c));
   }, [baseProducts]);
+
+  const priceBounds = useMemo(() => {
+    if (!baseProducts.length) return { min: 0, max: 5000 };
+    const prices = baseProducts.map((p) => p.minPrice || p.price);
+    const min = Math.floor(Math.min(...prices) / 100) * 100;
+    const max = Math.ceil(Math.max(...prices) / 100) * 100;
+    return { min, max: Math.max(min + 500, max) };
+  }, [baseProducts]);
+
+  const selectedSize = sizeIdx > 0 ? availableSizes[sizeIdx - 1] || null : null;
+  const selectedColor = colorIdx > 0 ? availableColors[colorIdx - 1] || null : null;
+  const effectiveMaxPrice = maxPrice ?? priceBounds.max;
 
   const availableBrands = useMemo(() => {
     if (deptObj?.id !== 'beauty') return [];
@@ -114,23 +132,19 @@ export default function DepartmentView({
         }
       }
 
-      if (selSizes.length > 0) {
+      if (selectedSize) {
         const matchSize =
           p.stitchType === 'Unstitched' ||
-          (p.sizes || []).some((z) => selSizes.includes(z));
+          (p.sizes || []).includes(selectedSize);
         if (!matchSize) return false;
       }
 
-      if (selPrices.length > 0) {
+      if (maxPrice !== null && maxPrice < priceBounds.max) {
         const effPrice = p.minPrice || p.price;
-        const ok = selPrices.some((bid) => {
-          const b = PRICE_BUCKETS.find((x) => x.id === bid);
-          return b && effPrice >= b.min && effPrice < b.max;
-        });
-        if (!ok) return false;
+        if (effPrice > maxPrice) return false;
       }
 
-      if (selColors.length > 0 && !selColors.includes(p.color)) return false;
+      if (selectedColor && p.color !== selectedColor) return false;
       if (selBrands.length > 0 && !selBrands.includes(p.brand)) return false;
       if (
         selConcerns.length > 0 &&
@@ -157,9 +171,10 @@ export default function DepartmentView({
     baseProducts,
     isSearch,
     selectedSub,
-    selSizes,
-    selPrices,
-    selColors,
+    selectedSize,
+    maxPrice,
+    priceBounds.max,
+    selectedColor,
     selBrands,
     selConcerns,
     onSaleOnly,
@@ -168,9 +183,9 @@ export default function DepartmentView({
   ]);
 
   const activeFilterCount =
-    selSizes.length +
-    selPrices.length +
-    selColors.length +
+    (selectedSize ? 1 : 0) +
+    (selectedColor ? 1 : 0) +
+    (maxPrice !== null && maxPrice < priceBounds.max ? 1 : 0) +
     selBrands.length +
     selConcerns.length +
     (onSaleOnly ? 1 : 0);
@@ -180,9 +195,9 @@ export default function DepartmentView({
   };
 
   const resetFilters = () => {
-    setSelSizes([]);
-    setSelPrices([]);
-    setSelColors([]);
+    setSizeIdx(0);
+    setColorIdx(0);
+    setMaxPrice(null);
     setSelBrands([]);
     setSelConcerns([]);
     setOnSaleOnly(false);
@@ -252,76 +267,156 @@ export default function DepartmentView({
         />
       </label>
 
-      {/* Price */}
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6B5E57] mb-2.5">
-          {isBn ? 'মূল্যসীমা' : 'Price Range'}
-        </p>
-        <div className="space-y-2">
-          {PRICE_BUCKETS.map((b) => (
-            <label key={b.id} className="flex items-center gap-2.5 text-xs text-[#3B322C] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={selPrices.includes(b.id)}
-                onChange={() => toggleArr(setSelPrices, b.id)}
-                className="accent-[#8B223C] w-3.5 h-3.5"
-              />
-              <span>{isBn ? b.bn : b.en}</span>
-            </label>
-          ))}
+      {/* Price Slider */}
+      <div className="p-3.5 rounded-xl bg-white border border-[#E5DDD2]">
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B5E57]">
+            {isBn ? 'সর্বোচ্চ দাম' : 'Max Price'}
+          </span>
+          <span className="text-xs font-bold text-[#8B223C] tabular-nums">
+            {effectiveMaxPrice >= priceBounds.max
+              ? isBn
+                ? 'সব দাম'
+                : 'Any Price'
+              : `${isBn ? 'সর্বোচ্চ' : 'Up to'} ${formatTk(effectiveMaxPrice)}`}
+          </span>
+        </div>
+        <input
+          type="range"
+          min={priceBounds.min}
+          max={priceBounds.max}
+          step={100}
+          value={effectiveMaxPrice}
+          onChange={(e) => {
+            const val = Number(e.target.value);
+            setMaxPrice(val >= priceBounds.max ? null : val);
+          }}
+          aria-label="Maximum price filter"
+          className="w-full accent-[#8B223C] cursor-pointer h-1.5 rounded-lg"
+        />
+        <div className="flex justify-between text-[10px] text-[#8E8178] mt-1 tabular-nums">
+          <span>{formatTk(priceBounds.min)}</span>
+          <span>{formatTk(priceBounds.max)}</span>
         </div>
       </div>
 
-      {/* Sizes (for Women/Men) */}
+      {/* Unified Size Slider (All sizes in one clean track — zero separate boxes!) */}
       {availableSizes.length > 0 && (
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6B5E57] mb-2.5">
-            {isBn ? 'সাইজ' : 'Size'}
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {availableSizes.map((sz) => (
+        <div className="p-3.5 rounded-xl bg-white border border-[#E5DDD2]">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B5E57]">
+              {isBn ? 'সাইজ' : 'Size'}
+            </span>
+            <span className="text-xs font-bold text-[#8B223C]">
+              {selectedSize ? `${isBn ? 'সাইজ' : 'Size'} ${selectedSize}` : isBn ? 'সব সাইজ' : 'All Sizes'}
+            </span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={availableSizes.length}
+            step={1}
+            value={sizeIdx}
+            onChange={(e) => setSizeIdx(Number(e.target.value))}
+            aria-label="Size filter slider"
+            className="w-full accent-[#8B223C] cursor-pointer h-1.5 rounded-lg"
+          />
+          <div className="flex items-center justify-between mt-2">
+            <button
+              type="button"
+              onClick={() => setSizeIdx(0)}
+              className={`text-[10px] leading-none transition-colors cursor-pointer ${
+                sizeIdx === 0 ? 'font-bold text-[#8B223C]' : 'text-[#8E8178] hover:text-[#1E1815]'
+              }`}
+            >
+              {isBn ? 'সব' : 'All'}
+            </button>
+            {availableSizes.map((sz, i) => (
               <button
                 key={sz}
                 type="button"
-                onClick={() => toggleArr(setSelSizes, sz)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
-                  selSizes.includes(sz)
-                    ? 'bg-[#1E1815] text-white border-[#1E1815]'
-                    : 'bg-white border-[#E5DDD2] text-[#3B322C] hover:border-[#8B223C]'
+                onClick={() => setSizeIdx(i + 1)}
+                className={`text-[10px] leading-none transition-colors cursor-pointer ${
+                  sizeIdx === i + 1
+                    ? 'font-bold text-[#8B223C] scale-110'
+                    : 'text-[#6B5E57] hover:text-[#1E1815]'
                 }`}
               >
                 {sz}
               </button>
             ))}
           </div>
-          <p className="text-[10px] text-[#8E8178] mt-1.5">
+          <p className="text-[10px] text-[#8E8178] mt-2">
             {isBn
               ? 'আনস্টিচড পোশাক সব সাইজের জন্যই দেখানো হয়।'
-              : 'Unstitched suits appear for all sizes.'}
+              : 'Unstitched suits appear for every size.'}
           </p>
         </div>
       )}
 
-      {/* Colors */}
+      {/* Unified Color Spectrum Slider (One continuous swatch bar — zero separate boxes!) */}
       {availableColors.length > 0 && (
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6B5E57] mb-2.5">
-            {isBn ? 'রঙ' : 'Color Family'}
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {availableColors.map((col) => (
+        <div className="p-3.5 rounded-xl bg-white border border-[#E5DDD2]">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B5E57]">
+              {isBn ? 'রঙ' : 'Color'}
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8B223C]">
+              {selectedColor && (
+                <span
+                  className="w-3 h-3 rounded-full border border-black/15 shrink-0"
+                  style={{ backgroundColor: COLOR_SWATCHES[selectedColor]?.hex || '#8A7B6E' }}
+                />
+              )}
+              <span>
+                {selectedColor
+                  ? isBn
+                    ? COLOR_SWATCHES[selectedColor]?.bn || selectedColor
+                    : selectedColor
+                  : isBn
+                  ? 'সব রঙ'
+                  : 'All Colors'}
+              </span>
+            </span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={availableColors.length}
+            step={1}
+            value={colorIdx}
+            onChange={(e) => setColorIdx(Number(e.target.value))}
+            aria-label="Color filter slider"
+            className="w-full accent-[#8B223C] cursor-pointer h-1.5 rounded-lg"
+          />
+          <div className="flex items-center justify-between mt-2.5">
+            <button
+              type="button"
+              onClick={() => setColorIdx(0)}
+              title={isBn ? 'সব রঙ' : 'All Colors'}
+              className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
+                colorIdx === 0
+                  ? 'ring-2 ring-[#8B223C] ring-offset-1 scale-110 border-white'
+                  : 'border-[#DDD3C5] hover:scale-110'
+              }`}
+              style={{
+                background:
+                  'conic-gradient(#D97296, #9E1F36, #E09432, #3B6E4C, #2E6295, #8A7B6E, #D97296)',
+              }}
+            />
+            {availableColors.map((col, i) => (
               <button
                 key={col}
                 type="button"
-                onClick={() => toggleArr(setSelColors, col)}
-                className={`px-2.5 py-1.5 rounded-full text-xs border transition-colors cursor-pointer ${
-                  selColors.includes(col)
-                    ? 'bg-[#8B223C] text-white border-[#8B223C]'
-                    : 'bg-white border-[#E5DDD2] text-[#3B322C] hover:border-[#8B223C]'
+                onClick={() => setColorIdx(i + 1)}
+                title={isBn ? COLOR_SWATCHES[col]?.bn || col : col}
+                className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
+                  colorIdx === i + 1
+                    ? 'ring-2 ring-[#8B223C] ring-offset-1 scale-115 border-white'
+                    : 'border-black/15 hover:scale-110'
                 }`}
-              >
-                {col}
-              </button>
+                style={{ backgroundColor: COLOR_SWATCHES[col]?.hex || '#8A7B6E' }}
+              />
             ))}
           </div>
         </div>
