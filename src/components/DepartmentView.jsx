@@ -528,7 +528,11 @@ export default function DepartmentView({
                   src={imgSrc(bannerImg)}
                   alt={isSearch ? 'Dress Up Collection' : deptObj.nameEn}
                   className={`w-full h-full object-cover ${
-                    isPortraitBanner ? 'object-[center_18%]' : 'object-center'
+                    deptObj?.id === 'men'
+                      ? 'object-[center_36%]'
+                      : isPortraitBanner
+                      ? 'object-[center_18%]'
+                      : 'object-center'
                   }`}
                 />
               </div>
