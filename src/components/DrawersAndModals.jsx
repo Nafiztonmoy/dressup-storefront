@@ -27,6 +27,7 @@ import {
   imgSrc,
   loadProductDetails,
 } from '../utils/storeHelpers';
+import VariantSelector from './VariantSelector';
 
 /* 1. QUICK VIEW / VARIANT PICKER MODAL (Replaces confusing `v` chevron on cards!) */
 export function QuickViewModal({
@@ -41,22 +42,18 @@ export function QuickViewModal({
   const isBn = lang === 'bn';
   const [details, setDetails] = useState(null);
   const [selectedOpt, setSelectedOpt] = useState('');
+  const [selectedPrice, setSelectedPrice] = useState(null);
   const [qty, setQty] = useState(1);
-  const [err, setErr] = useState(false);
 
   useEffect(() => {
     if (!product) return;
     setSelectedOpt('');
+    setSelectedPrice(null);
     setQty(1);
-    setErr(false);
     let mounted = true;
     loadProductDetails().then((all) => {
       if (!mounted) return;
-      const d = all[product.id] || null;
-      setDetails(d);
-      if (d?.opt?.v?.length && d.opt.n !== 'Size') {
-        setSelectedOpt(d.opt.v[0].l);
-      }
+      setDetails(all[product.id] || null);
     });
     return () => {
       mounted = false;
@@ -65,23 +62,9 @@ export function QuickViewModal({
 
   if (!product) return null;
   const eff = getEffectivePrice(product, offers);
-  const optionGroup = details?.opt?.v?.length
-    ? { label: details.opt.n || 'Option', values: details.opt.v }
-    : product.sizes?.length
-    ? {
-        label: isBn ? 'সাইজ' : 'Size',
-        values: product.sizes.map((sz) => ({ l: sz, p: eff.price })),
-      }
-    : null;
-
-  const activeVariant = optionGroup?.values.find((v) => v.l === selectedOpt);
-  const price = activeVariant?.p || eff.price;
+  const price = selectedPrice || eff.price;
 
   const handleConfirm = () => {
-    if (optionGroup && !selectedOpt) {
-      setErr(true);
-      return;
-    }
     onAddToCart(product, selectedOpt, price, qty);
     onClose();
   };
@@ -121,50 +104,18 @@ export function QuickViewModal({
         </div>
 
         <div className="p-5 space-y-5">
-          {optionGroup && (
-            <div>
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#1E1815]">
-                  {optionGroup.label}
-                </span>
-                {product.dept === 'women' && (
-                  <button
-                    type="button"
-                    onClick={onOpenSizeGuide}
-                    className="text-xs font-semibold text-[#8B223C] hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    <Ruler className="w-3.5 h-3.5" />
-                    {isBn ? 'সাইজ গাইড' : 'Size Guide'}
-                  </button>
-                )}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {optionGroup.values.map((v) => (
-                  <button
-                    key={v.l}
-                    type="button"
-                    onClick={() => {
-                      setSelectedOpt(v.l);
-                      setErr(false);
-                    }}
-                    className={`min-w-[46px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                      selectedOpt === v.l
-                        ? 'bg-[#1E1815] text-white border-[#1E1815]'
-                        : 'bg-white border-[#DDD3C5] text-[#1E1815] hover:border-[#8B223C]'
-                    }`}
-                  >
-                    {v.l}
-                    {v.p && v.p !== product.price ? ` · ${formatTk(v.p)}` : ''}
-                  </button>
-                ))}
-              </div>
-              {err && (
-                <p className="text-xs font-semibold text-[#8B223C] mt-2">
-                  {isBn ? 'একটি অপশন বাছুন' : `Please choose a ${optionGroup.label.toLowerCase()}.`}
-                </p>
-              )}
-            </div>
-          )}
+          <VariantSelector
+            product={product}
+            details={details}
+            effPrice={eff.price}
+            effOldPrice={eff.oldPrice}
+            lang={lang}
+            onSelect={(optLabel, p) => {
+              setSelectedOpt(optLabel);
+              setSelectedPrice(p);
+            }}
+            onOpenSizeGuide={onOpenSizeGuide}
+          />
 
           <div className="flex items-center gap-3">
             <div className="inline-flex items-center rounded-full border border-[#DDD3C5] bg-white p-1">

@@ -23,6 +23,7 @@ import {
   loadProductDetails,
 } from '../utils/storeHelpers';
 import ProductCard from './ProductCard';
+import VariantSelector from './VariantSelector';
 
 export default function ProductDetailView({
   product,
@@ -41,26 +42,23 @@ export default function ProductDetailView({
   const isBn = lang === 'bn';
   const [details, setDetails] = useState(null);
   const [selectedOpt, setSelectedOpt] = useState('');
+  const [selectedPrice, setSelectedPrice] = useState(null);
+  const [selectedOldPrice, setSelectedOldPrice] = useState(null);
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState('desc');
-  const [sizeError, setSizeError] = useState(false);
   const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
     setSelectedOpt('');
+    setSelectedPrice(null);
+    setSelectedOldPrice(null);
     setQty(1);
-    setSizeError(false);
     setActiveTab('desc');
     setZoomed(false);
     let mounted = true;
     loadProductDetails().then((all) => {
       if (!mounted) return;
-      const d = all[product.id] || null;
-      setDetails(d);
-      // Pre-select first non-size variation (e.g., weight 250g/500g) for convenience
-      if (d?.opt?.v?.length && d.opt.n !== 'Size') {
-        setSelectedOpt(d.opt.v[0].l);
-      }
+      setDetails(all[product.id] || null);
     });
     return () => {
       mounted = false;
@@ -70,19 +68,8 @@ export default function ProductDetailView({
   const deptObj = DEPARTMENTS.find((d) => d.id === product.dept) || DEPARTMENTS[0];
   const eff = getEffectivePrice(product, offers);
 
-  // Build unified options list from details.opt or product.sizes
-  const optionGroup = details?.opt?.v?.length
-    ? { label: details.opt.n || 'Option', values: details.opt.v }
-    : product.sizes?.length
-    ? {
-        label: isBn ? 'সাইজ' : 'Size',
-        values: product.sizes.map((sz) => ({ l: sz, p: eff.price, o: eff.oldPrice })),
-      }
-    : null;
-
-  const activeVariantObj = optionGroup?.values.find((v) => v.l === selectedOpt);
-  const displayPrice = activeVariantObj?.p || eff.price;
-  const displayOldPrice = activeVariantObj?.o || eff.oldPrice;
+  const displayPrice = selectedPrice || eff.price;
+  const displayOldPrice = selectedOldPrice ?? eff.oldPrice;
   const pct = discountPct(displayPrice, displayOldPrice);
 
   const related = catalog
@@ -91,11 +78,6 @@ export default function ProductDetailView({
     .slice(0, 8);
 
   const handleAdd = () => {
-    if (optionGroup && !selectedOpt) {
-      setSizeError(true);
-      return;
-    }
-    setSizeError(false);
     onAddToCart(product, selectedOpt, displayPrice, qty);
   };
 
@@ -234,56 +216,22 @@ export default function ProductDetailView({
               )}
             </div>
 
-            {/* Option / Size Selector */}
-            {optionGroup && (
-              <div className="mt-5">
-                <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1E1815]">
-                    {optionGroup.label}:{' '}
-                    <span className="text-[#8B223C]">{selectedOpt || (isBn ? 'বেছে নিন' : 'Choose one')}</span>
-                  </span>
-                  {product.dept === 'women' && (
-                    <button
-                      type="button"
-                      onClick={onOpenSizeGuide}
-                      className="text-xs font-semibold text-[#8B223C] hover:underline flex items-center gap-1 cursor-pointer"
-                    >
-                      <Ruler className="w-3.5 h-3.5" />
-                      <span>{isBn ? 'সাইজ গাইড' : 'Size Guide'}</span>
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {optionGroup.values.map((opt) => (
-                    <button
-                      key={opt.l}
-                      type="button"
-                      onClick={() => {
-                        setSelectedOpt(opt.l);
-                        setSizeError(false);
-                      }}
-                      className={`min-w-[48px] px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                        selectedOpt === opt.l
-                          ? 'bg-[#1E1815] text-white border-[#1E1815] shadow-sm'
-                          : 'bg-white border-[#DDD3C5] text-[#1E1815] hover:border-[#8B223C]'
-                      }`}
-                    >
-                      <span>{opt.l}</span>
-                      {opt.p && opt.p !== product.price && (
-                        <span className="ml-1.5 opacity-75 font-normal">{formatTk(opt.p)}</span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-                {sizeError && (
-                  <p className="text-xs font-semibold text-[#8B223C] mt-2" role="alert">
-                    {isBn
-                      ? 'দয়া করে আগে একটি সাইজ বা অপশন বেছে নিন।'
-                      : `Please select a ${optionGroup.label.toLowerCase()} first.`}
-                  </p>
-                )}
-              </div>
-            )}
+            {/* Unified Color & Size Sliders (Zero separate boxes!) */}
+            <div className="mt-5">
+              <VariantSelector
+                product={product}
+                details={details}
+                effPrice={eff.price}
+                effOldPrice={eff.oldPrice}
+                lang={lang}
+                onSelect={(optLabel, p, o) => {
+                  setSelectedOpt(optLabel);
+                  setSelectedPrice(p);
+                  setSelectedOldPrice(o);
+                }}
+                onOpenSizeGuide={onOpenSizeGuide}
+              />
+            </div>
 
             {/* Quantity & Primary CTAs */}
             <div className="mt-6 flex flex-wrap items-center gap-3">
