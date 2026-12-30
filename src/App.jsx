@@ -22,6 +22,7 @@ import {
 const CART_KEY = 'dressup_redesign_cart_v1';
 const WISH_KEY = 'dressup_redesign_wish_v1';
 const ORDERS_KEY = 'dressup_redesign_orders_v1';
+const THEME_KEY = 'dressup_theme_v1';
 
 function readStorage(key, fallback) {
   try {
@@ -64,6 +65,7 @@ function hashToRoute(hash) {
 
 export default function App() {
   const [lang, setLang] = useState('en');
+  const [darkMode, setDarkMode] = useState(() => readStorage(THEME_KEY, 'light') === 'dark');
   const [route, setRoute] = useState(() => hashToRoute(window.location.hash));
 
   useEffect(() => {
@@ -136,6 +138,17 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('lang-bn', lang === 'bn');
   }, [lang]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    root.classList.toggle('dark', darkMode);
+    void root.offsetHeight;
+    requestAnimationFrame(() => root.classList.remove('theme-switching'));
+    try {
+      localStorage.setItem(THEME_KEY, JSON.stringify(darkMode ? 'dark' : 'light'));
+    } catch {}
+  }, [darkMode]);
 
   // Keyboard shortcut: Escape closes overlays
   useEffect(() => {
@@ -252,6 +265,8 @@ export default function App() {
       <Header
         lang={lang}
         setLang={setLang}
+        darkMode={darkMode}
+        onToggleDark={() => setDarkMode((d) => !d)}
         route={route}
         navigate={navigate}
         catalog={catalogData}

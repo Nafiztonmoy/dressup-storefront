@@ -203,3 +203,240 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================================================
+   LUXURY WARM OBSIDIAN DARK MODE (Aarong Evening Editorial Palette)
+   Activated via <html class="dark"> from the Header theme switch
+   ============================================================================ */
+/* Atomic 1-frame theme switch (zero staggered flash, keeps toggle knob smooth!) */
+html.theme-switching *:not(.theme-toggle):not(.theme-toggle *) {
+  transition: none !important;
+}
+
+html.dark {
+  color-scheme: dark;
+  background-color: #110E0D;
+  color: #F5EFE6;
+}
+
+html.dark body {
+  background-color: #110E0D !important;
+  color: #F5EFE6 !important;
+}
+
+/* Brand wordmark stays luminous & crisp on dark header */
+html.dark .dark-logo-pill {
+  background-color: rgba(250, 247, 242, 0.96);
+  padding: 4px 10px;
+}
+
+/* Primary page canvas & header/drawer backgrounds */
+html.dark .bg-\[\#FAF7F2\],
+html.dark .bg-\[\#FAF7F2\]\/95,
+html.dark .bg-\[\#FAF7F2\]\/65 {
+  background-color: #110E0D !important;
+}
+
+html.dark .bg-\[\#FAF7F2\]\/95 {
+  background-color: rgba(17, 14, 13, 0.94) !important;
+}
+
+/* Elevated surfaces (Cards, Header dropdowns, Filter panels, Modals) */
+html.dark .bg-white:not(.keep-light-frame):not(.theme-toggle *),
+html.dark .bg-white\/95:not(.keep-light-frame),
+html.dark .bg-white\/90:not(.keep-light-frame),
+html.dark .bg-white\/85:not(.keep-light-frame),
+html.dark .bg-white\/80:not(.keep-light-frame),
+html.dark .bg-white\/75:not(.keep-light-frame),
+html.dark .bg-white\/70:not(.keep-light-frame) {
+  background-color: #1B1614 !important;
+}
+
+/* Preserve crisp white active pill inside Rosewood Offers header */
+html.dark .bg-\[\#8B223C\] .bg-white {
+  background-color: #FAF7F2 !important;
+  color: #8B223C !important;
+}
+
+/* Keep studio-cutout product images on a clean soft-ivory studio mat */
+html.dark .keep-light-frame {
+  background-color: #F7F4EF !important;
+}
+
+/* Secondary warm linen / sand panels */
+html.dark .bg-\[\#F2ECE3\],
+html.dark .bg-\[\#F2ECE3\]\/75,
+html.dark .bg-\[\#F2ECE3\]\/70,
+html.dark .bg-\[\#F2ECE3\]\/65,
+html.dark .bg-\[\#F2ECE3\]\/60,
+html.dark .bg-\[\#F5F0E8\],
+html.dark .bg-\[\#F4EFE7\],
+html.dark .bg-\[\#EFE7DC\],
+html.dark .bg-\[\#EAE2D6\] {
+  background-color: #231D1A !important;
+}
+
+/* Soft rosewood blush badges, Hero BOGO pill & slide indicators */
+html.dark .bg-\[\#F7EAED\],
+html.dark .bg-\[\#F7EAED\]\/60,
+html.dark .bg-\[\#8B223C\]\/10 {
+  background-color: rgba(236, 99, 134, 0.2) !important;
+}
+
+html.dark .border-\[\#8B223C\]\/30,
+html.dark .border-\[\#8B223C\]\/25 {
+  border-color: rgba(236, 99, 134, 0.5) !important;
+}
+
+html.dark .bg-\[\#1E1815\]\/20 {
+  background-color: rgba(245, 239, 230, 0.28) !important;
+}
+
+html.dark .bg-\[\#8B223C\]\/20 {
+  background-color: rgba(236, 99, 134, 0.3) !important;
+}
+
+/* Verified green & amber best-before pill surfaces */
+html.dark .bg-\[\#EAF5EE\] {
+  background-color: rgba(74, 194, 124, 0.16) !important;
+}
+html.dark .bg-\[\#FDF3E3\] {
+  background-color: rgba(232, 197, 142, 0.16) !important;
+}
+
+/* Hero & Department Editorial Gradients -> Warm Obsidian Velvet */
+html.dark .from-\[\#FBF8F3\],
+html.dark .from-\[\#F6EFE5\] {
+  background-image: linear-gradient(135deg, #1B1513 0%, #14100F 55%, #201518 100%) !important;
+}
+
+/* Borders */
+html.dark .border-\[\#E5DDD2\],
+html.dark .border-\[\#ECE4D9\],
+html.dark .border-\[\#DDD3C5\],
+html.dark .border-\[\#D8CEC2\],
+html.dark .border-\[\#D4C5B4\],
+html.dark .border-\[\#D4C7B7\],
+html.dark .divide-\[\#E5DDD2\] > :not(:last-child),
+html.dark .divide-\[\#ECE4D9\] > :not(:last-child) {
+  border-color: #302723 !important;
+}
+
+html.dark .border-white {
+  border-color: #3A2F2A !important;
+}
+
+html.dark .ring-offset-\[\#FAF7F2\] {
+  --tw-ring-offset-color: #110E0D !important;
+}
+
+/* Editorial Typography Contrast */
+html.dark .text-\[\#1E1815\] {
+  color: #F5EFE6 !important;
+}
+
+html.dark .text-\[\#2B231E\],
+html.dark .text-\[\#3B322C\],
+html.dark .text-\[\#4B413A\] {
+  color: #DDD2C5 !important;
+}
+
+html.dark .text-\[\#574B44\],
+html.dark .text-\[\#6B5E57\] {
+  color: #B4A597 !important;
+}
+
+html.dark .text-\[\#8E8178\],
+html.dark .text-\[\#9C8E84\] {
+  color: #8F8073 !important;
+}
+
+/* Luminous Rosewood & Emerald Accents for AAA Dark Readability */
+html.dark .text-\[\#8B223C\] {
+  color: #EC6386 !important;
+}
+
+html.dark .text-\[\#2E6B47\] {
+  color: #5EC98A !important;
+}
+
+html.dark .text-\[\#8E5B13\] {
+  color: #E8C58E !important;
+}
+
+/* Interactive dark-ink buttons flip cleanly to Warm Ivory or Luminous Charcoal */
+html.dark button.bg-\[\#1E1815\],
+html.dark button.bg-\[\#1E1815\]\/95 {
+  background-color: #F3EAE0 !important;
+  color: #171210 !important;
+  border-color: #F3EAE0 !important;
+}
+
+html.dark button.bg-\[\#1E1815\]:hover,
+html.dark button.bg-\[\#1E1815\]\/95:hover {
+  background-color: #A62B4A !important;
+  color: #FFFFFF !important;
+  border-color: #A62B4A !important;
+}
+
+/* Keep the Bag count badge crisp inside the flipped Warm Ivory Bag button */
+html.dark button.bg-\[\#1E1815\] .bg-white\/20 {
+  background-color: rgba(23, 18, 16, 0.14) !important;
+  color: #171210 !important;
+}
+
+html.dark button.bg-\[\#1E1815\]:hover .bg-white\/20 {
+  background-color: rgba(255, 255, 255, 0.22) !important;
+  color: #FFFFFF !important;
+}
+
+/* Outline dark buttons (e.g. Hero secondary CTA, Explore All Women's Pieces) */
+html.dark .border-\[\#1E1815\],
+html.dark .border-\[\#1E1815\]\/25 {
+  border-color: #5A4C45 !important;
+}
+
+html.dark button.hover\:bg-\[\#1E1815\]:hover {
+  background-color: #F3EAE0 !important;
+  color: #171210 !important;
+}
+
+/* Keep Rosewood primary buttons crisp white text */
+html.dark .bg-\[\#8B223C\],
+html.dark .bg-\[\#7A1E35\] {
+  color: #FFFFFF !important;
+}
+
+/* Keep non-button dark containers (Newsletter bar, Countdown pill, Footer) refined with subtle edge */
+html.dark div.bg-\[\#1E1815\] {
+  background-color: #1B1513 !important;
+  border: 1px solid #352B27;
+}
+
+/* Form controls */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.dark select,
+html.dark textarea {
+  background-color: #171311 !important;
+  border-color: #382E29 !important;
+  color: #F5EFE6 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #85776B !important;
+}
+
+/* Hover refinements */
+html.dark .hover\:bg-\[\#F2ECE3\]:hover,
+html.dark .hover\:bg-\[\#FAF7F2\]:hover {
+  background-color: #2A231F !important;
+}
+
+html.dark .hover\:text-\[\#1E1815\]:hover {
+  color: #FFFFFF !important;
+}
+
+html.dark .hover\:text-\[\#8B223C\]:hover {
+  color: #F27494 !important;
+}

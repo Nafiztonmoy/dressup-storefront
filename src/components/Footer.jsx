@@ -17,7 +17,7 @@ export default function Footer({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="inline-flex items-center gap-3 bg-white/95 px-3.5 py-2 rounded-xl">
+            <div className="inline-flex items-center gap-3 bg-white/95 px-3.5 py-2 rounded-xl keep-light-frame">
               <img src="/m/logo-dressup.png" alt="Dress Up" className="h-7 w-auto" />
             </div>
             <p className="text-xs sm:text-sm text-[#BEB3A7] leading-relaxed max-w-sm">

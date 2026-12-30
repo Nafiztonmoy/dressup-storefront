@@ -149,7 +149,7 @@ export default function ProductDetailView({
               className={`relative w-full max-w-[440px] rounded-2xl overflow-hidden border border-[#E5DDD2] cursor-zoom-in group ${
                 isPortrait
                   ? 'aspect-[4/4.8] bg-[#F4EFE7]'
-                  : 'aspect-square bg-white p-5'
+                  : 'aspect-square bg-white p-5 keep-light-frame'
               }`}
             >
               <img
@@ -220,7 +220,7 @@ export default function ProductDetailView({
                       }}
                       aria-label={`View photo ${idx + 1}`}
                       className={`shrink-0 rounded-xl overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
-                        isPortrait ? 'w-16 h-20 bg-[#F4EFE7]' : 'w-16 h-16 bg-white p-1'
+                        isPortrait ? 'w-16 h-20 bg-[#F4EFE7]' : 'w-16 h-16 bg-white p-1 keep-light-frame'
                       } ${
                         isCurr
                           ? 'border-[#8B223C] ring-2 ring-[#8B223C]/25 scale-[1.03]'

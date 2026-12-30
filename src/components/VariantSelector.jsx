@@ -247,7 +247,7 @@ export default function VariantSelector({
                     {active && (
                       <Check
                         className={`w-3.5 h-3.5 stroke-[2.5] ${
-                          light ? 'text-[#1E1815]' : 'text-white'
+                          light ? 'text-black' : 'text-white'
                         }`}
                       />
                     )}

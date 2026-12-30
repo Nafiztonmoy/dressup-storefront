@@ -13,6 +13,8 @@ import {
   Home as HomeIcon,
   LayoutGrid,
   Tag,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import {
   CAT_LABELS_BN,
@@ -25,6 +27,8 @@ import { formatTk, imgSrc, searchCatalog } from '../utils/storeHelpers';
 export default function Header({
   lang,
   setLang,
+  darkMode = false,
+  onToggleDark,
   route,
   navigate,
   catalog,
@@ -143,7 +147,7 @@ export default function Header({
         {/* Tier 2: Editorial Main Navigation */}
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-[70px] flex items-center justify-between gap-4">
           {/* Left: Mobile Menu + Brand Wordmark */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
@@ -159,14 +163,16 @@ export default function Header({
                 setQuery('');
                 navigate({ view: 'home' });
               }}
-              className="flex items-center gap-2.5 group cursor-pointer"
+              className="flex items-center gap-2.5 group shrink-0 cursor-pointer"
               aria-label="Dress Up Home"
             >
-              <img
-                src="/m/logo-dressup.png"
-                alt="Dress Up"
-                className="h-8 sm:h-9 w-auto object-contain"
-              />
+              <span className="inline-flex items-center rounded-lg shrink-0 dark-logo-pill">
+                <img
+                  src="/m/logo-dressup.png"
+                  alt="Dress Up"
+                  className="h-7 sm:h-8 w-auto max-w-none shrink-0 object-contain"
+                />
+              </span>
               <span className="hidden xl:inline-block text-[10px] uppercase tracking-[0.22em] text-[#6B5E57] border-l border-[#D8CEC2] pl-2.5 leading-tight text-left">
                 Dhaka
                 <br />
@@ -268,19 +274,55 @@ export default function Header({
             </button>
           </nav>
 
-          {/* Right: Search, Language (mobile), Wishlist & Bag */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Right: Search, Dark Switch, Language (mobile), Wishlist & Bag */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               className="flex items-center gap-2 px-3 py-2 rounded-full border border-[#DDD3C5] bg-white hover:border-[#8B223C]/50 text-[#6B5E57] hover:text-[#1E1815] text-xs transition-all cursor-pointer"
               aria-label="Search store"
             >
-              <Search className="w-4 h-4 text-[#1E1815]" />
-              <span className="hidden sm:inline max-w-[160px] truncate">
+              <Search className="w-4 h-4 text-[#1E1815] shrink-0" />
+              <span className="hidden xl:inline max-w-[145px] truncate">
                 {isBn
                   ? `${catalog.length.toLocaleString()}+ পণ্য খুঁজুন...`
                   : `Search ${catalog.length.toLocaleString()}+ items...`}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={darkMode}
+              onClick={onToggleDark}
+              title={
+                darkMode
+                  ? isBn
+                    ? 'লাইট মোড চালু করুন'
+                    : 'Switch to Light Mode'
+                  : isBn
+                  ? 'ডার্ক মোড চালু করুন'
+                  : 'Switch to Dark Mode'
+              }
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              className={`theme-toggle relative inline-flex items-center w-12 h-7 rounded-full p-0.5 border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 cursor-pointer ${
+                darkMode
+                  ? 'bg-[#2A2220] border-[#4A3C36]'
+                  : 'bg-[#EFE7DC] border-[#DDD3C5] hover:border-[#8B223C]/50'
+              }`}
+            >
+              <span
+                className={`w-5.5 h-5.5 rounded-full flex items-center justify-center shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  darkMode
+                    ? 'translate-x-5 bg-[#8B223C] text-[#FDE4C8]'
+                    : 'translate-x-0 bg-white text-[#B0843B]'
+                }`}
+              >
+                {darkMode ? (
+                  <Moon className="w-3.5 h-3.5 fill-current" />
+                ) : (
+                  <Sun className="w-3.5 h-3.5" />
+                )}
               </span>
             </button>
 
@@ -699,7 +741,9 @@ export default function Header({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 py-3.5 border-b border-[#E5DDD2] bg-white flex items-center justify-between">
-              <img src="/m/logo-dressup.png" alt="Dress Up" className="h-7 w-auto" />
+              <span className="inline-flex items-center rounded-lg dark-logo-pill">
+                <img src="/m/logo-dressup.png" alt="Dress Up" className="h-7 w-auto" />
+              </span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}

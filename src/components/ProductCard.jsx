@@ -39,7 +39,7 @@ export default function ProductCard({
       {/* Crisp Tightened Image Container (seamless white bg for square product cutouts!) */}
       <div
         className={`relative overflow-hidden ${
-          isPortrait ? 'aspect-[4/4.7] bg-[#F5F0E8]' : 'aspect-square bg-white p-2.5'
+          isPortrait ? 'aspect-[4/4.7] bg-[#F5F0E8]' : 'aspect-square bg-white p-2.5 keep-light-frame'
         }`}
       >
         <button
