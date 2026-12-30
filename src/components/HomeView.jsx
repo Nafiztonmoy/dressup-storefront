@@ -52,17 +52,17 @@ function HorizontalRail({ id, children }) {
         type="button"
         onClick={() => scrollBy(-1)}
         aria-label="Scroll left"
-        className="hidden md:flex absolute -left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 border border-[#E5DDD2] shadow-md items-center justify-center text-[#1E1815] hover:bg-[#1E1815] hover:text-white transition-colors cursor-pointer"
+        className="hidden md:flex absolute -left-4 top-[30%] -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 border border-[#E5DDD2] shadow-md items-center justify-center text-[#1E1815] hover:bg-[#1E1815] hover:text-white transition-all cursor-pointer"
       >
-        <ChevronLeft className="w-5 h-5" />
+        <ChevronLeft className="w-4 h-4" />
       </button>
       <button
         type="button"
         onClick={() => scrollBy(1)}
         aria-label="Scroll right"
-        className="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 border border-[#E5DDD2] shadow-md items-center justify-center text-[#1E1815] hover:bg-[#1E1815] hover:text-white transition-colors cursor-pointer"
+        className="hidden md:flex absolute -right-4 top-[30%] -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/95 border border-[#E5DDD2] shadow-md items-center justify-center text-[#1E1815] hover:bg-[#1E1815] hover:text-white transition-all cursor-pointer"
       >
-        <ChevronRight className="w-5 h-5" />
+        <ChevronRight className="w-4 h-4" />
       </button>
     </div>
   );

@@ -36,10 +36,10 @@ export default function ProductCard({
         compact ? 'w-[180px] sm:w-[202px] shrink-0' : 'w-full'
       }`}
     >
-      {/* Crisp Tightened Image Container (prevents over-stretching catalog thumbnails!) */}
+      {/* Crisp Tightened Image Container (seamless white bg for square product cutouts!) */}
       <div
         className={`relative overflow-hidden ${
-          isPortrait ? 'aspect-[4/4.7] bg-[#F5F0E8]' : 'aspect-square bg-[#F9F7F3] p-2.5'
+          isPortrait ? 'aspect-[4/4.7] bg-[#F5F0E8]' : 'aspect-square bg-white p-2.5'
         }`}
       >
         <button
