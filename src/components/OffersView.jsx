@@ -114,7 +114,7 @@ export default function OffersView({
                 <span>{isBn ? `শেষ হতে বাকি ${countdown}` : `Ends in ${countdown}`}</span>
               </div>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3.5 sm:gap-4">
               {flashProducts.map((p) => (
                 <ProductCard
                   key={p.id}
@@ -233,7 +233,7 @@ export default function OffersView({
                 {isBn ? 'বাই ১ গেট ১ ফ্রি' : 'Buy 1 Get 1 Free'}
               </h2>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3.5 sm:gap-4">
               {bogoProducts.map((p) => (
                 <ProductCard
                   key={p.id}
@@ -262,7 +262,7 @@ export default function OffersView({
                 {isBn ? 'আর্কাইভ ক্লিয়ারেন্স' : 'Archive Clearance'}
               </h2>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3.5 sm:gap-4">
               {clearProducts.map((p) => (
                 <ProductCard
                   key={p.id}

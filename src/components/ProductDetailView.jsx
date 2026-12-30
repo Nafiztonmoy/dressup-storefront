@@ -140,24 +140,28 @@ export default function ProductDetailView({
           <span className="text-[#1E1815] font-medium truncate max-w-[240px]">{product.name}</span>
         </nav>
 
-        {/* Main 2-Column Editorial Product Showcase */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+        {/* Main 2-Column Editorial Product Showcase (Compact image frame so photos stay crisp!) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left: Product Image Gallery with Zoom */}
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-5 flex justify-center">
             <div
               onClick={() => setZoomed((z) => !z)}
-              className={`relative rounded-2xl overflow-hidden bg-[#F4EFE7] border border-[#E5DDD2] cursor-zoom-in group ${
-                isPortrait ? 'aspect-[4/5]' : 'aspect-square'
+              className={`relative w-full max-w-[440px] rounded-2xl overflow-hidden border border-[#E5DDD2] cursor-zoom-in group ${
+                isPortrait
+                  ? 'aspect-[4/4.8] bg-[#F4EFE7]'
+                  : 'aspect-square bg-white p-5'
               }`}
             >
               <img
                 src={imgSrc(product.img)}
                 alt={product.name}
                 className={`w-full h-full transition-transform duration-500 ${
-                  isPortrait ? 'object-cover object-top' : 'object-cover object-center'
+                  isPortrait
+                    ? 'object-cover object-top'
+                    : 'object-contain object-center'
                 } ${zoomed ? 'scale-150 cursor-zoom-out' : 'group-hover:scale-103'}`}
               />
-              <span className="absolute bottom-3.5 right-3.5 px-3 py-1.5 rounded-full bg-white/90 text-[#1E1815] text-[11px] font-medium flex items-center gap-1.5 shadow-sm">
+              <span className="absolute bottom-3.5 right-3.5 px-3 py-1.5 rounded-full bg-white/95 border border-[#E5DDD2] text-[#1E1815] text-[11px] font-medium flex items-center gap-1.5 shadow-sm">
                 <ZoomIn className="w-3.5 h-3.5" />
                 <span>{zoomed ? (isBn ? 'সাধারণ ভিউ' : 'Reset Zoom') : isBn ? 'জুম করুন' : 'Tap to Zoom'}</span>
               </span>
@@ -170,7 +174,7 @@ export default function ProductDetailView({
           </div>
 
           {/* Right: Purchase & Details Column */}
-          <div className="lg:col-span-6 flex flex-col">
+          <div className="lg:col-span-7 flex flex-col">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#8B223C]">
                 {product.brand}

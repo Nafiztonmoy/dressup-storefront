@@ -7,6 +7,7 @@ import DepartmentView from './components/DepartmentView';
 import ProductDetailView from './components/ProductDetailView';
 import OffersView from './components/OffersView';
 import Footer from './components/Footer';
+import WelcomeOfferPopup from './components/WelcomeOfferPopup';
 import {
   CartDrawer,
   CheckoutDrawer,
@@ -93,7 +94,26 @@ export default function App() {
   const [showroomOpen, setShowroomOpen] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [toast, setToast] = useState(null);
+
+  // Show Aarong-style Welcome Offer Popup once per visit after a gentle 650ms reveal
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('dressup_welcome_seen_v1')) return;
+    } catch {}
+    const t = setTimeout(() => {
+      setWelcomeOpen(true);
+    }, 650);
+    return () => clearTimeout(t);
+  }, []);
+
+  const closeWelcome = () => {
+    setWelcomeOpen(false);
+    try {
+      sessionStorage.setItem('dressup_welcome_seen_v1', '1');
+    } catch {}
+  };
 
   useEffect(() => {
     try {
@@ -393,6 +413,13 @@ export default function App() {
       />
 
       <ConciergeChat lang={lang} />
+
+      <WelcomeOfferPopup
+        open={welcomeOpen}
+        lang={lang}
+        onClose={closeWelcome}
+        onNavigate={navigate}
+      />
 
       {/* Toast Notification */}
       {toast && (

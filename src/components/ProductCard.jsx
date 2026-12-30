@@ -32,14 +32,14 @@ export default function ProductCard({
 
   return (
     <article
-      className={`group flex flex-col bg-white rounded-xl border border-[#ECE4D9] hover:border-[#D4C5B4] hover:shadow-lg hover:shadow-[#1E1815]/6 transition-all duration-300 overflow-hidden ${
-        compact ? 'w-[220px] sm:w-[250px] shrink-0' : 'w-full'
+      className={`group flex flex-col bg-white rounded-xl border border-[#ECE4D9] hover:border-[#D4C5B4] hover:shadow-md hover:shadow-[#1E1815]/6 transition-all duration-300 overflow-hidden ${
+        compact ? 'w-[180px] sm:w-[202px] shrink-0' : 'w-full'
       }`}
     >
-      {/* Framed Image Container */}
+      {/* Crisp Tightened Image Container (prevents over-stretching catalog thumbnails!) */}
       <div
-        className={`relative overflow-hidden bg-[#F5F0E8] ${
-          isPortrait ? 'aspect-[3/4]' : 'aspect-square'
+        className={`relative overflow-hidden ${
+          isPortrait ? 'aspect-[4/4.7] bg-[#F5F0E8]' : 'aspect-square bg-[#F9F7F3] p-2.5'
         }`}
       >
         <button
@@ -53,8 +53,10 @@ export default function ProductCard({
             alt={product.name}
             loading="lazy"
             decoding="async"
-            className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-105 ${
-              isPortrait ? 'object-cover object-top' : 'object-cover object-center'
+            className={`w-full h-full transition-transform duration-500 ease-out group-hover:scale-104 ${
+              isPortrait
+                ? 'object-cover object-top'
+                : 'object-contain object-center rounded-lg'
             }`}
           />
         </button>
@@ -120,8 +122,8 @@ export default function ProductCard({
         )}
       </div>
 
-      {/* Card Body */}
-      <div className="p-3.5 flex-1 flex flex-col">
+      {/* Card Body (Compact, tight editorial spacing) */}
+      <div className="p-2.5 sm:p-3 flex-1 flex flex-col">
         <div className="flex items-center justify-between gap-2 mb-1">
           <span className="text-[10px] uppercase tracking-[0.14em] text-[#8B223C] font-semibold truncate">
             {product.brand}

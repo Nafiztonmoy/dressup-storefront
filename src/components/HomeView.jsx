@@ -110,7 +110,7 @@ export default function HomeView({
   const newArrivals = womenAll.filter((p) => p.tags.includes('new'));
 
   const matchedWomenAll = womenAll.filter((p) => matchWomenType(p, womenTab));
-  const filteredWomen = matchedWomenAll.slice(0, 8);
+  const filteredWomen = matchedWomenAll.slice(0, 10);
   const activeWomenType =
     WOMEN_EDIT_TYPES.find((t) => t.id === womenTab) || WOMEN_EDIT_TYPES[0];
 
@@ -326,10 +326,10 @@ export default function HomeView({
           </button>
         </div>
 
-        {/* Smoothly Animated Connected Product Grid */}
+        {/* Smoothly Animated Connected Product Grid (Tightened 5-column desktop so photos stay crisp!) */}
         <div
           key={womenTab}
-          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 animate-grid-in"
+          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3.5 sm:gap-4 animate-grid-in"
         >
           {filteredWomen.map((p) => (
             <ProductCard
@@ -372,12 +372,12 @@ export default function HomeView({
         </div>
       </section>
 
-      {/* 5. OUR CRAFT — Warm Deep Rosewood Editorial Heritage Banner */}
+      {/* 5. OUR CRAFT — Warm Deep Rosewood Editorial Heritage Banner with HD Dhaka Craft Photo */}
       <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
         <div className="rounded-3xl overflow-hidden bg-gradient-to-br from-[#5E1729] via-[#461220] to-[#2B1218] text-[#FAF7F2] grid grid-cols-1 lg:grid-cols-12 shadow-xl">
           <div className="lg:col-span-5 relative min-h-[260px] sm:min-h-[340px]">
             <img
-              src={imgSrc('mauve-three-piece')}
+              src={imgSrc('hd/craft-dhaka.jpg')}
               alt="Hand embroidery craft in Dhaka"
               loading="lazy"
               className="w-full h-full object-cover"
@@ -653,7 +653,7 @@ export default function HomeView({
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4">
               {decorItems.map((p) => (
                 <ProductCard
                   key={p.id}

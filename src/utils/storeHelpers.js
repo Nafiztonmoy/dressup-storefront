@@ -5,7 +5,12 @@ export const formatTk = (amount) => {
   return `৳ ${Number(amount).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 };
 
-export const imgSrc = (name) => `/m/${name}.webp`;
+export const imgSrc = (name) => {
+  if (!name) return '';
+  if (name.startsWith('/') || name.startsWith('http')) return name;
+  if (name.startsWith('hd/')) return `/${name}`;
+  return `/m/${name}.webp`;
+};
 
 export const discountPct = (price, oldPrice) => {
   if (!oldPrice || oldPrice <= price) return 0;
