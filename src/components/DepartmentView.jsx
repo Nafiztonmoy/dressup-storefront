@@ -131,6 +131,21 @@ export default function DepartmentView({
           if (!p.tags.includes('emb')) return false;
         } else if (selectedSub === 'Unstitched') {
           if (p.stitchType !== 'Unstitched') return false;
+        } else if (selectedSub === 'Makeup') {
+          const isMakeup =
+            (p.wcCats || []).some((c) => /makeup|eyeliner|kajal|lipstick|foundation|concealer|mascara/i.test(c)) ||
+            /\b(eyeliner|kajal|lipstick|mascara|foundation|concealer|primer|eyeshadow|highlighter|makeup)\b/i.test(p.name);
+          if (!isMakeup) return false;
+        } else if (selectedSub === 'Targeted Treatments') {
+          const isTargeted =
+            (p.wcCats || []).some((c) => /targeted|anti-aging|brightening|dry skin|oily skin|pore care|sensitive|sunburn|dandruff|colored hair/i.test(c)) ||
+            (p.wcTags || []).some((t) => /targeted treatment/i.test(t));
+          if (!isTargeted) return false;
+        } else if (selectedSub === 'K-Beauty') {
+          const isKBeauty =
+            (p.wcCats || []).some((c) => /k-beauty/i.test(c)) ||
+            (p.wcTags || []).some((t) => /k-beauty/i.test(t));
+          if (!isKBeauty) return false;
         } else if (selectedSub.startsWith('con:')) {
           const con = selectedSub.slice(4);
           if (!(p.concerns || []).includes(con)) return false;

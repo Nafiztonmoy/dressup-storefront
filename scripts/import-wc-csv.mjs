@@ -268,22 +268,25 @@ function classifyDeptAndCat(catsRaw, tagsRaw, name, brand) {
   return { dept: 'home', category };
 }
 
-function inferBeautyMeta(name, category, desc) {
-  const txt = `${name} ${category} ${desc}`.toLowerCase();
+function inferBeautyMeta(name, category, desc, catsRaw = '', tagsRaw = '') {
+  const txt = `${name} ${category} ${desc} ${catsRaw} ${tagsRaw}`.toLowerCase();
   const concerns = [];
   const ingredients = [];
   const areas = [];
 
-  if (/sunscreen|sunblock|spf|uv|sun /i.test(txt) || category === 'Sun protection') concerns.push('sun');
-  if (/acne|pimple|oily|salicylic|bha|blemish|pore/i.test(txt)) concerns.push('acne');
-  if (/dry|hydrat|moistur|aloe|hyaluronic|ceramide|lotion|cream/i.test(txt)) concerns.push('dry');
-  if (/retinol|peel|exfoliat|smooth|texture|glycolic|aha/i.test(txt)) concerns.push('texture');
+  if (/sunscreen|sunblock|spf|uv|sun\s*shade|sunburn|sun\s*milk|sun\s*gel|sun\s*cream/i.test(txt) || category === 'Sun protection') concerns.push('sun');
+  if (/acne|pimple|oily|salicylic|bha|blemish|oil\s*control/i.test(txt)) concerns.push('acne');
+  if (/dry|hydrat|moistur|aloe|hyaluronic|ceramide|lotion|cream|body\s*oil/i.test(txt)) concerns.push('dry');
+  if (/brighten|lightening|pigmentation|hyperpigmentation|melasma|vitamin\s*c|tranexamic|kojic/i.test(txt)) concerns.push('brightening');
+  if (/sensitive\s*skin|gentle|soothing|cica|centella/i.test(txt)) concerns.push('sensitive');
+  if (/pore|oil\s*control|blackhead|niacinamide/i.test(txt)) concerns.push('pores');
+  if (/retinol|peel|exfoliat|smooth|texture|glycolic|aha|removing\s*dead\s*skin|beneficial\s*acids/i.test(txt)) concerns.push('texture');
   if (/anti-ag|wrinkle|collagen|retinol|firm/i.test(txt)) concerns.push('age');
   if (/dark circle|under eye|eye repair/i.test(txt)) concerns.push('darkcircles');
   if (/lip/i.test(txt) || category === 'Lips') concerns.push('lips');
-  if (/hair fall|hairfall|anti-hair/i.test(txt)) concerns.push('hairfall');
+  if (/hair\s*fall|hairfall|anti-hair/i.test(txt)) concerns.push('hairfall');
   if (/dandruff/i.test(txt)) concerns.push('dandruff');
-  if (/repair|damaged|keratin|nourish/i.test(txt) && category === 'Hair care') concerns.push('damaged');
+  if (/repair|damaged|colored\s*hair|keratin|nourish/i.test(txt) && (category === 'Hair care' || /hair/i.test(txt))) concerns.push('damaged');
 
   if (/niacinamide/i.test(txt)) ingredients.push('niacinamide');
   if (/salicylic|bha/i.test(txt)) ingredients.push('bha');
@@ -292,8 +295,12 @@ function inferBeautyMeta(name, category, desc) {
   if (/ceramide/i.test(txt)) ingredients.push('ceramides');
   if (/aloe/i.test(txt)) ingredients.push('aloe');
   if (/kojic/i.test(txt)) ingredients.push('kojic');
-  if (/vitamin e|tocopherol/i.test(txt)) ingredients.push('vite');
+  if (/vitamin\s*c/i.test(txt)) ingredients.push('vitc');
+  if (/tranexamic/i.test(txt)) ingredients.push('tranexamic');
+  if (/antioxidant/i.test(txt)) ingredients.push('antioxidants');
+  if (/vitamin\s*e|tocopherol/i.test(txt)) ingredients.push('vite');
   if (/keratin/i.test(txt)) ingredients.push('keratin');
+  if (/olive\s*oil/i.test(txt)) ingredients.push('olive');
 
   if (category === 'Hair care') areas.push('hair');
   else if (category === 'Lips') areas.push('lips');
@@ -476,7 +483,17 @@ for (const r of data) {
     .split(',')
     .map((s) => s.split('>').pop()?.trim())
     .filter(Boolean);
-  if (catNames.length) spec.push(['Category', [...new Set(catNames)].slice(0, 3).join(' · ')]);
+  const wcCats = [...new Set(catNames)];
+  const wcTags = [
+    ...new Set(
+      decodeHtml(tagsRaw)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    ),
+  ];
+  if (wcCats.length) spec.push(['Categories', wcCats.join(' · ')]);
+  if (wcTags.length) spec.push(['Tags', wcTags.slice(0, 10).join(', ')]);
 
   // Add gallery (parent gallery + unique variation images)
   const fullGallery = [...gallery];
@@ -529,7 +546,7 @@ for (const r of data) {
   const isFashion = dept === 'women' || dept === 'men';
   const color = isFashion || dept === 'decor' ? (COLK.find(([, re]) => re.test(name)) || ['Neutrals'])[0] : null;
   const stitchType = dept === 'women' ? (/unstitched/i.test(name) || lcCats.includes('unstitched') ? 'Unstitched' : 'Ready to wear') : null;
-  const beautyMeta = dept === 'beauty' ? inferBeautyMeta(name, category, `${shortText} ${descText}`) : { concerns: [], ingredients: [], areas: [] };
+  const beautyMeta = dept === 'beauty' ? inferBeautyMeta(name, category, `${shortText} ${descText}`, catsRaw, tagsRaw) : { concerns: [], ingredients: [], areas: [] };
   const { rating, reviews } = makeRating(id);
 
   // Extract Bangla subtitle if present in Herbayur names
@@ -550,6 +567,8 @@ for (const r of data) {
     img2: fullGallery[1] || null,
     galleryCount: fullGallery.length,
     category,
+    wcCats,
+    wcTags,
     tags,
     hasVariants: Boolean(details[id]?.opt?.v?.length),
     sizes: [...sizesSet].sort((a, b) => Number(a) - Number(b)),

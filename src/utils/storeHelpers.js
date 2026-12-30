@@ -50,6 +50,8 @@ export function searchCatalog(catalog, rawQuery) {
       ...(p.ingredients || []),
       ...(p.needs || []),
       ...(p.tags || []),
+      ...(p.wcCats || []),
+      ...(p.wcTags || []),
     ]
       .join(' ')
       .toLowerCase();

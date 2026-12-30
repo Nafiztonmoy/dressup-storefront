@@ -80,6 +80,9 @@ export const DEPARTMENTS = [
       'Cleansers',
       'Serums & treatments',
       'Moisturisers',
+      'Makeup',
+      'Targeted Treatments',
+      'K-Beauty',
       'Eye care',
       'Lips',
       'Hair care',
@@ -199,6 +202,9 @@ export const CAT_LABELS_BN = {
   Cleansers: 'ক্লেনজার',
   'Serums & treatments': 'সিরাম ও ট্রিটমেন্ট',
   Moisturisers: 'ময়েশ্চারাইজার',
+  Makeup: 'মেকআপ',
+  'Targeted Treatments': 'টার্গেটেড ট্রিটমেন্ট',
+  'K-Beauty': 'কে-বিউটি',
   'Eye care': 'চোখের যত্ন',
   Lips: 'ঠোঁট',
   'Hair care': 'চুলের যত্ন',
@@ -379,16 +385,19 @@ export const HERO_SLIDES = [
 ];
 
 export const BEAUTIVA_CONCERNS = [
-  { id: 'sun', en: 'Sun Protection', bn: 'রোদ থেকে সুরক্ষা' },
+  { id: 'sun', en: 'Sun Protection & Sunburn', bn: 'রোদ ও সানবার্ন সুরক্ষা' },
+  { id: 'brightening', en: 'Brightening & Pigmentation', bn: 'উজ্জ্বলতা ও মেছতা' },
   { id: 'acne', en: 'Acne & Oily Skin', bn: 'ব্রণ ও তৈলাক্ত ত্বক' },
-  { id: 'dry', en: 'Dryness & Barrier', bn: 'শুষ্কতা ও ময়েশ্চার' },
-  { id: 'texture', en: 'Rough Texture', bn: 'খসখসে ত্বক' },
-  { id: 'age', en: 'Fine Lines', bn: 'সূক্ষ্ম রেখা' },
-  { id: 'darkcircles', en: 'Dark Circles', bn: 'চোখের নিচে কালো দাগ' },
-  { id: 'lips', en: 'Dry Lips', bn: 'ফাটা ঠোঁট' },
+  { id: 'pores', en: 'Pore Care & Oil Control', bn: 'পোর কেয়ার ও অয়েল কন্ট্রোল' },
+  { id: 'dry', en: 'Dry Skin Remedy', bn: 'শুষ্ক ত্বকের যত্ন' },
+  { id: 'sensitive', en: 'Sensitive Skin', bn: 'সংবেদনশীল ত্বক' },
+  { id: 'texture', en: 'Exfoliation & Texture', bn: 'খসখসে ত্বক ও অ্যাসিড' },
+  { id: 'age', en: 'Anti-Aging & Fine Lines', bn: 'অ্যান্টি-এজিং ও বলিরেখা' },
+  { id: 'darkcircles', en: 'Dark Circles & Eyes', bn: 'চোখের নিচে কালো দাগ' },
+  { id: 'lips', en: 'Lip Care & Color', bn: 'ঠোঁটের যত্ন ও লিপস্টিক' },
   { id: 'hairfall', en: 'Hair Fall', bn: 'চুল পড়া' },
-  { id: 'dandruff', en: 'Dandruff', bn: 'খুশকি' },
-  { id: 'damaged', en: 'Damaged Hair', bn: 'ক্ষতিগ্রস্ত চুল' },
+  { id: 'dandruff', en: 'Dandruff Care', bn: 'খুশকি দূর' },
+  { id: 'damaged', en: 'Damaged & Colored Hair', bn: 'ক্ষতিগ্রস্ত ও কালার্ড চুল' },
 ];
 
 export const BEAUTIVA_SKIN_TYPES = [

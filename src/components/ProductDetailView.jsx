@@ -459,6 +459,23 @@ export default function ProductDetailView({
                         ))}
                       </ul>
                     )}
+                    {product.wcTags?.length > 0 && (
+                      <div className="pt-3 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B5E57] mr-1">
+                          {isBn ? 'ট্যাগ:' : 'Tags:'}
+                        </span>
+                        {product.wcTags.slice(0, 12).map((tag) => (
+                          <button
+                            key={tag}
+                            type="button"
+                            onClick={() => navigate({ view: 'search', query: tag })}
+                            className="px-2.5 py-1 rounded-full bg-[#F2ECE3] hover:bg-[#8B223C] text-[#4B413A] hover:text-white text-[11px] font-medium transition-colors cursor-pointer"
+                          >
+                            #{tag}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </>
                 )}
 
