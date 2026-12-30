@@ -38,7 +38,7 @@ export default function Header({
   searchOpen,
   setSearchOpen,
 }) {
-  const [megaDept, setMegaDept] = useState(null); // dept id or 'offers'
+  const [megaDept, setMegaDept] = useState(null); // dept id, 'offers', or 'kids'
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileActiveDept, setMobileActiveDept] = useState('women');
   const [query, setQuery] = useState('');
@@ -195,6 +195,47 @@ export default function Header({
                 </button>
               );
             })}
+
+            {/* Kids — Hover / Click shows crisp "Coming Soon" popover */}
+            <div
+              className="relative"
+              onMouseEnter={() => handleEnterMenu('kids')}
+              onMouseLeave={handleLeaveHeader}
+            >
+              <button
+                type="button"
+                onClick={() => setMegaDept((curr) => (curr === 'kids' ? null : 'kids'))}
+                className={`relative px-3 py-2 text-[13px] font-medium tracking-wide transition-colors cursor-pointer ${
+                  megaDept === 'kids'
+                    ? 'text-[#8B223C]'
+                    : 'text-[#1E1815] hover:text-[#8B223C]'
+                }`}
+              >
+                {isBn ? 'শিশু' : 'Kids'}
+                {megaDept === 'kids' && (
+                  <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#8B223C] rounded-full" />
+                )}
+              </button>
+
+              {megaDept === 'kids' && (
+                <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 z-50 w-64">
+                  <div className="rounded-2xl bg-[#FAF7F2] border border-[#E5DDD2] shadow-2xl shadow-[#1E1815]/15 p-4 text-center">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#8B223C] text-white text-[10px] font-bold uppercase tracking-[0.18em]">
+                      <Sparkles className="w-3 h-3" />
+                      {isBn ? 'শীঘ্রই আসছে' : 'Coming Soon'}
+                    </span>
+                    <p className="font-editorial text-xl font-semibold text-[#1E1815] mt-2">
+                      {isBn ? 'ড্রেস আপ কিডস' : 'Dress Up Kids'}
+                    </p>
+                    <p className="text-xs text-[#6B5E57] mt-1 leading-relaxed">
+                      {isBn
+                        ? 'নরম কটন ও উৎসবের ছোটদের পোশাক শীঘ্রই আসছে।'
+                        : 'Soft breathable cottons & festive mini silhouettes — launching soon.'}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Offers & Deals Dropdown Trigger (BOGO, Flash Sale, Combos, Clearance, Short-Dated) */}
             <button
@@ -661,6 +702,17 @@ export default function Header({
                     {isBn ? d.shortBn : d.shortEn}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => setMobileActiveDept('kids')}
+                  className={`w-full px-3 py-3 text-left text-xs font-medium border-l-2 transition-colors ${
+                    mobileActiveDept === 'kids'
+                      ? 'bg-[#FAF7F2] border-[#8B223C] text-[#8B223C] font-semibold'
+                      : 'border-transparent text-[#4B413A]'
+                  }`}
+                >
+                  {isBn ? 'শিশু' : 'Kids'}
+                </button>
               </div>
 
               <div className="flex-1 p-4 overflow-y-auto">
@@ -699,6 +751,21 @@ export default function Header({
                         </button>
                       ))}
                     </div>
+                  </div>
+                ) : mobileActiveDept === 'kids' ? (
+                  <div className="py-8 text-center">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#8B223C] text-white text-[10px] font-bold uppercase tracking-[0.18em]">
+                      <Sparkles className="w-3 h-3" />
+                      {isBn ? 'শীঘ্রই আসছে' : 'Coming Soon'}
+                    </span>
+                    <h3 className="font-editorial text-2xl font-semibold text-[#1E1815] mt-3">
+                      {isBn ? 'ড্রেস আপ কিডস' : 'Dress Up Kids'}
+                    </h3>
+                    <p className="text-xs text-[#6B5E57] mt-2 leading-relaxed">
+                      {isBn
+                        ? 'ছোটদের জন্য আরামদায়ক কটন ও উৎসবের পোশাকের কালেকশন শীঘ্রই আসছে।'
+                        : 'Soft breathable cottons and festive kids wear crafted in Dhaka — launching soon.'}
+                    </p>
                   </div>
                 ) : (
                   mobileDeptObj && (
