@@ -99,14 +99,14 @@ export default function DepartmentView({
     return [...baseProducts, ...catalog.filter((p) => !seen.has(p.id))].slice(0, 24);
   }, [baseProducts, catalog]);
 
-  const visibleSlots = 3;
+  const visibleSlots = 4;
   const maxSlideIdx = Math.max(0, bannerShowcase.length - visibleSlots);
 
   useEffect(() => {
     if (bannerPaused || maxSlideIdx === 0) return;
     const t = setInterval(() => {
       setBannerIdx((prev) => (prev >= maxSlideIdx ? 0 : prev + 1));
-    }, 3000);
+    }, 2800);
     return () => clearInterval(t);
   }, [bannerPaused, maxSlideIdx]);
 
@@ -542,18 +542,18 @@ export default function DepartmentView({
               </div>
             </div>
 
-            {/* Right: Smooth Auto-Sliding Live Product Showcase (eliminates empty banner space!) */}
+            {/* Right: Smooth Auto-Sliding Large Visual Lookbook Strip (Pure photos, zero price/text clutter!) */}
             {bannerShowcase.length > 0 && (
               <div
                 className="lg:col-span-7"
                 onMouseEnter={() => setBannerPaused(true)}
                 onMouseLeave={() => setBannerPaused(false)}
               >
-                <div className="flex items-center justify-between mb-2.5">
+                <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8B223C]">
                     {isBn
-                      ? `লাইভ কালেকশন প্রিভিউ · ${bannerIdx + 1} / ${bannerShowcase.length}`
-                      : `Live Collection Preview · ${bannerIdx + 1} of ${bannerShowcase.length}`}
+                      ? `লুকবুক প্রিভিউ · ${bannerIdx + 1} / ${bannerShowcase.length}`
+                      : `Collection Lookbook · ${bannerIdx + 1} / ${bannerShowcase.length}`}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -581,7 +581,7 @@ export default function DepartmentView({
 
                 <div className="overflow-hidden rounded-2xl">
                   <div
-                    className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                    className="flex transition-transform duration-800 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
                     style={{
                       transform: `translate3d(-${(bannerIdx * 100) / visibleSlots}%, 0, 0)`,
                     }}
@@ -589,34 +589,28 @@ export default function DepartmentView({
                     {bannerShowcase.map((item) => (
                       <div
                         key={item.id}
-                        className="w-1/2 sm:w-1/3 shrink-0 pr-3"
+                        className="w-1/3 sm:w-1/4 shrink-0 pr-3"
                       >
                         <button
                           type="button"
                           onClick={() => onOpenProduct(item)}
-                          className="group w-full rounded-xl bg-white/95 border border-[#E5DDD2] hover:border-[#8B223C]/50 hover:shadow-md p-2 flex items-center gap-2.5 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 cursor-pointer"
+                          title={item.name}
+                          className="group relative block w-full aspect-[3/3.7] rounded-2xl overflow-hidden border-2 border-white shadow-md shadow-[#1E1815]/8 bg-white transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-xl cursor-pointer"
                         >
-                          <div className="w-14 h-16 rounded-lg overflow-hidden bg-[#F5F0E8] shrink-0">
-                            <img
-                              src={imgSrc(item.img)}
-                              alt={item.name}
-                              loading="lazy"
-                              className={`w-full h-full transition-transform duration-500 group-hover:scale-108 ${
-                                item.square
-                                  ? 'object-contain bg-white p-1'
-                                  : 'object-cover object-top'
-                              }`}
-                            />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-[9px] font-bold uppercase tracking-wider text-[#8B223C] truncate">
-                              {item.brand}
-                            </p>
-                            <p className="text-xs font-semibold text-[#1E1815] line-clamp-2 leading-snug group-hover:text-[#8B223C] transition-colors">
-                              {item.name}
-                            </p>
-                            <p className="text-xs font-bold text-[#1E1815] mt-1 tabular-nums">
-                              {formatTk(item.minPrice || item.price)}
+                          <img
+                            src={imgSrc(item.img)}
+                            alt={item.name}
+                            loading="lazy"
+                            className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-108 ${
+                              item.square
+                                ? 'object-contain bg-white p-2'
+                                : 'object-cover object-top'
+                            }`}
+                          />
+                          {/* Subtle hover-only editorial caption (clean photo at rest!) */}
+                          <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-[#1E1815]/75 via-[#1E1815]/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-left">
+                            <p className="text-[10px] font-medium text-white line-clamp-1">
+                              {item.category}
                             </p>
                           </div>
                         </button>
