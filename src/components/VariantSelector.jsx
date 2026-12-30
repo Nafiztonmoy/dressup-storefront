@@ -80,11 +80,6 @@ function sortSizes(list) {
   });
 }
 
-/**
- * Unified Color + Size / Option Slider component for Product Detail Pages & Quick View.
- * Automatically splits compound "Colors / Body Sizes" (e.g. "dark-coffee / 40") into
- * one clean Color slider and one clean Size slider — zero cluttered boxes!
- */
 export default function VariantSelector({
   product,
   details,
@@ -100,19 +95,21 @@ export default function VariantSelector({
     const rawOpt = details?.opt;
     const values = rawOpt?.v || [];
 
-    // Case 1: Compound Color / Size options (e.g. Colors / Body Sizes or Colors / Size)
     const isCompound =
       values.length > 0 &&
       (values.some((v) => Array.isArray(v.k) && v.k.length >= 2) ||
         values.some((v) => String(v.l).includes(' / ')));
 
     if (isCompound) {
-      const matrix = {}; // colorSlug -> { size -> variantObj }
+      const matrix = {};
       const colorList = [];
       values.forEach((v) => {
-        const parts = Array.isArray(v.k) && v.k.length >= 2
-          ? [v.k[0], v.k[1]]
-          : String(v.l).split(' / ').map((s) => s.trim());
+        const parts =
+          Array.isArray(v.k) && v.k.length >= 2
+            ? [v.k[0], v.k[1]]
+            : String(v.l)
+                .split(' / ')
+                .map((s) => s.trim());
         const [col, sz] = parts;
         if (!matrix[col]) {
           matrix[col] = {};
@@ -120,13 +117,9 @@ export default function VariantSelector({
         }
         matrix[col][sz] = v;
       });
-      const allSizes = sortSizes(
-        [...new Set(values.map((v) => (Array.isArray(v.k) ? v.k[1] : String(v.l).split(' / ')[1]?.trim())).filter(Boolean))]
-      );
-      return { mode: 'compound', colors: colorList, matrix, allSizes };
+      return { mode: 'compound', colors: colorList, matrix };
     }
 
-    // Case 2: Single-axis options from details.opt
     if (values.length > 0) {
       const name = rawOpt.n || 'Option';
       const isColorOnly = /color/i.test(name);
@@ -141,7 +134,6 @@ export default function VariantSelector({
       };
     }
 
-    // Case 3: Fallback sizes from catalog product.sizes
     if (product.sizes?.length > 0) {
       const sorted = sortSizes(product.sizes).map((sz) => ({
         l: sz,
@@ -158,28 +150,25 @@ export default function VariantSelector({
   const [sizeIdx, setSizeIdx] = useState(0);
   const [singleIdx, setSingleIdx] = useState(0);
 
-  // Reset indices when product changes
   useEffect(() => {
     setColorIdx(0);
     setSizeIdx(0);
     setSingleIdx(0);
   }, [product.id]);
 
-  // Derived active values for compound mode
-  const activeColor = parsed?.mode === 'compound' ? parsed.colors[colorIdx] || parsed.colors[0] : null;
+  const activeColor =
+    parsed?.mode === 'compound' ? parsed.colors[colorIdx] || parsed.colors[0] : null;
   const colorSizes = useMemo(() => {
     if (parsed?.mode !== 'compound' || !activeColor) return [];
     return sortSizes(Object.keys(parsed.matrix[activeColor] || {}));
   }, [parsed, activeColor]);
 
-  // Keep sizeIdx in bounds when color changes
   useEffect(() => {
     if (parsed?.mode === 'compound' && sizeIdx >= colorSizes.length) {
       setSizeIdx(0);
     }
   }, [parsed, colorSizes.length, sizeIdx]);
 
-  // Notify parent whenever selection changes
   useEffect(() => {
     if (!parsed) {
       onSelect('', effPrice, effOldPrice);
@@ -203,23 +192,23 @@ export default function VariantSelector({
     (parsed.mode === 'compound' || parsed.mode === 'size') &&
     onOpenSizeGuide;
 
-  /* COMPOUND MODE: 1 Color Slider + 1 Size Slider */
+  /* COMPOUND MODE: Compact Side-by-Side Color + Size Sliders */
   if (parsed.mode === 'compound') {
     const activeSz = colorSizes[Math.min(sizeIdx, colorSizes.length - 1)] || '';
     return (
-      <div className="space-y-3.5">
-        {/* 1. Unified Color Slider */}
-        <div className="p-3.5 rounded-2xl bg-white border border-[#E5DDD2]">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#6B5E57]">
-              {isBn ? 'রঙ বাছুন' : 'Color'}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-[520px]">
+        {/* Compact Color Slider */}
+        <div className="p-2.5 rounded-xl bg-white border border-[#E5DDD2]">
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6B5E57]">
+              {isBn ? 'রঙ' : 'Color'}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8B223C]">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#8B223C] truncate">
               <span
-                className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
                 style={{ backgroundColor: getColorHex(activeColor) }}
               />
-              <span>{formatOptionLabel(activeColor)}</span>
+              <span className="truncate">{formatOptionLabel(activeColor)}</span>
             </span>
           </div>
 
@@ -232,52 +221,46 @@ export default function VariantSelector({
               value={colorIdx}
               onChange={(e) => setColorIdx(Number(e.target.value))}
               aria-label="Select color"
-              className="w-full accent-[#8B223C] cursor-pointer h-1.5 rounded-lg"
+              className="w-full accent-[#8B223C] cursor-pointer h-1 rounded-lg"
             />
           )}
 
-          <div className="flex items-center justify-between gap-2 mt-2.5 flex-wrap">
+          <div className="flex items-center justify-between gap-1.5 mt-2">
             {parsed.colors.map((col, idx) => {
               const active = idx === colorIdx;
               return (
                 <button
                   key={col}
                   type="button"
+                  title={formatOptionLabel(col)}
                   onClick={() => setColorIdx(idx)}
-                  className={`inline-flex items-center gap-1.5 text-xs transition-all cursor-pointer ${
-                    active ? 'font-bold text-[#8B223C]' : 'text-[#6B5E57] hover:text-[#1E1815]'
+                  className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
+                    active
+                      ? 'ring-2 ring-[#8B223C] ring-offset-1 scale-110 border-white'
+                      : 'border-black/20 hover:scale-110'
                   }`}
-                >
-                  <span
-                    className={`w-5 h-5 rounded-full border transition-transform ${
-                      active
-                        ? 'ring-2 ring-[#8B223C] ring-offset-1 scale-110 border-white'
-                        : 'border-black/20 hover:scale-105'
-                    }`}
-                    style={{ backgroundColor: getColorHex(col) }}
-                  />
-                  <span className="text-[11px]">{formatOptionLabel(col)}</span>
-                </button>
+                  style={{ backgroundColor: getColorHex(col) }}
+                />
               );
             })}
           </div>
         </div>
 
-        {/* 2. Unified Size Slider (All sizes for this color in one clean track!) */}
-        <div className="p-3.5 rounded-2xl bg-white border border-[#E5DDD2]">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#6B5E57]">
-              {isBn ? 'সাইজ বাছুন' : 'Body Size'}:{' '}
-              <strong className="text-[#8B223C] text-xs ml-1">{activeSz}</strong>
+        {/* Compact Size Slider */}
+        <div className="p-2.5 rounded-xl bg-white border border-[#E5DDD2]">
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6B5E57]">
+              {isBn ? 'সাইজ' : 'Size'}:{' '}
+              <strong className="text-[#8B223C] text-[11px]">{activeSz}</strong>
             </span>
             {showSizeGuideBtn && (
               <button
                 type="button"
                 onClick={onOpenSizeGuide}
-                className="text-xs font-semibold text-[#8B223C] hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-[10px] font-semibold text-[#8B223C] hover:underline flex items-center gap-0.5 cursor-pointer"
               >
-                <Ruler className="w-3.5 h-3.5" />
-                <span>{isBn ? 'সাইজ গাইড' : 'Size Guide'}</span>
+                <Ruler className="w-3 h-3" />
+                <span>{isBn ? 'গাইড' : 'Guide'}</span>
               </button>
             )}
           </div>
@@ -291,11 +274,11 @@ export default function VariantSelector({
               value={Math.min(sizeIdx, colorSizes.length - 1)}
               onChange={(e) => setSizeIdx(Number(e.target.value))}
               aria-label="Select size"
-              className="w-full accent-[#8B223C] cursor-pointer h-1.5 rounded-lg"
+              className="w-full accent-[#8B223C] cursor-pointer h-1 rounded-lg"
             />
           )}
 
-          <div className="flex items-center justify-between mt-2.5 px-0.5">
+          <div className="flex items-center justify-between mt-2">
             {colorSizes.map((sz, idx) => {
               const active = idx === Math.min(sizeIdx, colorSizes.length - 1);
               return (
@@ -303,9 +286,9 @@ export default function VariantSelector({
                   key={sz}
                   type="button"
                   onClick={() => setSizeIdx(idx)}
-                  className={`min-w-[28px] py-0.5 rounded-md text-xs text-center transition-all cursor-pointer ${
+                  className={`px-1.5 py-0.5 rounded text-[10px] leading-none transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#8B223C] text-white font-bold shadow-xs px-2'
+                      ? 'bg-[#8B223C] text-white font-bold'
                       : 'text-[#574B44] hover:text-[#8B223C] font-medium'
                   }`}
                 >
@@ -319,14 +302,14 @@ export default function VariantSelector({
     );
   }
 
-  /* SINGLE-AXIS MODE (Size-only, Color-only, or Weight/Volume Slider) */
+  /* SINGLE-AXIS MODE: Compact Slider (capped at max-w-[300px]) */
   const activeItem = parsed.values[Math.min(singleIdx, parsed.values.length - 1)];
   return (
-    <div className="p-3.5 rounded-2xl bg-white border border-[#E5DDD2]">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#6B5E57]">
+    <div className="p-2.5 rounded-xl bg-white border border-[#E5DDD2] max-w-[300px]">
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6B5E57]">
           {parsed.label}:{' '}
-          <strong className="text-[#8B223C] text-xs ml-1">
+          <strong className="text-[#8B223C] text-[11px]">
             {formatOptionLabel(activeItem.l)}
             {activeItem.p && parsed.values.some((x) => x.p !== activeItem.p)
               ? ` · ${formatTk(activeItem.p)}`
@@ -337,10 +320,10 @@ export default function VariantSelector({
           <button
             type="button"
             onClick={onOpenSizeGuide}
-            className="text-xs font-semibold text-[#8B223C] hover:underline flex items-center gap-1 cursor-pointer"
+            className="text-[10px] font-semibold text-[#8B223C] hover:underline flex items-center gap-0.5 cursor-pointer"
           >
-            <Ruler className="w-3.5 h-3.5" />
-            <span>{isBn ? 'সাইজ গাইড' : 'Size Guide'}</span>
+            <Ruler className="w-3 h-3" />
+            <span>{isBn ? 'গাইড' : 'Guide'}</span>
           </button>
         )}
       </div>
@@ -354,11 +337,11 @@ export default function VariantSelector({
           value={singleIdx}
           onChange={(e) => setSingleIdx(Number(e.target.value))}
           aria-label={`Select ${parsed.label}`}
-          className="w-full accent-[#8B223C] cursor-pointer h-1.5 rounded-lg"
+          className="w-full accent-[#8B223C] cursor-pointer h-1 rounded-lg"
         />
       )}
 
-      <div className="flex items-center justify-between gap-2 mt-2.5 flex-wrap">
+      <div className="flex items-center justify-between gap-1.5 mt-2 flex-wrap">
         {parsed.values.map((v, idx) => {
           const active = idx === singleIdx;
           if (parsed.mode === 'color') {
@@ -366,19 +349,13 @@ export default function VariantSelector({
               <button
                 key={v.l}
                 type="button"
+                title={formatOptionLabel(v.l)}
                 onClick={() => setSingleIdx(idx)}
-                className={`inline-flex items-center gap-1.5 text-xs cursor-pointer ${
-                  active ? 'font-bold text-[#8B223C]' : 'text-[#574B44]'
+                className={`w-4 h-4 rounded-full border cursor-pointer ${
+                  active ? 'ring-2 ring-[#8B223C] ring-offset-1 border-white' : 'border-black/20'
                 }`}
-              >
-                <span
-                  className={`w-5 h-5 rounded-full border ${
-                    active ? 'ring-2 ring-[#8B223C] ring-offset-1 border-white' : 'border-black/20'
-                  }`}
-                  style={{ backgroundColor: getColorHex(v.l) }}
-                />
-                <span>{formatOptionLabel(v.l)}</span>
-              </button>
+                style={{ backgroundColor: getColorHex(v.l) }}
+              />
             );
           }
           return (
@@ -386,9 +363,9 @@ export default function VariantSelector({
               key={v.l}
               type="button"
               onClick={() => setSingleIdx(idx)}
-              className={`min-w-[28px] py-0.5 rounded-md text-xs text-center transition-all cursor-pointer ${
+              className={`px-1.5 py-0.5 rounded text-[10px] leading-none transition-all cursor-pointer ${
                 active
-                  ? 'bg-[#8B223C] text-white font-bold shadow-xs px-2'
+                  ? 'bg-[#8B223C] text-white font-bold'
                   : 'text-[#574B44] hover:text-[#8B223C] font-medium'
               }`}
             >
