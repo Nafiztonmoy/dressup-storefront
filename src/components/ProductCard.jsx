@@ -1,0 +1,198 @@
+import React from 'react';
+import { Heart, Plus, SlidersHorizontal, Star } from 'lucide-react';
+import { discountPct, formatTk, getEffectivePrice, imgSrc } from '../utils/storeHelpers';
+
+export default function ProductCard({
+  product,
+  offers,
+  lang,
+  isWished,
+  onToggleWish,
+  onQuickAdd,
+  onOpenQuickView,
+  onOpenProduct,
+  compact = false,
+}) {
+  const isBn = lang === 'bn';
+  const eff = getEffectivePrice(product, offers);
+  const pct = discountPct(eff.price, eff.oldPrice);
+  const isPortrait = !product.square;
+
+  const badge = eff.offerTag === 'FLASH'
+    ? { text: isBn ? 'ফ্ল্যাশ সেল' : 'Flash Sale', cls: 'bg-[#8B223C] text-white' }
+    : eff.offerTag === 'BOGO'
+    ? { text: isBn ? '১+১ ফ্রি' : 'Buy 1 Get 1', cls: 'bg-[#1E1815] text-[#F2ECE3]' }
+    : pct >= 5
+    ? { text: `−${pct}%`, cls: 'bg-[#8B223C] text-white' }
+    : product.tags.includes('emb')
+    ? { text: isBn ? 'হাতের কাজ' : 'Handcrafted', cls: 'bg-[#1E1815]/90 text-[#F2ECE3]' }
+    : product.tags.includes('new')
+    ? { text: isBn ? 'নতুন' : 'New In', cls: 'bg-white/95 text-[#1E1815] border border-[#E5DDD2]' }
+    : null;
+
+  return (
+    <article
+      className={`group flex flex-col bg-white rounded-xl border border-[#ECE4D9] hover:border-[#D4C5B4] hover:shadow-lg hover:shadow-[#1E1815]/6 transition-all duration-300 overflow-hidden ${
+        compact ? 'w-[220px] sm:w-[250px] shrink-0' : 'w-full'
+      }`}
+    >
+      {/* Framed Image Container */}
+      <div
+        className={`relative overflow-hidden bg-[#F5F0E8] ${
+          isPortrait ? 'aspect-[3/4]' : 'aspect-square'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => onOpenProduct(product)}
+          className="block w-full h-full cursor-pointer"
+          aria-label={product.name}
+        >
+          <img
+            src={imgSrc(product.img)}
+            alt={product.name}
+            loading="lazy"
+            decoding="async"
+            className={`w-full h-full transition-transform duration-700 ease-out group-hover:scale-105 ${
+              isPortrait ? 'object-cover object-top' : 'object-cover object-center'
+            }`}
+          />
+        </button>
+
+        {/* Top-left editorial badge */}
+        {badge && (
+          <span
+            className={`absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-[0.12em] shadow-xs ${badge.cls}`}
+          >
+            {badge.text}
+          </span>
+        )}
+
+        {/* Out of stock overlay */}
+        {product.outOfStock && (
+          <div className="absolute inset-0 bg-[#FAF7F2]/65 backdrop-blur-[1px] flex items-center justify-center">
+            <span className="px-3 py-1.5 rounded-full bg-[#1E1815] text-white text-[11px] font-semibold uppercase tracking-wider">
+              {isBn ? 'স্টকে নেই' : 'Showcase · Restocking'}
+            </span>
+          </div>
+        )}
+
+        {/* Top-right Wishlist Heart */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleWish(product);
+          }}
+          aria-label={isWished ? 'Remove from wishlist' : 'Save to wishlist'}
+          className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center transition-all shadow-xs cursor-pointer ${
+            isWished
+              ? 'bg-[#8B223C] text-white'
+              : 'bg-white/90 hover:bg-white text-[#1E1815]'
+          }`}
+        >
+          <Heart className={`w-4 h-4 ${isWished ? 'fill-current' : ''}`} />
+        </button>
+
+        {/* Desktop Hover Quick Action Bar (Replaces confusing `v` icon!) */}
+        {!product.outOfStock && (
+          <div className="hidden sm:block absolute inset-x-2.5 bottom-2.5 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-200">
+            {product.hasVariants ? (
+              <button
+                type="button"
+                onClick={() => onOpenQuickView(product)}
+                className="w-full py-2.5 px-3 rounded-lg bg-[#1E1815]/95 hover:bg-[#8B223C] text-white text-xs font-medium tracking-wide flex items-center justify-center gap-1.5 shadow-md transition-colors cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>{isBn ? 'সাইজ / অপশন বাছুন' : 'Select Options'}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onQuickAdd(product, '', eff.price)}
+                className="w-full py-2.5 px-3 rounded-lg bg-[#1E1815]/95 hover:bg-[#8B223C] text-white text-xs font-medium tracking-wide flex items-center justify-center gap-1.5 shadow-md transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{isBn ? 'ব্যাগে যোগ করুন' : 'Quick Add'}</span>
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Card Body */}
+      <div className="p-3.5 flex-1 flex flex-col">
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <span className="text-[10px] uppercase tracking-[0.14em] text-[#8B223C] font-semibold truncate">
+            {product.brand}
+          </span>
+          <span className="flex items-center gap-0.5 text-[11px] text-[#6B5E57] shrink-0">
+            <Star className="w-3 h-3 fill-[#B0843B] text-[#B0843B]" />
+            <span className="font-medium text-[#1E1815]">{product.rating}</span>
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onOpenProduct(product)}
+          className="text-left text-[13px] sm:text-sm font-medium text-[#1E1815] hover:text-[#8B223C] line-clamp-2 leading-snug transition-colors cursor-pointer"
+        >
+          {product.name}
+        </button>
+
+        {product.bn && (
+          <p className="text-xs text-[#6B5E57] mt-0.5 truncate">{product.bn}</p>
+        )}
+
+        <p className="text-[11px] text-[#8E8178] mt-1">
+          {product.category}
+          {product.sizeLabel ? ` · ${product.sizeLabel}` : ''}
+          {product.sizes.length > 0 && !product.sizeLabel
+            ? ` · ${product.sizes.length} ${isBn ? 'সাইজ' : product.sizes.length === 1 ? 'size' : 'sizes'}`
+            : ''}
+        </p>
+
+        {/* Price Row */}
+        <div className="mt-auto pt-2.5 flex items-baseline justify-between gap-2">
+          <div className="flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-sm sm:text-[15px] font-bold text-[#1E1815] tabular-nums">
+              {product.minPrice && !eff.offerTag
+                ? `${formatTk(product.minPrice)} – ${formatTk(product.price)}`
+                : formatTk(eff.price)}
+            </span>
+            {eff.oldPrice && !product.minPrice && eff.oldPrice > eff.price && (
+              <span className="text-xs text-[#9C8E84] line-through tabular-nums">
+                {formatTk(eff.oldPrice)}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile Clean Action Button (below content so swiping never causes accidental taps!) */}
+        {!product.outOfStock && (
+          <div className="sm:hidden mt-2.5">
+            {product.hasVariants ? (
+              <button
+                type="button"
+                onClick={() => onOpenQuickView(product)}
+                className="w-full py-2 rounded-lg border border-[#D8CEC2] text-[#1E1815] hover:border-[#8B223C] text-[11px] font-semibold flex items-center justify-center gap-1"
+              >
+                <SlidersHorizontal className="w-3 h-3" />
+                <span>{isBn ? 'অপশন বাছুন' : 'Select Options'}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onQuickAdd(product, '', eff.price)}
+                className="w-full py-2 rounded-lg bg-[#1E1815] text-white text-[11px] font-semibold flex items-center justify-center gap-1"
+              >
+                <Plus className="w-3 h-3" />
+                <span>{isBn ? 'ব্যাগে যোগ করুন' : 'Add to Bag'}</span>
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}

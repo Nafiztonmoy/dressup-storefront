@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+  --font-bn: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+
+  --color-ivory: #FAF7F2;
+  --color-linen: #F2ECE3;
+  --color-sand: #E8DFD2;
+  --color-espresso: #1E1815;
+  --color-taupe: #6B5E57;
+  --color-rosewood: #8B223C;
+  --color-rosewood-dark: #6E182E;
+  --color-rosewood-soft: #F7EAED;
+  --color-gold: #B0843B;
+  --color-border: #E5DDD2;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-ivory);
+    color: var(--color-espresso);
+  }
+
+  .lang-bn {
+    font-family: var(--font-bn);
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.mask-fade-x {
+  mask-image: linear-gradient(to right, black 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 88%, transparent 100%);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes gridFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-grid-in {
+  animation: gridFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-progress {
+  transform-origin: left center;
+  animation: heroProgress 3.8s linear forwards;
+}

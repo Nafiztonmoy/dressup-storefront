@@ -1,0 +1,800 @@
+import React, { useState, useMemo } from 'react';
+import {
+  SlidersHorizontal,
+  X,
+  Sparkles,
+  Sun,
+  Moon,
+  ShoppingBag,
+  ChevronRight,
+  RotateCcw,
+} from 'lucide-react';
+import {
+  BEAUTIVA_CONCERNS,
+  BEAUTIVA_SKIN_TYPES,
+  BEAUTIVA_STEPS,
+  CAT_LABELS_BN,
+  DEPARTMENTS,
+} from '../data/storeConfig';
+import { formatTk, imgSrc, searchCatalog } from '../utils/storeHelpers';
+import ProductCard from './ProductCard';
+import { WOMEN_EDIT_TYPES, WomenTypeIcon } from './WomenTypeIcons';
+
+const PRICE_BUCKETS = [
+  { id: '0-1000', en: 'Under ৳ 1,000', bn: '৳ ১,০০০ এর নিচে', min: 0, max: 1000 },
+  { id: '1000-2500', en: '৳ 1,000 – ৳ 2,500', bn: '৳ ১,০০০ – ৳ ২,৫০০', min: 1000, max: 2500 },
+  { id: '2500-99999', en: 'Over ৳ 2,500', bn: '৳ ২,৫০০ এর উপরে', min: 2500, max: 99999 },
+];
+
+export default function DepartmentView({
+  lang,
+  route,
+  catalog,
+  offers,
+  wishlist,
+  navigate,
+  onToggleWish,
+  onQuickAdd,
+  onOpenQuickView,
+  onOpenProduct,
+  onAddMultipleToCart,
+}) {
+  const isBn = lang === 'bn';
+  const isSearch = route.view === 'search';
+  const deptObj = !isSearch
+    ? DEPARTMENTS.find((d) => d.id === route.dept) || DEPARTMENTS[0]
+    : null;
+
+  const [selectedSub, setSelectedSub] = useState(route.sub || 'all');
+  const [sortBy, setSortBy] = useState('featured');
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  // Faceted filter state
+  const [selSizes, setSelSizes] = useState([]);
+  const [selPrices, setSelPrices] = useState([]);
+  const [selColors, setSelColors] = useState([]);
+  const [selBrands, setSelBrands] = useState([]);
+  const [selConcerns, setSelConcerns] = useState([]);
+  const [onSaleOnly, setOnSaleOnly] = useState(false);
+
+  // Beautiva Routine Builder state
+  const [routineTime, setRoutineTime] = useState('am');
+  const [skinType, setSkinType] = useState('oily');
+  const [routinePicks, setRoutinePicks] = useState({});
+  const [showRoutine, setShowRoutine] = useState(route.sub === 'routine');
+
+  // Sync sub when route changes
+  React.useEffect(() => {
+    setSelectedSub(route.sub === 'routine' ? 'all' : route.sub || 'all');
+    setShowRoutine(route.sub === 'routine');
+    setSelSizes([]);
+    setSelPrices([]);
+    setSelColors([]);
+    setSelBrands([]);
+    setSelConcerns([]);
+    setOnSaleOnly(false);
+    setSortBy('featured');
+  }, [route.dept, route.sub, route.query, route.view]);
+
+  const baseProducts = useMemo(() => {
+    if (isSearch) return searchCatalog(catalog, route.query || '');
+    return catalog.filter((p) => p.dept === deptObj.id);
+  }, [catalog, isSearch, route.query, deptObj]);
+
+  // Available facet values from baseProducts
+  const availableSizes = useMemo(() => {
+    const s = new Set();
+    baseProducts.forEach((p) => (p.sizes || []).forEach((sz) => s.add(sz)));
+    return [...s].sort((a, b) => Number(a) - Number(b));
+  }, [baseProducts]);
+
+  const availableColors = useMemo(() => {
+    return [...new Set(baseProducts.map((p) => p.color).filter(Boolean))];
+  }, [baseProducts]);
+
+  const availableBrands = useMemo(() => {
+    if (deptObj?.id !== 'beauty') return [];
+    return [...new Set(baseProducts.map((p) => p.brand).filter(Boolean))].sort();
+  }, [baseProducts, deptObj]);
+
+  const filtered = useMemo(() => {
+    let list = baseProducts.filter((p) => {
+      if (!isSearch && selectedSub && selectedSub !== 'all') {
+        if (selectedSub === 'New arrivals') {
+          if (!p.tags.includes('new')) return false;
+        } else if (selectedSub === 'Hand embroidery') {
+          if (!p.tags.includes('emb')) return false;
+        } else if (selectedSub === 'Unstitched') {
+          if (p.stitchType !== 'Unstitched') return false;
+        } else if (selectedSub.startsWith('con:')) {
+          const con = selectedSub.slice(4);
+          if (!(p.concerns || []).includes(con)) return false;
+        } else if (p.category !== selectedSub) {
+          return false;
+        }
+      }
+
+      if (selSizes.length > 0) {
+        const matchSize =
+          p.stitchType === 'Unstitched' ||
+          (p.sizes || []).some((z) => selSizes.includes(z));
+        if (!matchSize) return false;
+      }
+
+      if (selPrices.length > 0) {
+        const effPrice = p.minPrice || p.price;
+        const ok = selPrices.some((bid) => {
+          const b = PRICE_BUCKETS.find((x) => x.id === bid);
+          return b && effPrice >= b.min && effPrice < b.max;
+        });
+        if (!ok) return false;
+      }
+
+      if (selColors.length > 0 && !selColors.includes(p.color)) return false;
+      if (selBrands.length > 0 && !selBrands.includes(p.brand)) return false;
+      if (
+        selConcerns.length > 0 &&
+        !(p.concerns || []).some((c) => selConcerns.includes(c))
+      ) {
+        return false;
+      }
+      if (onSaleOnly && !p.oldPrice && !offers.flash?.[p.id]) return false;
+
+      return true;
+    });
+
+    if (sortBy === 'price-asc') {
+      list = [...list].sort((a, b) => (a.minPrice || a.price) - (b.minPrice || b.price));
+    } else if (sortBy === 'price-desc') {
+      list = [...list].sort((a, b) => b.price - a.price);
+    } else if (sortBy === 'newest') {
+      list = [...list].sort(
+        (a, b) => Number(b.tags.includes('new')) - Number(a.tags.includes('new')) || a.ord - b.ord
+      );
+    }
+    return list;
+  }, [
+    baseProducts,
+    isSearch,
+    selectedSub,
+    selSizes,
+    selPrices,
+    selColors,
+    selBrands,
+    selConcerns,
+    onSaleOnly,
+    sortBy,
+    offers,
+  ]);
+
+  const activeFilterCount =
+    selSizes.length +
+    selPrices.length +
+    selColors.length +
+    selBrands.length +
+    selConcerns.length +
+    (onSaleOnly ? 1 : 0);
+
+  const toggleArr = (setter, val) => {
+    setter((prev) => (prev.includes(val) ? prev.filter((x) => x !== val) : [...prev, val]));
+  };
+
+  const resetFilters = () => {
+    setSelSizes([]);
+    setSelPrices([]);
+    setSelColors([]);
+    setSelBrands([]);
+    setSelConcerns([]);
+    setOnSaleOnly(false);
+    setSelectedSub('all');
+  };
+
+  // Beautiva routine step options
+  const beautyCatalog = useMemo(() => catalog.filter((p) => p.dept === 'beauty'), [catalog]);
+  const getStepOptions = (cat) => {
+    const sk = BEAUTIVA_SKIN_TYPES.find((x) => x.id === skinType);
+    return beautyCatalog
+      .filter(
+        (x) =>
+          x.category === cat &&
+          !x.outOfStock &&
+          (x.areas || []).includes('face') &&
+          !(routineTime === 'am' && (x.ingredients || []).includes('retinol')) &&
+          !(skinType === 'dry' && (x.ingredients || []).includes('bha'))
+      )
+      .sort((a, b) => {
+        const aMatch = sk?.concern && (a.concerns || []).includes(sk.concern) ? 0 : 1;
+        const bMatch = sk?.concern && (b.concerns || []).includes(sk.concern) ? 0 : 1;
+        return aMatch - bMatch || a.price - b.price;
+      })
+      .slice(0, 3);
+  };
+
+  const routineSteps = BEAUTIVA_STEPS[routineTime];
+  const chosenRoutineProducts = routineSteps
+    .map((st) => {
+      const opts = getStepOptions(st.cat);
+      const key = `${routineTime}-${skinType}-${st.key}`;
+      return opts.find((o) => o.id === routinePicks[key]) || opts[0];
+    })
+    .filter(Boolean);
+
+  const routineTotal = chosenRoutineProducts.reduce((s, p) => s + p.price, 0);
+
+  const filterPanelContent = (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[#1E1815]">
+          {isBn ? 'ফিল্টার করুন' : 'Refine Selection'}
+        </h3>
+        {activeFilterCount > 0 && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="text-xs font-semibold text-[#8B223C] hover:underline flex items-center gap-1 cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            {isBn ? 'সব মুছুন' : 'Reset'}
+          </button>
+        )}
+      </div>
+
+      {/* Sale toggle */}
+      <label className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-white border border-[#E5DDD2] cursor-pointer">
+        <span className="text-xs font-medium text-[#1E1815]">
+          {isBn ? 'শুধু ছাড়ের পণ্য' : 'On Sale Only'}
+        </span>
+        <input
+          type="checkbox"
+          checked={onSaleOnly}
+          onChange={(e) => setOnSaleOnly(e.target.checked)}
+          className="accent-[#8B223C] w-4 h-4"
+        />
+      </label>
+
+      {/* Price */}
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6B5E57] mb-2.5">
+          {isBn ? 'মূল্যসীমা' : 'Price Range'}
+        </p>
+        <div className="space-y-2">
+          {PRICE_BUCKETS.map((b) => (
+            <label key={b.id} className="flex items-center gap-2.5 text-xs text-[#3B322C] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={selPrices.includes(b.id)}
+                onChange={() => toggleArr(setSelPrices, b.id)}
+                className="accent-[#8B223C] w-3.5 h-3.5"
+              />
+              <span>{isBn ? b.bn : b.en}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* Sizes (for Women/Men) */}
+      {availableSizes.length > 0 && (
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6B5E57] mb-2.5">
+            {isBn ? 'সাইজ' : 'Size'}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {availableSizes.map((sz) => (
+              <button
+                key={sz}
+                type="button"
+                onClick={() => toggleArr(setSelSizes, sz)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                  selSizes.includes(sz)
+                    ? 'bg-[#1E1815] text-white border-[#1E1815]'
+                    : 'bg-white border-[#E5DDD2] text-[#3B322C] hover:border-[#8B223C]'
+                }`}
+              >
+                {sz}
+              </button>
+            ))}
+          </div>
+          <p className="text-[10px] text-[#8E8178] mt-1.5">
+            {isBn
+              ? 'আনস্টিচড পোশাক সব সাইজের জন্যই দেখানো হয়।'
+              : 'Unstitched suits appear for all sizes.'}
+          </p>
+        </div>
+      )}
+
+      {/* Colors */}
+      {availableColors.length > 0 && (
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6B5E57] mb-2.5">
+            {isBn ? 'রঙ' : 'Color Family'}
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {availableColors.map((col) => (
+              <button
+                key={col}
+                type="button"
+                onClick={() => toggleArr(setSelColors, col)}
+                className={`px-2.5 py-1.5 rounded-full text-xs border transition-colors cursor-pointer ${
+                  selColors.includes(col)
+                    ? 'bg-[#8B223C] text-white border-[#8B223C]'
+                    : 'bg-white border-[#E5DDD2] text-[#3B322C] hover:border-[#8B223C]'
+                }`}
+              >
+                {col}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Beauty Concerns */}
+      {deptObj?.id === 'beauty' && (
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6B5E57] mb-2.5">
+            {isBn ? 'ত্বক ও চুলের ধরন' : 'Skin & Hair Concern'}
+          </p>
+          <div className="space-y-2">
+            {BEAUTIVA_CONCERNS.map((c) => (
+              <label key={c.id} className="flex items-center gap-2.5 text-xs text-[#3B322C] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selConcerns.includes(c.id)}
+                  onChange={() => toggleArr(setSelConcerns, c.id)}
+                  className="accent-[#8B223C] w-3.5 h-3.5"
+                />
+                <span>{isBn ? c.bn : c.en}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Beauty Brands */}
+      {availableBrands.length > 0 && (
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-[#6B5E57] mb-2.5">
+            {isBn ? 'ব্র্যান্ড' : 'Brand'}
+          </p>
+          <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+            {availableBrands.map((br) => (
+              <label key={br} className="flex items-center gap-2.5 text-xs text-[#3B322C] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={selBrands.includes(br)}
+                  onChange={() => toggleArr(setSelBrands, br)}
+                  className="accent-[#8B223C] w-3.5 h-3.5"
+                />
+                <span>{br}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="pb-20 lg:pb-12">
+      {/* Department Editorial Header (Light, airy Aarong linen banner) */}
+      <div className="bg-gradient-to-r from-[#F6EFE5] via-[#FAF7F2] to-[#F3E9DD] text-[#1E1815] border-b border-[#E5DDD2]">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+          {/* Breadcrumb */}
+          <div className="flex items-center gap-1.5 text-xs text-[#6B5E57] mb-2.5">
+            <button
+              type="button"
+              onClick={() => navigate({ view: 'home' })}
+              className="hover:text-[#8B223C] cursor-pointer"
+            >
+              {isBn ? 'হোম' : 'Home'}
+            </button>
+            <ChevronRight className="w-3.5 h-3.5" />
+            <span className="text-[#8B223C] font-semibold">
+              {isSearch
+                ? isBn
+                  ? `খোঁজের ফলাফল: "${route.query}"`
+                  : `Search: "${route.query}"`
+                : isBn
+                ? deptObj.nameBn
+                : deptObj.nameEn}
+            </span>
+          </div>
+
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              {!isSearch && (
+                <span className="text-[11px] uppercase tracking-[0.22em] text-[#8B223C] font-bold">
+                  {deptObj.subBrand}
+                </span>
+              )}
+              <h1 className="font-editorial text-3xl sm:text-5xl font-semibold text-[#1E1815] mt-1">
+                {isSearch
+                  ? isBn
+                    ? `“${route.query}” এর ফলাফল`
+                    : `Results for “${route.query}”`
+                  : isBn
+                  ? deptObj.nameBn
+                  : deptObj.nameEn}
+              </h1>
+              {!isSearch && (
+                <p className="text-sm text-[#574B44] mt-1.5 max-w-2xl">
+                  {isBn ? deptObj.taglineBn : deptObj.taglineEn}
+                </p>
+              )}
+            </div>
+
+            {deptObj?.id === 'beauty' && (
+              <button
+                type="button"
+                onClick={() => setShowRoutine((v) => !v)}
+                className="self-start md:self-auto px-5 py-2.5 rounded-full bg-[#8B223C] hover:bg-[#6E182E] text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>
+                  {showRoutine
+                    ? isBn
+                      ? 'রুটিন বিল্ডার বন্ধ করুন'
+                      : 'Hide Routine Builder'
+                    : isBn
+                    ? 'স্কিনকেয়ার রুটিন বিল্ডার'
+                    : 'Interactive Routine Builder'}
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        {/* Interactive Beautiva Routine Builder */}
+        {deptObj?.id === 'beauty' && showRoutine && (
+          <div className="mb-8 rounded-2xl bg-white border border-[#E5DDD2] p-5 sm:p-7 shadow-sm animate-fade-up">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#ECE4D9]">
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#8B223C] font-bold">
+                  {isBn ? 'বিউটিভা রুটিন বিল্ডার' : 'Beautiva Routine Builder'}
+                </span>
+                <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#1E1815]">
+                  {isBn ? 'ধাপে ধাপে আপনার স্কিনকেয়ার রুটিন' : 'Build Your Step-by-Step Routine'}
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex rounded-full bg-[#F2ECE3] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setRoutineTime('am')}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
+                      routineTime === 'am' ? 'bg-[#1E1815] text-white' : 'text-[#6B5E57]'
+                    }`}
+                  >
+                    <Sun className="w-3.5 h-3.5" />
+                    {isBn ? 'সকাল (AM)' : 'Morning'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRoutineTime('pm')}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
+                      routineTime === 'pm' ? 'bg-[#1E1815] text-white' : 'text-[#6B5E57]'
+                    }`}
+                  >
+                    <Moon className="w-3.5 h-3.5" />
+                    {isBn ? 'রাত (PM)' : 'Evening'}
+                  </button>
+                </div>
+
+                <div className="flex gap-1.5">
+                  {BEAUTIVA_SKIN_TYPES.map((sk) => (
+                    <button
+                      key={sk.id}
+                      type="button"
+                      onClick={() => setSkinType(sk.id)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer ${
+                        skinType === sk.id
+                          ? 'bg-[#8B223C] text-white border-[#8B223C]'
+                          : 'bg-[#FAF7F2] border-[#E5DDD2] text-[#3B322C]'
+                      }`}
+                    >
+                      {isBn ? sk.bn : sk.en}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+              {routineSteps.map((st, idx) => {
+                const opts = getStepOptions(st.cat);
+                const key = `${routineTime}-${skinType}-${st.key}`;
+                const selected = opts.find((o) => o.id === routinePicks[key]) || opts[0];
+                return (
+                  <div key={st.key} className="rounded-xl bg-[#FAF7F2] border border-[#E5DDD2] p-3.5">
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="w-6 h-6 rounded-full bg-[#1E1815] text-white text-xs font-bold flex items-center justify-center">
+                        {idx + 1}
+                      </span>
+                      <span className="text-sm font-semibold text-[#1E1815]">
+                        {isBn ? st.bn : st.en}
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      {opts.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() =>
+                            setRoutinePicks((prev) => ({ ...prev, [key]: opt.id }))
+                          }
+                          className={`w-full p-2 rounded-lg border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
+                            selected?.id === opt.id
+                              ? 'bg-white border-[#8B223C] ring-1 ring-[#8B223C]'
+                              : 'bg-white/70 border-[#E5DDD2] hover:border-[#BEB3A7]'
+                          }`}
+                        >
+                          <img
+                            src={imgSrc(opt.img)}
+                            alt={opt.name}
+                            className="w-11 h-11 rounded-md object-cover shrink-0 bg-[#F2ECE3]"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[10px] font-semibold text-[#8B223C]">{opt.brand}</p>
+                            <p className="text-xs font-medium text-[#1E1815] line-clamp-1">
+                              {opt.name}
+                            </p>
+                            <p className="text-xs font-bold text-[#1E1815]">{formatTk(opt.price)}</p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 pt-4 border-t border-[#ECE4D9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-[#1E1815]">
+                  {isBn
+                    ? `আপনার ${chosenRoutineProducts.length} ধাপের রুটিন · মোট ${formatTk(routineTotal)}`
+                    : `Your ${chosenRoutineProducts.length}-Step Routine · ${formatTk(routineTotal)}`}
+                </p>
+                <p className="text-xs text-[#6B5E57]">
+                  {isBn
+                    ? 'এক ক্লিকেই পুরো রুটিন ব্যাগে যোগ করুন।'
+                    : 'Add every selected step to your shopping bag in one click.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  onAddMultipleToCart(
+                    chosenRoutineProducts,
+                    isBn
+                      ? `রুটিনের ${chosenRoutineProducts.length}টি পণ্য ব্যাগে যোগ হয়েছে`
+                      : `Added ${chosenRoutineProducts.length}-step routine to your bag`
+                  )
+                }
+                className="px-6 py-3 rounded-full bg-[#1E1815] hover:bg-[#8B223C] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span>{isBn ? 'পুরো রুটিন ব্যাগে যোগ করুন' : 'Add Full Routine to Bag'}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Category Bar — Compact Single-Row 12-Icon Strip for Women, Pills for Other Departments */}
+        {!isSearch && deptObj.id === 'women' ? (
+          <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5 mb-4 py-2 px-2 rounded-2xl bg-white/80 border border-[#EAE2D6]">
+            {WOMEN_EDIT_TYPES.map((t) => {
+              const count = baseProducts.filter((p) => {
+                if (t.id === 'all') return true;
+                if (t.id === 'Hand embroidery') return p.tags.includes('emb');
+                if (t.id === 'Unstitched') return p.stitchType === 'Unstitched';
+                return p.category === t.id;
+              }).length;
+              const active = selectedSub === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setSelectedSub(t.id)}
+                  className={`group rounded-xl py-1.5 px-1 text-center transition-all flex flex-col items-center gap-1 cursor-pointer ${
+                    active
+                      ? 'bg-[#8B223C]/8 text-[#8B223C]'
+                      : 'hover:bg-[#F4ECE1]/70 text-[#3B322C]'
+                  }`}
+                >
+                  <span
+                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                      active
+                        ? 'bg-[#8B223C] text-white shadow-sm ring-2 ring-[#8B223C]/25'
+                        : 'bg-[#F4ECE1] text-[#6B5E57] group-hover:bg-[#8B223C] group-hover:text-white'
+                    }`}
+                  >
+                    <WomenTypeIcon id={t.id} className="w-4 h-4" />
+                  </span>
+                  <span
+                    className={`text-[11px] leading-tight ${
+                      active ? 'font-bold text-[#8B223C]' : 'font-medium text-[#1E1815]'
+                    }`}
+                  >
+                    {isBn ? t.bn : t.en}
+                  </span>
+                  <span className="text-[10px] leading-none text-[#8E8178]">({count})</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          !isSearch &&
+          deptObj.cats.length > 0 && (
+            <div className="flex flex-nowrap lg:flex-wrap gap-2 overflow-x-auto no-scrollbar pb-4">
+              <button
+                type="button"
+                onClick={() => setSelectedSub('all')}
+                className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  selectedSub === 'all'
+                    ? 'bg-[#1E1815] text-white'
+                    : 'bg-white border border-[#E5DDD2] text-[#3B322C] hover:border-[#8B223C]'
+                }`}
+              >
+                {isBn ? 'সব' : 'All'} ({baseProducts.length})
+              </button>
+              {deptObj.cats.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedSub(cat)}
+                  className={`px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
+                    selectedSub === cat
+                      ? 'bg-[#8B223C] text-white'
+                      : 'bg-white border border-[#E5DDD2] text-[#3B322C] hover:border-[#8B223C]'
+                  }`}
+                >
+                  {isBn ? CAT_LABELS_BN[cat] || cat : cat}
+                </button>
+              ))}
+            </div>
+          )
+        )}
+
+        {/* Toolbar: Count, Mobile Filter Trigger & Sort */}
+        <div className="flex items-center justify-between gap-3 py-3 border-y border-[#E5DDD2] mb-6">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileFilterOpen(true)}
+              className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#E5DDD2] text-xs font-semibold text-[#1E1815]"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#8B223C]" />
+              <span>{isBn ? 'ফিল্টার' : 'Filter'}</span>
+              {activeFilterCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-[#8B223C] text-white text-[10px]">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+            <p className="text-xs sm:text-sm text-[#6B5E57]">
+              <strong className="text-[#1E1815]">{filtered.length}</strong>{' '}
+              {isBn ? 'টি পণ্য দেখানো হচ্ছে' : filtered.length === 1 ? 'product' : 'products'}
+              {selectedSub.startsWith('con:') && (
+                <span className="ml-2 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F7EAED] text-[#8B223C] text-xs font-semibold">
+                  {BEAUTIVA_CONCERNS.find((c) => c.id === selectedSub.slice(4))?.en}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSub('all')}
+                    className="ml-1 cursor-pointer"
+                  >
+                    ×
+                  </button>
+                </span>
+              )}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label htmlFor="sortSelect" className="hidden sm:inline text-xs text-[#6B5E57]">
+              {isBn ? 'সাজান:' : 'Sort by:'}
+            </label>
+            <select
+              id="sortSelect"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="px-3 py-1.5 rounded-lg bg-white border border-[#E5DDD2] text-xs font-medium text-[#1E1815] focus:outline-none focus:border-[#8B223C]"
+            >
+              <option value="featured">{isBn ? 'নির্বাচিত' : 'Featured'}</option>
+              <option value="newest">{isBn ? 'নতুন আগে' : 'Newest First'}</option>
+              <option value="price-asc">{isBn ? 'দাম: কম থেকে বেশি' : 'Price: Low to High'}</option>
+              <option value="price-desc">{isBn ? 'দাম: বেশি থেকে কম' : 'Price: High to Low'}</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Main Grid with Desktop Faceted Sidebar */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <aside className="hidden lg:block lg:col-span-3">
+            <div className="sticky top-28 p-5 rounded-2xl bg-[#F2ECE3]/65 border border-[#E5DDD2]">
+              {filterPanelContent}
+            </div>
+          </aside>
+
+          <div className="lg:col-span-9">
+            {filtered.length > 0 ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+                {filtered.map((p) => (
+                  <ProductCard
+                    key={p.id}
+                    product={p}
+                    offers={offers}
+                    lang={lang}
+                    isWished={wishlist.has(p.id)}
+                    onToggleWish={onToggleWish}
+                    onQuickAdd={onQuickAdd}
+                    onOpenQuickView={onOpenQuickView}
+                    onOpenProduct={onOpenProduct}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="py-16 px-6 text-center rounded-2xl bg-white border border-[#E5DDD2]">
+                <p className="font-editorial text-2xl font-semibold text-[#1E1815] mb-2">
+                  {isBn ? 'কোনো পণ্য পাওয়া যায়নি' : 'No matching pieces found'}
+                </p>
+                <p className="text-xs sm:text-sm text-[#6B5E57] mb-5">
+                  {isBn
+                    ? 'ফিল্টারগুলো পরিবর্তন করে আবার চেষ্টা করুন।'
+                    : 'Try clearing one or more filters to see the full collection.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="px-6 py-2.5 rounded-full bg-[#1E1815] text-white text-xs font-semibold cursor-pointer"
+                >
+                  {isBn ? 'সব ফিল্টার মুছুন' : 'Reset All Filters'}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Filter Sheet */}
+      {mobileFilterOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#1E1815]/55 backdrop-blur-xs lg:hidden flex justify-end"
+          onClick={() => setMobileFilterOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-[#FAF7F2] h-full flex flex-col shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-[#E5DDD2] bg-white flex items-center justify-between">
+              <span className="font-semibold text-sm text-[#1E1815]">
+                {isBn ? 'ফিল্টার' : 'Filter Products'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(false)}
+                className="p-1.5 rounded-full hover:bg-[#F2ECE3]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-5">{filterPanelContent}</div>
+            <div className="p-4 border-t border-[#E5DDD2] bg-white">
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(false)}
+                className="w-full py-3 rounded-full bg-[#1E1815] text-white text-xs font-semibold"
+              >
+                {isBn
+                  ? `${filtered.length}টি পণ্য দেখুন`
+                  : `Show ${filtered.length} Products`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

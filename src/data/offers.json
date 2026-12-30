@@ -1,0 +1,100 @@
+{
+  "flash": {
+    "p-kitchen-1": 349,
+    "p-face-1": 949,
+    "p-snacks-2": 369,
+    "p-nface-3": 289,
+    "p-gadget-3": 1499,
+    "p-hair-5": 899
+  },
+  "bogo": [
+    "p-nbody-12",
+    "p-lips-2",
+    "p-makeup-5",
+    "p-kitchen-18",
+    "p-nhair-4",
+    "p-snacks-8"
+  ],
+  "combos": [
+    {
+      "id": "combo-1",
+      "en": "Breakfast basket",
+      "bn": "নাশতার ঝুড়ি",
+      "items": [
+        "p-honey-3",
+        "p-dates-3",
+        "p-dates-6"
+      ],
+      "price": 1890
+    },
+    {
+      "id": "combo-2",
+      "en": "Sun-safe day",
+      "bn": "রোদে সুরক্ষা",
+      "items": [
+        "p-kbeauty-2",
+        "p-kbeauty-7",
+        "p-lips-3"
+      ],
+      "price": 2390
+    },
+    {
+      "id": "combo-3",
+      "en": "Herbal hair care",
+      "bn": "ভেষজ চুলের যত্ন",
+      "items": [
+        "p-nhair-6",
+        "p-nhair-5",
+        "p-nhair-2",
+        "p-nhair-7"
+      ],
+      "price": 670
+    },
+    {
+      "id": "combo-4",
+      "en": "Kitchen starter",
+      "bn": "রান্নাঘরের শুরু",
+      "items": [
+        "p-kitchen-9",
+        "p-cbkit2-10",
+        "p-cbkit2-1"
+      ],
+      "price": 790
+    }
+  ],
+  "clear": [
+    "p-saree-1",
+    "p-emb-1",
+    "p-three-2",
+    "p-face-6",
+    "p-face-7",
+    "p-body-1"
+  ],
+  "short": [
+    {
+      "id": "p-snacks-4",
+      "price": 115,
+      "bestBefore": "2027-01-20"
+    },
+    {
+      "id": "p-snacks-6",
+      "price": 129,
+      "bestBefore": "2027-01-25"
+    },
+    {
+      "id": "p-snacks-7",
+      "price": 249,
+      "bestBefore": "2027-02-10"
+    },
+    {
+      "id": "p-body-3",
+      "price": 999,
+      "bestBefore": "2027-03-31"
+    },
+    {
+      "id": "p-hair-2",
+      "price": 799,
+      "bestBefore": "2027-03-15"
+    }
+  ]
+}
