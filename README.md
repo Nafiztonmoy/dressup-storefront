@@ -1,5 +1,7 @@
 # Dress Up — Editorial Multi-Department Storefront
 
+**Live Demo:** https://dressupdemo1.netlify.app
+
 A modern, bilingual (English / বাংলা) e-commerce storefront for **Dress Up Group** built with **React**, **Vite**, and **Tailwind CSS v4**.
 
 ## Features
