@@ -1,5 +1,5 @@
 import React, { useMemo, useEffect, useState } from 'react';
-import { Ruler } from 'lucide-react';
+import { Check, Ruler } from 'lucide-react';
 import { formatTk } from '../utils/storeHelpers';
 
 const COLOR_HEX_MAP = {
@@ -61,6 +61,14 @@ function getColorHex(slug) {
   return '#8B223C';
 }
 
+function isLightHex(hex) {
+  const c = hex.replace('#', '');
+  const r = parseInt(c.slice(0, 2), 16);
+  const g = parseInt(c.slice(2, 4), 16);
+  const b = parseInt(c.slice(4, 6), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 185;
+}
+
 export function formatOptionLabel(raw) {
   return String(raw || '')
     .replace(/-/g, ' ')
@@ -80,6 +88,11 @@ function sortSizes(list) {
   });
 }
 
+/**
+ * Zara / Aarong Editorial Variant Selector:
+ * - Color Swatch Circles (no text boxes, no sliders)
+ * - One Unified Segmented Size / Option Bar
+ */
 export default function VariantSelector({
   product,
   details,
@@ -192,104 +205,93 @@ export default function VariantSelector({
     (parsed.mode === 'compound' || parsed.mode === 'size') &&
     onOpenSizeGuide;
 
-  /* COMPOUND MODE: Compact Side-by-Side Color + Size Sliders */
+  /* COMPOUND MODE: Color Swatch Circles + One Unified Segmented Size Bar */
   if (parsed.mode === 'compound') {
-    const activeSz = colorSizes[Math.min(sizeIdx, colorSizes.length - 1)] || '';
+    const safeSizeIdx = Math.min(sizeIdx, colorSizes.length - 1);
+    const activeSz = colorSizes[safeSizeIdx] || '';
+
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-[520px]">
-        {/* Compact Color Slider */}
-        <div className="p-2.5 rounded-xl bg-white border border-[#E5DDD2]">
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6B5E57]">
-              {isBn ? 'রঙ' : 'Color'}
+      <div className="space-y-4">
+        {/* 1. Clean Color Swatch Circles */}
+        <div>
+          <div className="flex items-center gap-2 mb-2.5">
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6B5E57]">
+              {isBn ? 'রঙ:' : 'Color:'}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#8B223C] truncate">
-              <span
-                className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
-                style={{ backgroundColor: getColorHex(activeColor) }}
-              />
-              <span className="truncate">{formatOptionLabel(activeColor)}</span>
+            <span className="text-xs font-semibold text-[#1E1815]">
+              {formatOptionLabel(activeColor)}
             </span>
           </div>
-
-          {parsed.colors.length > 1 && (
-            <input
-              type="range"
-              min={0}
-              max={parsed.colors.length - 1}
-              step={1}
-              value={colorIdx}
-              onChange={(e) => setColorIdx(Number(e.target.value))}
-              aria-label="Select color"
-              className="w-full accent-[#8B223C] cursor-pointer h-1 rounded-lg"
-            />
-          )}
-
-          <div className="flex items-center justify-between gap-1.5 mt-2">
+          <div className="flex items-center gap-2.5 flex-wrap">
             {parsed.colors.map((col, idx) => {
               const active = idx === colorIdx;
+              const hex = getColorHex(col);
+              const light = isLightHex(hex);
               return (
                 <button
                   key={col}
                   type="button"
                   title={formatOptionLabel(col)}
+                  aria-label={formatOptionLabel(col)}
+                  aria-pressed={active}
                   onClick={() => setColorIdx(idx)}
-                  className={`w-4 h-4 rounded-full border transition-transform cursor-pointer ${
+                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                     active
-                      ? 'ring-2 ring-[#8B223C] ring-offset-1 scale-110 border-white'
-                      : 'border-black/20 hover:scale-110'
+                      ? 'ring-2 ring-[#8B223C] ring-offset-2 ring-offset-[#FAF7F2] scale-105'
+                      : 'border border-black/15 hover:scale-110 opacity-90 hover:opacity-100'
                   }`}
-                  style={{ backgroundColor: getColorHex(col) }}
-                />
+                  style={{ backgroundColor: hex }}
+                >
+                  {active && (
+                    <Check
+                      className={`w-3.5 h-3.5 stroke-[2.5] ${
+                        light ? 'text-[#1E1815]' : 'text-white'
+                      }`}
+                    />
+                  )}
+                </button>
               );
             })}
           </div>
         </div>
 
-        {/* Compact Size Slider */}
-        <div className="p-2.5 rounded-xl bg-white border border-[#E5DDD2]">
-          <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6B5E57]">
-              {isBn ? 'সাইজ' : 'Size'}:{' '}
-              <strong className="text-[#8B223C] text-[11px]">{activeSz}</strong>
+        {/* 2. One Unified Segmented Size Bar */}
+        <div>
+          <div className="flex items-center justify-between max-w-[420px] mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6B5E57]">
+              {isBn ? 'সাইজ:' : 'Size:'}{' '}
+              <strong className="text-[#1E1815] text-xs ml-1">{activeSz}</strong>
             </span>
             {showSizeGuideBtn && (
               <button
                 type="button"
                 onClick={onOpenSizeGuide}
-                className="text-[10px] font-semibold text-[#8B223C] hover:underline flex items-center gap-0.5 cursor-pointer"
+                className="text-xs font-semibold text-[#8B223C] hover:underline flex items-center gap-1 cursor-pointer"
               >
-                <Ruler className="w-3 h-3" />
-                <span>{isBn ? 'গাইড' : 'Guide'}</span>
+                <Ruler className="w-3.5 h-3.5" />
+                <span>{isBn ? 'সাইজ গাইড' : 'Size Guide'}</span>
               </button>
             )}
           </div>
 
-          {colorSizes.length > 1 && (
-            <input
-              type="range"
-              min={0}
-              max={colorSizes.length - 1}
-              step={1}
-              value={Math.min(sizeIdx, colorSizes.length - 1)}
-              onChange={(e) => setSizeIdx(Number(e.target.value))}
-              aria-label="Select size"
-              className="w-full accent-[#8B223C] cursor-pointer h-1 rounded-lg"
-            />
-          )}
-
-          <div className="flex items-center justify-between mt-2">
+          <div
+            className="inline-flex flex-wrap items-center rounded-xl bg-white border border-[#DDD3C5] p-1 shadow-2xs"
+            role="radiogroup"
+            aria-label="Select body size"
+          >
             {colorSizes.map((sz, idx) => {
-              const active = idx === Math.min(sizeIdx, colorSizes.length - 1);
+              const active = idx === safeSizeIdx;
               return (
                 <button
                   key={sz}
                   type="button"
+                  role="radio"
+                  aria-checked={active}
                   onClick={() => setSizeIdx(idx)}
-                  className={`px-1.5 py-0.5 rounded text-[10px] leading-none transition-all cursor-pointer ${
+                  className={`min-w-[42px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#8B223C] text-white font-bold'
-                      : 'text-[#574B44] hover:text-[#8B223C] font-medium'
+                      ? 'bg-[#1E1815] text-white shadow-xs'
+                      : 'text-[#4B413A] hover:text-[#8B223C] hover:bg-[#FAF7F2]'
                   }`}
                 >
                   {sz}
@@ -302,71 +304,94 @@ export default function VariantSelector({
     );
   }
 
-  /* SINGLE-AXIS MODE: Compact Slider (capped at max-w-[300px]) */
+  /* SINGLE-AXIS MODE: Color Circles OR Unified Segmented Bar */
   const activeItem = parsed.values[Math.min(singleIdx, parsed.values.length - 1)];
-  return (
-    <div className="p-2.5 rounded-xl bg-white border border-[#E5DDD2] max-w-[300px]">
-      <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6B5E57]">
-          {parsed.label}:{' '}
-          <strong className="text-[#8B223C] text-[11px]">
+  const hasDifferentPrices = parsed.values.some((x) => x.p !== activeItem.p);
+
+  if (parsed.mode === 'color') {
+    return (
+      <div>
+        <div className="flex items-center gap-2 mb-2.5">
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6B5E57]">
+            {isBn ? 'রঙ:' : 'Color:'}
+          </span>
+          <span className="text-xs font-semibold text-[#1E1815]">
             {formatOptionLabel(activeItem.l)}
-            {activeItem.p && parsed.values.some((x) => x.p !== activeItem.p)
-              ? ` · ${formatTk(activeItem.p)}`
-              : ''}
-          </strong>
-        </span>
-        {showSizeGuideBtn && (
-          <button
-            type="button"
-            onClick={onOpenSizeGuide}
-            className="text-[10px] font-semibold text-[#8B223C] hover:underline flex items-center gap-0.5 cursor-pointer"
-          >
-            <Ruler className="w-3 h-3" />
-            <span>{isBn ? 'গাইড' : 'Guide'}</span>
-          </button>
-        )}
-      </div>
-
-      {parsed.values.length > 1 && (
-        <input
-          type="range"
-          min={0}
-          max={parsed.values.length - 1}
-          step={1}
-          value={singleIdx}
-          onChange={(e) => setSingleIdx(Number(e.target.value))}
-          aria-label={`Select ${parsed.label}`}
-          className="w-full accent-[#8B223C] cursor-pointer h-1 rounded-lg"
-        />
-      )}
-
-      <div className="flex items-center justify-between gap-1.5 mt-2 flex-wrap">
-        {parsed.values.map((v, idx) => {
-          const active = idx === singleIdx;
-          if (parsed.mode === 'color') {
+          </span>
+        </div>
+        <div className="flex items-center gap-2.5 flex-wrap">
+          {parsed.values.map((v, idx) => {
+            const active = idx === singleIdx;
+            const hex = getColorHex(v.l);
+            const light = isLightHex(hex);
             return (
               <button
                 key={v.l}
                 type="button"
                 title={formatOptionLabel(v.l)}
                 onClick={() => setSingleIdx(idx)}
-                className={`w-4 h-4 rounded-full border cursor-pointer ${
-                  active ? 'ring-2 ring-[#8B223C] ring-offset-1 border-white' : 'border-black/20'
+                className={`w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  active
+                    ? 'ring-2 ring-[#8B223C] ring-offset-2 ring-offset-[#FAF7F2] scale-105'
+                    : 'border border-black/15 hover:scale-110'
                 }`}
-                style={{ backgroundColor: getColorHex(v.l) }}
-              />
+                style={{ backgroundColor: hex }}
+              >
+                {active && (
+                  <Check
+                    className={`w-3.5 h-3.5 stroke-[2.5] ${
+                      light ? 'text-[#1E1815]' : 'text-white'
+                    }`}
+                  />
+                )}
+              </button>
             );
-          }
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between max-w-[420px] mb-2">
+        <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6B5E57]">
+          {parsed.label}:{' '}
+          <strong className="text-[#1E1815] text-xs ml-1">
+            {formatOptionLabel(activeItem.l)}
+            {hasDifferentPrices && activeItem.p ? ` · ${formatTk(activeItem.p)}` : ''}
+          </strong>
+        </span>
+        {showSizeGuideBtn && (
+          <button
+            type="button"
+            onClick={onOpenSizeGuide}
+            className="text-xs font-semibold text-[#8B223C] hover:underline flex items-center gap-1 cursor-pointer"
+          >
+            <Ruler className="w-3.5 h-3.5" />
+            <span>{isBn ? 'সাইজ গাইড' : 'Size Guide'}</span>
+          </button>
+        )}
+      </div>
+
+      <div
+        className="inline-flex flex-wrap items-center rounded-xl bg-white border border-[#DDD3C5] p-1 shadow-2xs"
+        role="radiogroup"
+        aria-label={`Select ${parsed.label}`}
+      >
+        {parsed.values.map((v, idx) => {
+          const active = idx === singleIdx;
           return (
             <button
               key={v.l}
               type="button"
+              role="radio"
+              aria-checked={active}
               onClick={() => setSingleIdx(idx)}
-              className={`px-1.5 py-0.5 rounded text-[10px] leading-none transition-all cursor-pointer ${
+              className={`min-w-[42px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 active
-                  ? 'bg-[#8B223C] text-white font-bold'
-                  : 'text-[#574B44] hover:text-[#8B223C] font-medium'
+                  ? 'bg-[#1E1815] text-white shadow-xs'
+                  : 'text-[#4B413A] hover:text-[#8B223C] hover:bg-[#FAF7F2]'
               }`}
             >
               {formatOptionLabel(v.l)}

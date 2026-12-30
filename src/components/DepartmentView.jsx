@@ -300,33 +300,25 @@ export default function DepartmentView({
         </div>
       </div>
 
-      {/* Unified Size Slider (All sizes in one clean track — zero separate boxes!) */}
+      {/* Unified Segmented Size Bar (Clean Zara/Aarong style — no clunky slider!) */}
       {availableSizes.length > 0 && (
         <div className="p-3.5 rounded-xl bg-white border border-[#E5DDD2]">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between mb-2.5">
             <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B5E57]">
               {isBn ? 'সাইজ' : 'Size'}
             </span>
             <span className="text-xs font-bold text-[#8B223C]">
-              {selectedSize ? `${isBn ? 'সাইজ' : 'Size'} ${selectedSize}` : isBn ? 'সব সাইজ' : 'All Sizes'}
+              {selectedSize ? `${isBn ? 'সাইজ' : 'Size'} ${selectedSize}` : isBn ? 'সব সাইজ' : 'All'}
             </span>
           </div>
-          <input
-            type="range"
-            min={0}
-            max={availableSizes.length}
-            step={1}
-            value={sizeIdx}
-            onChange={(e) => setSizeIdx(Number(e.target.value))}
-            aria-label="Size filter slider"
-            className="w-full accent-[#8B223C] cursor-pointer h-1.5 rounded-lg"
-          />
-          <div className="flex items-center justify-between mt-2">
+          <div className="grid grid-cols-5 gap-1 rounded-lg bg-[#FAF7F2] border border-[#E5DDD2] p-1">
             <button
               type="button"
               onClick={() => setSizeIdx(0)}
-              className={`text-[10px] leading-none transition-colors cursor-pointer ${
-                sizeIdx === 0 ? 'font-bold text-[#8B223C]' : 'text-[#8E8178] hover:text-[#1E1815]'
+              className={`py-1.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
+                sizeIdx === 0
+                  ? 'bg-[#1E1815] text-white shadow-2xs'
+                  : 'text-[#574B44] hover:text-[#8B223C]'
               }`}
             >
               {isBn ? 'সব' : 'All'}
@@ -336,10 +328,10 @@ export default function DepartmentView({
                 key={sz}
                 type="button"
                 onClick={() => setSizeIdx(i + 1)}
-                className={`text-[10px] leading-none transition-colors cursor-pointer ${
+                className={`py-1.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
                   sizeIdx === i + 1
-                    ? 'font-bold text-[#8B223C] scale-110'
-                    : 'text-[#6B5E57] hover:text-[#1E1815]'
+                    ? 'bg-[#1E1815] text-white shadow-2xs'
+                    : 'text-[#574B44] hover:text-[#8B223C]'
                 }`}
               >
                 {sz}
@@ -354,49 +346,31 @@ export default function DepartmentView({
         </div>
       )}
 
-      {/* Unified Color Spectrum Slider (One continuous swatch bar — zero separate boxes!) */}
+      {/* Clean Color Swatch Circles (No clunky slider!) */}
       {availableColors.length > 0 && (
         <div className="p-3.5 rounded-xl bg-white border border-[#E5DDD2]">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between mb-2.5">
             <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#6B5E57]">
               {isBn ? 'রঙ' : 'Color'}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8B223C]">
-              {selectedColor && (
-                <span
-                  className="w-3 h-3 rounded-full border border-black/15 shrink-0"
-                  style={{ backgroundColor: COLOR_SWATCHES[selectedColor]?.hex || '#8A7B6E' }}
-                />
-              )}
-              <span>
-                {selectedColor
-                  ? isBn
-                    ? COLOR_SWATCHES[selectedColor]?.bn || selectedColor
-                    : selectedColor
-                  : isBn
-                  ? 'সব রঙ'
-                  : 'All Colors'}
-              </span>
+            <span className="text-xs font-bold text-[#8B223C]">
+              {selectedColor
+                ? isBn
+                  ? COLOR_SWATCHES[selectedColor]?.bn || selectedColor
+                  : selectedColor
+                : isBn
+                ? 'সব রঙ'
+                : 'All'}
             </span>
           </div>
-          <input
-            type="range"
-            min={0}
-            max={availableColors.length}
-            step={1}
-            value={colorIdx}
-            onChange={(e) => setColorIdx(Number(e.target.value))}
-            aria-label="Color filter slider"
-            className="w-full accent-[#8B223C] cursor-pointer h-1.5 rounded-lg"
-          />
-          <div className="flex items-center justify-between mt-2.5">
+          <div className="flex items-center justify-between gap-1.5 pt-0.5">
             <button
               type="button"
               onClick={() => setColorIdx(0)}
               title={isBn ? 'সব রঙ' : 'All Colors'}
-              className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
+              className={`w-6 h-6 rounded-full border transition-transform cursor-pointer ${
                 colorIdx === 0
-                  ? 'ring-2 ring-[#8B223C] ring-offset-1 scale-110 border-white'
+                  ? 'ring-2 ring-[#8B223C] ring-offset-2 scale-105 border-white'
                   : 'border-[#DDD3C5] hover:scale-110'
               }`}
               style={{
@@ -410,9 +384,9 @@ export default function DepartmentView({
                 type="button"
                 onClick={() => setColorIdx(i + 1)}
                 title={isBn ? COLOR_SWATCHES[col]?.bn || col : col}
-                className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
+                className={`w-6 h-6 rounded-full border transition-transform cursor-pointer ${
                   colorIdx === i + 1
-                    ? 'ring-2 ring-[#8B223C] ring-offset-1 scale-115 border-white'
+                    ? 'ring-2 ring-[#8B223C] ring-offset-2 scale-105 border-white'
                     : 'border-black/15 hover:scale-110'
                 }`}
                 style={{ backgroundColor: COLOR_SWATCHES[col]?.hex || '#8A7B6E' }}
