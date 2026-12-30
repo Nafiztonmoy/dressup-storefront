@@ -184,17 +184,18 @@ export default function VariantSelector({
 
   useEffect(() => {
     if (!parsed) {
-      onSelect('', effPrice, effOldPrice);
+      onSelect('', effPrice, effOldPrice, null);
       return;
     }
     if (parsed.mode === 'compound' && activeColor && colorSizes.length > 0) {
       const sz = colorSizes[Math.min(sizeIdx, colorSizes.length - 1)];
       const variant = parsed.matrix[activeColor]?.[sz];
+      const colorFallbackImg = Object.values(parsed.matrix[activeColor] || {}).find((x) => x?.img)?.img || null;
       const label = `${formatOptionLabel(activeColor)} / ${sz}`;
-      onSelect(label, variant?.p || effPrice, variant?.o || effOldPrice);
+      onSelect(label, variant?.p || effPrice, variant?.o || effOldPrice, variant?.img || colorFallbackImg);
     } else if (parsed.values?.length > 0) {
       const v = parsed.values[Math.min(singleIdx, parsed.values.length - 1)];
-      onSelect(formatOptionLabel(v.l), v.p || effPrice, v.o || effOldPrice);
+      onSelect(formatOptionLabel(v.l), v.p || effPrice, v.o || effOldPrice, v.img || null);
     }
   }, [parsed, activeColor, colorSizes, sizeIdx, singleIdx, effPrice, effOldPrice]);
 

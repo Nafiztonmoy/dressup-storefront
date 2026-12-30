@@ -43,12 +43,14 @@ export function QuickViewModal({
   const [details, setDetails] = useState(null);
   const [selectedOpt, setSelectedOpt] = useState('');
   const [selectedPrice, setSelectedPrice] = useState(null);
+  const [selectedImg, setSelectedImg] = useState(null);
   const [qty, setQty] = useState(1);
 
   useEffect(() => {
     if (!product) return;
     setSelectedOpt('');
     setSelectedPrice(null);
+    setSelectedImg(null);
     setQty(1);
     let mounted = true;
     loadProductDetails().then((all) => {
@@ -80,9 +82,9 @@ export function QuickViewModal({
       >
         <div className="p-5 flex gap-4 bg-white border-b border-[#E5DDD2]">
           <img
-            src={imgSrc(product.img)}
+            src={imgSrc(selectedImg || product.img)}
             alt={product.name}
-            className="w-20 h-24 rounded-xl object-cover object-top bg-[#F2ECE3] shrink-0"
+            className="w-20 h-24 rounded-xl object-cover object-top bg-[#F2ECE3] shrink-0 transition-opacity duration-200"
           />
           <div className="flex-1 min-w-0">
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#8B223C]">
@@ -110,9 +112,10 @@ export function QuickViewModal({
             effPrice={eff.price}
             effOldPrice={eff.oldPrice}
             lang={lang}
-            onSelect={(optLabel, p) => {
+            onSelect={(optLabel, p, _o, variantImg) => {
               setSelectedOpt(optLabel);
               setSelectedPrice(p);
+              setSelectedImg(variantImg || null);
             }}
             onOpenSizeGuide={onOpenSizeGuide}
           />

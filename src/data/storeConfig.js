@@ -62,7 +62,7 @@ export const DEPARTMENTS = [
       'Pant',
       'Unstitched',
     ],
-    featuredIds: ['p-emb-1', 'p-emb-4', 'p-saree-4'],
+    featuredIds: ['wc-45022', 'wc-102586', 'wc-111482'],
   },
   {
     id: 'beauty',
@@ -86,7 +86,7 @@ export const DEPARTMENTS = [
       'Body care',
       'Baby care',
     ],
-    featuredIds: ['p-face-3', 'p-kbeauty-1', 'p-face-5'],
+    featuredIds: ['wc-18130', 'wc-26935', 'wc-28260'],
   },
   {
     id: 'food',
@@ -110,7 +110,7 @@ export const DEPARTMENTS = [
       'Dried fish',
       'Breakfast & cereals',
     ],
-    featuredIds: ['p-honey-1', 'p-ghee-1', 'p-dates-1'],
+    featuredIds: ['wc-33311', 'wc-11351', 'wc-14452'],
   },
   {
     id: 'home',
@@ -136,7 +136,7 @@ export const DEPARTMENTS = [
       'Bedroom Basics',
       "Kids' Accessories",
     ],
-    featuredIds: ['p-gadget-7', 'p-kitchen-5', 'p-dining-2'],
+    featuredIds: ['wc-32267', 'wc-32390', 'wc-43779'],
   },
   {
     id: 'natural',
@@ -150,7 +150,7 @@ export const DEPARTMENTS = [
     heroImg: 'hd/world-natural.jpg',
     tileImg: 'hd/world-natural.jpg',
     cats: ['Skin', 'Hair care', 'Body care', 'Herbs', 'Wellness'],
-    featuredIds: ['p-nface-2', 'p-nhair-1', 'p-nbody-6'],
+    featuredIds: ['wc-18710', 'wc-23841', 'wc-23844'],
   },
   {
     id: 'decor',
@@ -164,7 +164,7 @@ export const DEPARTMENTS = [
     heroImg: 'hd/world-decor.jpg',
     tileImg: 'hd/world-decor.jpg',
     cats: ['Bed covers', 'Table runners', 'Baskets'],
-    featuredIds: ['p-decor-11', 'p-decor-6', 'p-decor-20'],
+    featuredIds: ['wc-22954', 'wc-14544', 'wc-21445'],
   },
   {
     id: 'men',
@@ -178,7 +178,7 @@ export const DEPARTMENTS = [
     heroImg: 'hd/banner-men.jpg',
     tileImg: 'hd/banner-men.jpg',
     cats: ['Panjabi'],
-    featuredIds: ['p-panjabi-1'],
+    featuredIds: ['wc-184635', 'wc-193421', 'wc-193497'],
   },
 ];
 
@@ -347,8 +347,8 @@ export const HERO_SLIDES = [
     secondaryRoute: { view: 'dept', dept: 'beauty', sub: 'all' },
     img: 'hd/hero-3.jpg',
     accentImg: 'hd/world-food.jpg',
-    statLabelEn: '333+ Curated Products',
-    statLabelBn: '৩৩৩+ বাছাইকৃত পণ্য',
+    statLabelEn: '1,600+ Curated Products',
+    statLabelBn: '১,৬০০+ বাছাইকৃত পণ্য',
   },
   {
     id: 'bogo-deals',
@@ -412,7 +412,7 @@ export const VERIFIED_REVIEWS = [
     name: 'Farhana Rahman',
     city: 'Dhanmondi, Dhaka',
     rating: 5,
-    productId: 'p-emb-1',
+    productId: 'wc-181332',
     productName: 'Mauve Pink Hand Embroidered Three-Piece',
     textEn:
       'The Bexi voile feels featherlight and the hand embroidery is genuinely dense and neat — zero loose threads. Delivered in 24 hours.',
@@ -425,7 +425,7 @@ export const VERIFIED_REVIEWS = [
     name: 'Nusrat Jahan',
     city: 'Uttara, Dhaka',
     rating: 5,
-    productId: 'p-honey-1',
+    productId: 'wc-33311',
     productName: 'Yummy Mustard Honey + Missha Sun Milk',
     textEn:
       'Ordered a Jacquard Co-ord set along with Yummy mustard honey and Missha sunscreen. Everything arrived sealed in one clean box.',
@@ -438,7 +438,7 @@ export const VERIFIED_REVIEWS = [
     name: 'Tasnim Chowdhury',
     city: 'Nasirabad, Chattogram',
     rating: 5,
-    productId: 'p-nface-2',
+    productId: 'wc-18710',
     productName: 'Herbayur Brightening Skin Pack (লাবণ্য লতা)',
     textEn:
       'Love how Herbayur blends feel like homemade recipes without synthetic fragrance. My second order from Chattogram and courier was super prompt.',

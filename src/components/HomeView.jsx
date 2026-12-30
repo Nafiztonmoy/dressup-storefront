@@ -107,7 +107,7 @@ export default function HomeView({
 
   const byDept = (dept) => catalog.filter((p) => p.dept === dept);
   const womenAll = byDept('women');
-  const newArrivals = womenAll.filter((p) => p.tags.includes('new'));
+  const newArrivals = womenAll.filter((p) => p.tags.includes('new')).slice(0, 14);
 
   const matchedWomenAll = womenAll.filter((p) => matchWomenType(p, womenTab));
   const filteredWomen = matchedWomenAll.slice(0, 10);
@@ -615,7 +615,11 @@ export default function HomeView({
                 onClick={() => navigate({ view: 'dept', dept: 'home', sub: 'all' })}
                 className="text-xs sm:text-sm font-semibold text-[#8B223C] flex items-center gap-1 shrink-0 cursor-pointer"
               >
-                <span>{isBn ? 'সব ১১২টি পণ্য' : 'Shop All 112 Items'}</span>
+                <span>
+                  {isBn
+                    ? `সব ${byDept('home').length}টি পণ্য`
+                    : `Shop All ${byDept('home').length} Items`}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

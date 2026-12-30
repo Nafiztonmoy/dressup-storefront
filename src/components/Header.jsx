@@ -277,8 +277,10 @@ export default function Header({
               aria-label="Search store"
             >
               <Search className="w-4 h-4 text-[#1E1815]" />
-              <span className="hidden sm:inline max-w-[140px] truncate">
-                {isBn ? 'পণ্য খুঁজুন...' : 'Search 333+ items...'}
+              <span className="hidden sm:inline max-w-[160px] truncate">
+                {isBn
+                  ? `${catalog.length.toLocaleString()}+ পণ্য খুঁজুন...`
+                  : `Search ${catalog.length.toLocaleString()}+ items...`}
               </span>
             </button>
 
@@ -460,12 +462,21 @@ export default function Header({
                     {isBn ? 'বাছাইকৃত পণ্য' : 'Curated Highlights'}
                   </span>
                   <div className="grid grid-cols-2 gap-4">
-                    {activeDeptObj.featuredIds.slice(0, 2).map((pid) => {
-                      const p = catalogById[pid];
-                      if (!p) return null;
+                    {(
+                      activeDeptObj.featuredIds
+                        .map((pid) => catalogById[pid])
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .length > 0
+                        ? activeDeptObj.featuredIds
+                            .map((pid) => catalogById[pid])
+                            .filter(Boolean)
+                            .slice(0, 2)
+                        : catalog.filter((x) => x.dept === activeDeptObj.id).slice(0, 2)
+                    ).map((p) => {
                       return (
                         <button
-                          key={pid}
+                          key={p.id}
                           type="button"
                           onClick={() => navigate({ view: 'product', id: p.id })}
                           className="group text-left cursor-pointer"

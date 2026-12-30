@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
+  ChevronLeft,
   ChevronRight,
   Heart,
   Minus,
@@ -44,6 +45,7 @@ export default function ProductDetailView({
   const [selectedOpt, setSelectedOpt] = useState('');
   const [selectedPrice, setSelectedPrice] = useState(null);
   const [selectedOldPrice, setSelectedOldPrice] = useState(null);
+  const [activeImg, setActiveImg] = useState(product.img);
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState('desc');
   const [zoomed, setZoomed] = useState(false);
@@ -52,6 +54,7 @@ export default function ProductDetailView({
     setSelectedOpt('');
     setSelectedPrice(null);
     setSelectedOldPrice(null);
+    setActiveImg(product.img);
     setQty(1);
     setActiveTab('desc');
     setZoomed(false);
@@ -63,7 +66,22 @@ export default function ProductDetailView({
     return () => {
       mounted = false;
     };
-  }, [product.id]);
+  }, [product.id, product.img]);
+
+  const gallery = useMemo(() => {
+    const raw = details?.gallery?.length ? details.gallery : [product.img];
+    const uniq = [...new Set(raw.filter(Boolean))];
+    if (activeImg && !uniq.includes(activeImg)) uniq.unshift(activeImg);
+    return uniq;
+  }, [details, product.img, activeImg]);
+
+  const activeGalleryIdx = Math.max(0, gallery.indexOf(activeImg));
+  const stepGallery = (dir) => {
+    if (gallery.length <= 1) return;
+    const nextIdx = (activeGalleryIdx + dir + gallery.length) % gallery.length;
+    setActiveImg(gallery[nextIdx]);
+    setZoomed(false);
+  };
 
   const deptObj = DEPARTMENTS.find((d) => d.id === product.dept) || DEPARTMENTS[0];
   const eff = getEffectivePrice(product, offers);
@@ -124,8 +142,8 @@ export default function ProductDetailView({
 
         {/* Main 2-Column Editorial Product Showcase (Compact image frame so photos stay crisp!) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left: Product Image Gallery with Zoom */}
-          <div className="lg:col-span-5 flex justify-center">
+          {/* Left: Interactive Multi-Photo Gallery with Zoom & Variant Photo Sync */}
+          <div className="lg:col-span-5 flex flex-col items-center">
             <div
               onClick={() => setZoomed((z) => !z)}
               className={`relative w-full max-w-[440px] rounded-2xl overflow-hidden border border-[#E5DDD2] cursor-zoom-in group ${
@@ -135,14 +153,47 @@ export default function ProductDetailView({
               }`}
             >
               <img
-                src={imgSrc(product.img)}
+                key={activeImg}
+                src={imgSrc(activeImg || product.img)}
                 alt={product.name}
-                className={`w-full h-full transition-transform duration-500 ${
+                className={`w-full h-full animate-page-in transition-transform duration-500 ${
                   isPortrait
                     ? 'object-cover object-top'
                     : 'object-contain object-center'
                 } ${zoomed ? 'scale-150 cursor-zoom-out' : 'group-hover:scale-103'}`}
               />
+
+              {/* Prev / Next Gallery Arrows */}
+              {gallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      stepGallery(-1);
+                    }}
+                    aria-label="Previous photo"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-[#1E1815] text-[#1E1815] hover:text-white border border-[#E5DDD2] shadow-md flex items-center justify-center transition-all duration-200 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      stepGallery(1);
+                    }}
+                    aria-label="Next photo"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-[#1E1815] text-[#1E1815] hover:text-white border border-[#E5DDD2] shadow-md flex items-center justify-center transition-all duration-200 cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                  <span className="absolute bottom-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#1E1815]/80 text-white text-[11px] font-semibold tabular-nums backdrop-blur-xs">
+                    {activeGalleryIdx + 1} / {gallery.length}
+                  </span>
+                </>
+              )}
+
               <span className="absolute bottom-3.5 right-3.5 px-3 py-1.5 rounded-full bg-white/95 border border-[#E5DDD2] text-[#1E1815] text-[11px] font-medium flex items-center gap-1.5 shadow-sm">
                 <ZoomIn className="w-3.5 h-3.5" />
                 <span>{zoomed ? (isBn ? 'সাধারণ ভিউ' : 'Reset Zoom') : isBn ? 'জুম করুন' : 'Tap to Zoom'}</span>
@@ -153,6 +204,42 @@ export default function ProductDetailView({
                 </span>
               )}
             </div>
+
+            {/* Thumbnail Strip (when multiple photos exist) */}
+            {gallery.length > 1 && (
+              <div className="w-full max-w-[440px] mt-3 flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+                {gallery.map((gImg, idx) => {
+                  const isCurr = gImg === activeImg;
+                  return (
+                    <button
+                      key={`${gImg}-${idx}`}
+                      type="button"
+                      onClick={() => {
+                        setActiveImg(gImg);
+                        setZoomed(false);
+                      }}
+                      aria-label={`View photo ${idx + 1}`}
+                      className={`shrink-0 rounded-xl overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
+                        isPortrait ? 'w-16 h-20 bg-[#F4EFE7]' : 'w-16 h-16 bg-white p-1'
+                      } ${
+                        isCurr
+                          ? 'border-[#8B223C] ring-2 ring-[#8B223C]/25 scale-[1.03]'
+                          : 'border-[#E5DDD2] opacity-75 hover:opacity-100 hover:border-[#BEB3A7]'
+                      }`}
+                    >
+                      <img
+                        src={imgSrc(gImg)}
+                        alt={`${product.name} view ${idx + 1}`}
+                        loading="lazy"
+                        className={`w-full h-full ${
+                          isPortrait ? 'object-cover object-top' : 'object-contain object-center'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Right: Purchase & Details Column */}
@@ -216,7 +303,7 @@ export default function ProductDetailView({
               )}
             </div>
 
-            {/* Unified Color & Size Sliders (Zero separate boxes!) */}
+            {/* Color Swatches & Unified Segmented Size Bar (syncs live with gallery photo!) */}
             <div className="mt-5">
               <VariantSelector
                 product={product}
@@ -224,10 +311,14 @@ export default function ProductDetailView({
                 effPrice={eff.price}
                 effOldPrice={eff.oldPrice}
                 lang={lang}
-                onSelect={(optLabel, p, o) => {
+                onSelect={(optLabel, p, o, variantImg) => {
                   setSelectedOpt(optLabel);
                   setSelectedPrice(p);
                   setSelectedOldPrice(o);
+                  if (variantImg) {
+                    setActiveImg(variantImg);
+                    setZoomed(false);
+                  }
                 }}
                 onOpenSizeGuide={onOpenSizeGuide}
               />

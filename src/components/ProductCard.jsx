@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, Plus, SlidersHorizontal, Star } from 'lucide-react';
+import { Heart, Images, Plus, SlidersHorizontal, Star } from 'lucide-react';
 import { discountPct, formatTk, getEffectivePrice, imgSrc } from '../utils/storeHelpers';
 
 export default function ProductCard({
@@ -45,7 +45,7 @@ export default function ProductCard({
         <button
           type="button"
           onClick={() => onOpenProduct(product)}
-          className="block w-full h-full cursor-pointer"
+          className="relative block w-full h-full cursor-pointer"
           aria-label={product.name}
         >
           <img
@@ -53,13 +53,41 @@ export default function ProductCard({
             alt={product.name}
             loading="lazy"
             decoding="async"
-            className={`w-full h-full transition-transform duration-500 ease-out group-hover:scale-104 ${
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = '/hd/craft-dhaka.jpg';
+            }}
+            className={`w-full h-full transition-all duration-500 ease-out group-hover:scale-104 ${
+              product.img2 ? 'group-hover:opacity-0' : ''
+            } ${
               isPortrait
                 ? 'object-cover object-top'
                 : 'object-contain object-center rounded-lg'
             }`}
           />
+          {product.img2 && (
+            <img
+              src={imgSrc(product.img2)}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              className={`absolute inset-0 w-full h-full opacity-0 group-hover:opacity-100 group-hover:scale-104 transition-all duration-500 ease-out ${
+                isPortrait
+                  ? 'object-cover object-top'
+                  : 'object-contain object-center rounded-lg'
+              }`}
+            />
+          )}
         </button>
+
+        {/* Subtle Multi-Photo Gallery Badge (fades cleanly on hover when Quick Add rises) */}
+        {product.galleryCount > 1 && !product.outOfStock && (
+          <span className="pointer-events-none absolute bottom-2 right-2 px-2 py-0.5 rounded-full bg-white/90 text-[#4B413A] border border-[#E5DDD2] text-[10px] font-semibold flex items-center gap-1 shadow-2xs sm:group-hover:opacity-0 transition-opacity duration-200">
+            <Images className="w-2.5 h-2.5 text-[#8B223C]" />
+            <span>{product.galleryCount}</span>
+          </span>
+        )}
 
         {/* Top-left editorial badge */}
         {badge && (

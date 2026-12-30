@@ -60,7 +60,9 @@ export default function DepartmentView({
   const [maxPrice, setMaxPrice] = useState(null); // null = All prices
   const [selBrands, setSelBrands] = useState([]);
   const [selConcerns, setSelConcerns] = useState([]);
+  const [inStockOnly, setInStockOnly] = useState(false);
   const [onSaleOnly, setOnSaleOnly] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(24);
 
   // Beautiva Routine Builder state
   const [routineTime, setRoutineTime] = useState('am');
@@ -77,8 +79,10 @@ export default function DepartmentView({
     setMaxPrice(null);
     setSelBrands([]);
     setSelConcerns([]);
+    setInStockOnly(false);
     setOnSaleOnly(false);
     setSortBy('featured');
+    setVisibleCount(24);
   }, [route.dept, route.sub, route.query, route.view]);
 
   const baseProducts = useMemo(() => {
@@ -155,6 +159,7 @@ export default function DepartmentView({
       ) {
         return false;
       }
+      if (inStockOnly && p.outOfStock) return false;
       if (onSaleOnly && !p.oldPrice && !offers.flash?.[p.id]) return false;
 
       return true;
@@ -180,10 +185,25 @@ export default function DepartmentView({
     selectedColor,
     selBrands,
     selConcerns,
+    inStockOnly,
     onSaleOnly,
     sortBy,
     offers,
   ]);
+
+  useEffect(() => {
+    setVisibleCount(24);
+  }, [selectedSub, selectedSize, maxPrice, selectedColor, selBrands, selConcerns, inStockOnly, onSaleOnly, sortBy]);
+
+  const inStockBaseCount = useMemo(
+    () => baseProducts.filter((p) => !p.outOfStock).length,
+    [baseProducts]
+  );
+
+  const visibleProducts = useMemo(
+    () => filtered.slice(0, visibleCount),
+    [filtered, visibleCount]
+  );
 
   const activeFilterCount =
     (selectedSize ? 1 : 0) +
@@ -191,6 +211,7 @@ export default function DepartmentView({
     (maxPrice !== null && maxPrice < priceBounds.max ? 1 : 0) +
     selBrands.length +
     selConcerns.length +
+    (inStockOnly ? 1 : 0) +
     (onSaleOnly ? 1 : 0);
 
   const toggleArr = (setter, val) => {
@@ -203,6 +224,7 @@ export default function DepartmentView({
     setMaxPrice(null);
     setSelBrands([]);
     setSelConcerns([]);
+    setInStockOnly(false);
     setOnSaleOnly(false);
     setSelectedSub('all');
   };
@@ -257,18 +279,32 @@ export default function DepartmentView({
         )}
       </div>
 
-      {/* Sale toggle */}
-      <label className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-white border border-[#E5DDD2] cursor-pointer">
-        <span className="text-xs font-medium text-[#1E1815]">
-          {isBn ? 'শুধু ছাড়ের পণ্য' : 'On Sale Only'}
-        </span>
-        <input
-          type="checkbox"
-          checked={onSaleOnly}
-          onChange={(e) => setOnSaleOnly(e.target.checked)}
-          className="accent-[#8B223C] w-4 h-4"
-        />
-      </label>
+      {/* Quick toggles: In Stock Only + On Sale Only */}
+      <div className="space-y-2">
+        <label className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-white border border-[#E5DDD2] cursor-pointer">
+          <span className="text-xs font-medium text-[#1E1815]">
+            {isBn ? `শুধু স্টকে আছে (${inStockBaseCount})` : `In Stock Only (${inStockBaseCount})`}
+          </span>
+          <input
+            type="checkbox"
+            checked={inStockOnly}
+            onChange={(e) => setInStockOnly(e.target.checked)}
+            className="accent-[#8B223C] w-4 h-4"
+          />
+        </label>
+
+        <label className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-white border border-[#E5DDD2] cursor-pointer">
+          <span className="text-xs font-medium text-[#1E1815]">
+            {isBn ? 'শুধু ছাড়ের পণ্য' : 'On Sale Only'}
+          </span>
+          <input
+            type="checkbox"
+            checked={onSaleOnly}
+            onChange={(e) => setOnSaleOnly(e.target.checked)}
+            className="accent-[#8B223C] w-4 h-4"
+          />
+        </label>
+      </div>
 
       {/* Price Slider */}
       <div className="p-3.5 rounded-xl bg-white border border-[#E5DDD2]">
@@ -824,21 +860,51 @@ export default function DepartmentView({
 
           <div className="lg:col-span-9">
             {filtered.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4">
-                {filtered.map((p) => (
-                  <ProductCard
-                    key={p.id}
-                    product={p}
-                    offers={offers}
-                    lang={lang}
-                    isWished={wishlist.has(p.id)}
-                    onToggleWish={onToggleWish}
-                    onQuickAdd={onQuickAdd}
-                    onOpenQuickView={onOpenQuickView}
-                    onOpenProduct={onOpenProduct}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4">
+                  {visibleProducts.map((p) => (
+                    <ProductCard
+                      key={p.id}
+                      product={p}
+                      offers={offers}
+                      lang={lang}
+                      isWished={wishlist.has(p.id)}
+                      onToggleWish={onToggleWish}
+                      onQuickAdd={onQuickAdd}
+                      onOpenQuickView={onOpenQuickView}
+                      onOpenProduct={onOpenProduct}
+                    />
+                  ))}
+                </div>
+
+                {/* Smooth Load More Pagination */}
+                {visibleCount < filtered.length && (
+                  <div className="mt-10 flex flex-col items-center gap-3">
+                    <p className="text-xs text-[#6B5E57]">
+                      {isBn
+                        ? `${filtered.length}টি পণ্যের মধ্যে ${visibleProducts.length}টি দেখানো হচ্ছে`
+                        : `Showing ${visibleProducts.length} of ${filtered.length} products`}
+                    </p>
+                    <div className="w-48 h-1 rounded-full bg-[#E5DDD2] overflow-hidden">
+                      <div
+                        className="h-full bg-[#8B223C] rounded-full transition-all duration-300"
+                        style={{
+                          width: `${Math.min(100, Math.round((visibleProducts.length / filtered.length) * 100))}%`,
+                        }}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((c) => c + 24)}
+                      className="mt-1 px-8 py-3 rounded-full bg-[#1E1815] hover:bg-[#8B223C] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200 hover:-translate-y-0.5 shadow-sm cursor-pointer"
+                    >
+                      {isBn
+                        ? `আরও ${Math.min(24, filtered.length - visibleCount)}টি পণ্য দেখুন`
+                        : `Load ${Math.min(24, filtered.length - visibleCount)} More Products`}
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="py-16 px-6 text-center rounded-2xl bg-white border border-[#E5DDD2]">
                 <p className="font-editorial text-2xl font-semibold text-[#1E1815] mb-2">
