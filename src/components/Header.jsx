@@ -176,7 +176,7 @@ export default function Header({
           </div>
 
           {/* Center: Clean Department Navigation + Interactive Offers & Deals Dropdown */}
-          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5" aria-label="Departments">
+          <nav className="hidden lg:flex items-center gap-0 xl:gap-1 shrink-0" aria-label="Departments">
             {DEPARTMENTS.map((dept) => {
               const isActive = route.view === 'dept' && route.dept === dept.id;
               return (
@@ -185,7 +185,7 @@ export default function Header({
                   type="button"
                   onMouseEnter={() => handleEnterMenu(dept.id)}
                   onClick={() => navigate({ view: 'dept', dept: dept.id, sub: 'all' })}
-                  className={`relative px-3 py-2 text-[13px] font-medium tracking-wide transition-colors cursor-pointer ${
+                  className={`relative px-2 xl:px-3 py-2 text-[13px] font-medium tracking-wide whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                     isActive || megaDept === dept.id
                       ? 'text-[#8B223C]'
                       : 'text-[#1E1815] hover:text-[#8B223C]'
@@ -193,7 +193,7 @@ export default function Header({
                 >
                   {isBn ? dept.shortBn : dept.shortEn}
                   <span
-                    className={`absolute bottom-0 left-3 right-3 h-[2px] bg-[#8B223C] rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`absolute bottom-0 left-2 xl:left-3 right-2 xl:right-3 h-[2px] bg-[#8B223C] rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive || megaDept === dept.id
                         ? 'opacity-100 scale-x-100'
                         : 'opacity-0 scale-x-0'
@@ -205,14 +205,14 @@ export default function Header({
 
             {/* Kids — Hover / Click shows silky smooth "Coming Soon" popover */}
             <div
-              className="relative"
+              className="relative shrink-0"
               onMouseEnter={() => handleEnterMenu('kids')}
               onMouseLeave={handleLeaveHeader}
             >
               <button
                 type="button"
                 onClick={() => setMegaDept((curr) => (curr === 'kids' ? null : 'kids'))}
-                className={`relative px-3 py-2 text-[13px] font-medium tracking-wide transition-colors duration-200 cursor-pointer ${
+                className={`relative px-2 xl:px-3 py-2 text-[13px] font-medium tracking-wide whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                   megaDept === 'kids'
                     ? 'text-[#8B223C]'
                     : 'text-[#1E1815] hover:text-[#8B223C]'
@@ -220,7 +220,7 @@ export default function Header({
               >
                 {isBn ? 'শিশু' : 'Kids'}
                 <span
-                  className={`absolute bottom-0 left-3 right-3 h-[2px] bg-[#8B223C] rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`absolute bottom-0 left-2 xl:left-3 right-2 xl:right-3 h-[2px] bg-[#8B223C] rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     megaDept === 'kids' ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
                   }`}
                 />
@@ -251,12 +251,12 @@ export default function Header({
               </div>
             </div>
 
-            {/* Offers & Deals Dropdown Trigger (BOGO, Flash Sale, Combos, Clearance, Short-Dated) */}
+            {/* Offers & Deals Dropdown Trigger (Always crisp single-line pill!) */}
             <button
               type="button"
               onMouseEnter={() => handleEnterMenu('offers')}
               onClick={() => navigate({ view: 'offers', tab: 'all' })}
-              className={`relative px-3.5 py-1.5 ml-1 rounded-full text-[13px] font-semibold tracking-wide transition-colors flex items-center gap-1 cursor-pointer ${
+              className={`relative px-3 py-1.5 ml-1.5 rounded-full text-[12.5px] font-semibold tracking-wide whitespace-nowrap shrink-0 transition-all duration-200 flex items-center gap-1 cursor-pointer ${
                 route.view === 'offers' || megaDept === 'offers'
                   ? 'bg-[#8B223C] text-white shadow-xs'
                   : 'bg-[#F7EAED] text-[#8B223C] hover:bg-[#8B223C] hover:text-white'

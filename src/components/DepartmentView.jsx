@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   SlidersHorizontal,
   X,
@@ -6,6 +6,7 @@ import {
   Sun,
   Moon,
   ShoppingBag,
+  ChevronLeft,
   ChevronRight,
   RotateCcw,
 } from 'lucide-react';
@@ -68,8 +69,11 @@ export default function DepartmentView({
   const [routinePicks, setRoutinePicks] = useState({});
   const [showRoutine, setShowRoutine] = useState(route.sub === 'routine');
 
+  const [bannerIdx, setBannerIdx] = useState(0);
+  const [bannerPaused, setBannerPaused] = useState(false);
+
   // Sync sub when route changes
-  React.useEffect(() => {
+  useEffect(() => {
     setSelectedSub(route.sub === 'routine' ? 'all' : route.sub || 'all');
     setShowRoutine(route.sub === 'routine');
     setSizeIdx(0);
@@ -79,12 +83,32 @@ export default function DepartmentView({
     setSelConcerns([]);
     setOnSaleOnly(false);
     setSortBy('featured');
+    setBannerIdx(0);
   }, [route.dept, route.sub, route.query, route.view]);
 
   const baseProducts = useMemo(() => {
     if (isSearch) return searchCatalog(catalog, route.query || '');
     return catalog.filter((p) => p.dept === deptObj.id);
   }, [catalog, isSearch, route.query, deptObj]);
+
+  // Smooth rotating showcase pool for the right side of every Department Header
+  // Uses the department's real products (and supplements with full 333 catalog if < 4 items, e.g. Men)
+  const bannerShowcase = useMemo(() => {
+    if (baseProducts.length >= 4) return baseProducts;
+    const seen = new Set(baseProducts.map((p) => p.id));
+    return [...baseProducts, ...catalog.filter((p) => !seen.has(p.id))].slice(0, 24);
+  }, [baseProducts, catalog]);
+
+  const visibleSlots = 3;
+  const maxSlideIdx = Math.max(0, bannerShowcase.length - visibleSlots);
+
+  useEffect(() => {
+    if (bannerPaused || maxSlideIdx === 0) return;
+    const t = setInterval(() => {
+      setBannerIdx((prev) => (prev >= maxSlideIdx ? 0 : prev + 1));
+    }, 3000);
+    return () => clearInterval(t);
+  }, [bannerPaused, maxSlideIdx]);
 
   // Available facet values from baseProducts
   const availableSizes = useMemo(() => {
@@ -444,38 +468,38 @@ export default function DepartmentView({
 
   return (
     <div className="pb-20 lg:pb-12">
-      {/* Department Editorial Header (Light, airy Aarong linen banner) */}
-      <div className="bg-gradient-to-r from-[#F6EFE5] via-[#FAF7F2] to-[#F3E9DD] text-[#1E1815] border-b border-[#E5DDD2]">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
-          {/* Breadcrumb */}
-          <div className="flex items-center gap-1.5 text-xs text-[#6B5E57] mb-2.5">
-            <button
-              type="button"
-              onClick={() => navigate({ view: 'home' })}
-              className="hover:text-[#8B223C] cursor-pointer"
-            >
-              {isBn ? 'হোম' : 'Home'}
-            </button>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-[#8B223C] font-semibold">
-              {isSearch
-                ? isBn
-                  ? `খোঁজের ফলাফল: "${route.query}"`
-                  : `Search: "${route.query}"`
-                : isBn
-                ? deptObj.nameBn
-                : deptObj.nameEn}
-            </span>
-          </div>
+      {/* Department Editorial Header with Smooth Live Sliding Product Showcase on the Right */}
+      <div className="bg-gradient-to-r from-[#F6EFE5] via-[#FAF7F2] to-[#F3E9DD] text-[#1E1815] border-b border-[#E5DDD2] overflow-hidden">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            {/* Left: Breadcrumb, Title & Tagline */}
+            <div className="lg:col-span-5">
+              <div className="flex items-center gap-1.5 text-xs text-[#6B5E57] mb-2">
+                <button
+                  type="button"
+                  onClick={() => navigate({ view: 'home' })}
+                  className="hover:text-[#8B223C] transition-colors cursor-pointer"
+                >
+                  {isBn ? 'হোম' : 'Home'}
+                </button>
+                <ChevronRight className="w-3.5 h-3.5" />
+                <span className="text-[#8B223C] font-semibold">
+                  {isSearch
+                    ? isBn
+                      ? `খোঁজের ফলাফল: "${route.query}"`
+                      : `Search: "${route.query}"`
+                    : isBn
+                    ? deptObj.nameBn
+                    : deptObj.nameEn}
+                </span>
+              </div>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
               {!isSearch && (
                 <span className="text-[11px] uppercase tracking-[0.22em] text-[#8B223C] font-bold">
                   {deptObj.subBrand}
                 </span>
               )}
-              <h1 className="font-editorial text-3xl sm:text-5xl font-semibold text-[#1E1815] mt-1">
+              <h1 className="font-editorial text-3xl sm:text-5xl font-semibold text-[#1E1815] mt-1 leading-tight">
                 {isSearch
                   ? isBn
                     ? `“${route.query}” এর ফলাফল`
@@ -485,29 +509,122 @@ export default function DepartmentView({
                   : deptObj.nameEn}
               </h1>
               {!isSearch && (
-                <p className="text-sm text-[#574B44] mt-1.5 max-w-2xl">
+                <p className="text-sm text-[#574B44] mt-1.5 max-w-md leading-relaxed">
                   {isBn ? deptObj.taglineBn : deptObj.taglineEn}
                 </p>
               )}
+
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 border border-[#E5DDD2] text-[11px] font-semibold text-[#4B413A]">
+                  <Sparkles className="w-3 h-3 text-[#8B223C]" />
+                  {baseProducts.length}{' '}
+                  {isBn ? 'টি পণ্য স্টকে আছে' : baseProducts.length === 1 ? 'curated piece' : 'curated pieces'}
+                </span>
+
+                {deptObj?.id === 'beauty' && (
+                  <button
+                    type="button"
+                    onClick={() => setShowRoutine((v) => !v)}
+                    className="px-4 py-1.5 rounded-full bg-[#8B223C] hover:bg-[#6E182E] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>
+                      {showRoutine
+                        ? isBn
+                          ? 'রুটিন বিল্ডার বন্ধ করুন'
+                          : 'Hide Routine Builder'
+                        : isBn
+                        ? 'স্কিনকেয়ার রুটিন বিল্ডার'
+                        : 'Routine Builder'}
+                    </span>
+                  </button>
+                )}
+              </div>
             </div>
 
-            {deptObj?.id === 'beauty' && (
-              <button
-                type="button"
-                onClick={() => setShowRoutine((v) => !v)}
-                className="self-start md:self-auto px-5 py-2.5 rounded-full bg-[#8B223C] hover:bg-[#6E182E] text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
+            {/* Right: Smooth Auto-Sliding Live Product Showcase (eliminates empty banner space!) */}
+            {bannerShowcase.length > 0 && (
+              <div
+                className="lg:col-span-7"
+                onMouseEnter={() => setBannerPaused(true)}
+                onMouseLeave={() => setBannerPaused(false)}
               >
-                <Sparkles className="w-4 h-4" />
-                <span>
-                  {showRoutine
-                    ? isBn
-                      ? 'রুটিন বিল্ডার বন্ধ করুন'
-                      : 'Hide Routine Builder'
-                    : isBn
-                    ? 'স্কিনকেয়ার রুটিন বিল্ডার'
-                    : 'Interactive Routine Builder'}
-                </span>
-              </button>
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#8B223C]">
+                    {isBn
+                      ? `লাইভ কালেকশন প্রিভিউ · ${bannerIdx + 1} / ${bannerShowcase.length}`
+                      : `Live Collection Preview · ${bannerIdx + 1} of ${bannerShowcase.length}`}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setBannerIdx((prev) => (prev <= 0 ? maxSlideIdx : prev - 1))
+                      }
+                      aria-label="Previous featured products"
+                      className="w-7 h-7 rounded-full bg-white/90 border border-[#DDD3C5] hover:bg-[#1E1815] hover:text-white hover:border-[#1E1815] flex items-center justify-center text-[#1E1815] transition-all duration-200 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setBannerIdx((prev) => (prev >= maxSlideIdx ? 0 : prev + 1))
+                      }
+                      aria-label="Next featured products"
+                      className="w-7 h-7 rounded-full bg-white/90 border border-[#DDD3C5] hover:bg-[#1E1815] hover:text-white hover:border-[#1E1815] flex items-center justify-center text-[#1E1815] transition-all duration-200 cursor-pointer"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="overflow-hidden rounded-2xl">
+                  <div
+                    className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+                    style={{
+                      transform: `translate3d(-${(bannerIdx * 100) / visibleSlots}%, 0, 0)`,
+                    }}
+                  >
+                    {bannerShowcase.map((item) => (
+                      <div
+                        key={item.id}
+                        className="w-1/2 sm:w-1/3 shrink-0 pr-3"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onOpenProduct(item)}
+                          className="group w-full rounded-xl bg-white/95 border border-[#E5DDD2] hover:border-[#8B223C]/50 hover:shadow-md p-2 flex items-center gap-2.5 text-left transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 cursor-pointer"
+                        >
+                          <div className="w-14 h-16 rounded-lg overflow-hidden bg-[#F5F0E8] shrink-0">
+                            <img
+                              src={imgSrc(item.img)}
+                              alt={item.name}
+                              loading="lazy"
+                              className={`w-full h-full transition-transform duration-500 group-hover:scale-108 ${
+                                item.square
+                                  ? 'object-contain bg-white p-1'
+                                  : 'object-cover object-top'
+                              }`}
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[9px] font-bold uppercase tracking-wider text-[#8B223C] truncate">
+                              {item.brand}
+                            </p>
+                            <p className="text-xs font-semibold text-[#1E1815] line-clamp-2 leading-snug group-hover:text-[#8B223C] transition-colors">
+                              {item.name}
+                            </p>
+                            <p className="text-xs font-bold text-[#1E1815] mt-1 tabular-nums">
+                              {formatTk(item.minPrice || item.price)}
+                            </p>
+                          </div>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             )}
           </div>
         </div>
@@ -651,9 +768,9 @@ export default function DepartmentView({
           </div>
         )}
 
-        {/* Category Bar — Compact Single-Row 12-Icon Strip for Women, Pills for Other Departments */}
+        {/* Category Bar — Pure Floating 12-Icon Logos for Women (Zero outer/inner boxes!), Pills for Others */}
         {!isSearch && deptObj.id === 'women' ? (
-          <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5 mb-4 py-2 px-2 rounded-2xl bg-white/80 border border-[#EAE2D6]">
+          <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-y-3 gap-x-2 mb-5">
             {WOMEN_EDIT_TYPES.map((t) => {
               const count = baseProducts.filter((p) => {
                 if (t.id === 'all') return true;
@@ -662,34 +779,41 @@ export default function DepartmentView({
                 return p.category === t.id;
               }).length;
               const active = selectedSub === t.id;
+              const isSig = t.id === 'Hand embroidery';
               return (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setSelectedSub(t.id)}
-                  className={`group rounded-xl py-1.5 px-1 text-center transition-all flex flex-col items-center gap-1 cursor-pointer ${
-                    active
-                      ? 'bg-[#8B223C]/8 text-[#8B223C]'
-                      : 'hover:bg-[#F4ECE1]/70 text-[#3B322C]'
-                  }`}
+                  className="group py-1 px-0.5 text-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 flex flex-col items-center gap-1.5 cursor-pointer"
                 >
                   <span
-                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       active
-                        ? 'bg-[#8B223C] text-white shadow-sm ring-2 ring-[#8B223C]/25'
-                        : 'bg-[#F4ECE1] text-[#6B5E57] group-hover:bg-[#8B223C] group-hover:text-white'
+                        ? 'bg-[#8B223C] text-white shadow-md shadow-[#8B223C]/25 ring-2 ring-[#8B223C]/30 ring-offset-2 ring-offset-[#FAF7F2] scale-105'
+                        : isSig
+                        ? 'bg-[#F7EAED] text-[#8B223C] border border-[#8B223C]/25 group-hover:bg-[#8B223C] group-hover:text-white'
+                        : 'bg-[#EFE7DC] text-[#574B44] group-hover:bg-[#8B223C] group-hover:text-white'
                     }`}
                   >
-                    <WomenTypeIcon id={t.id} className="w-4 h-4" />
+                    <WomenTypeIcon id={t.id} className="w-[18px] h-[18px]" />
                   </span>
                   <span
-                    className={`text-[11px] leading-tight ${
-                      active ? 'font-bold text-[#8B223C]' : 'font-medium text-[#1E1815]'
+                    className={`text-[11px] leading-tight transition-colors duration-200 ${
+                      active
+                        ? 'font-bold text-[#8B223C]'
+                        : 'font-medium text-[#2B231E] group-hover:text-[#8B223C]'
                     }`}
                   >
                     {isBn ? t.bn : t.en}
                   </span>
-                  <span className="text-[10px] leading-none text-[#8E8178]">({count})</span>
+                  <span
+                    className={`text-[10px] leading-none ${
+                      active ? 'text-[#8B223C] font-semibold' : 'text-[#8E8178]'
+                    }`}
+                  >
+                    ({count})
+                  </span>
                 </button>
               );
             })}

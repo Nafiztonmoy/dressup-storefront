@@ -248,9 +248,9 @@ export default function HomeView({
           </p>
         </div>
 
-        {/* Compact Single-Row 12-Type Icon Bar (All 12 visible at once, sleek & minimal) */}
+        {/* Pure Floating 12-Icon Strip (No outer box, no background rectangles — just crisp circular logos!) */}
         <div
-          className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5 sm:gap-2 mb-5 py-2.5 px-2 rounded-2xl bg-white/80 border border-[#EAE2D6]"
+          className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-y-3 gap-x-2 mb-6"
           role="tablist"
           aria-label="Women's clothing types"
         >
@@ -265,31 +265,35 @@ export default function HomeView({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setWomenTab(t.id)}
-                className={`group rounded-xl py-2 px-1 text-center transition-all duration-200 flex flex-col items-center gap-1 cursor-pointer ${
-                  active
-                    ? 'bg-[#8B223C]/8 text-[#8B223C]'
-                    : 'hover:bg-[#F4ECE1]/70 text-[#3B322C]'
-                }`}
+                className="group py-1 px-0.5 text-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 flex flex-col items-center gap-1.5 cursor-pointer"
               >
                 <span
-                  className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     active
-                      ? 'bg-[#8B223C] text-white shadow-sm ring-2 ring-[#8B223C]/25 scale-105'
+                      ? 'bg-[#8B223C] text-white shadow-md shadow-[#8B223C]/25 ring-2 ring-[#8B223C]/30 ring-offset-2 ring-offset-[#FAF7F2] scale-105'
                       : isSig
-                      ? 'bg-[#F7EAED] text-[#8B223C] border border-[#8B223C]/30 group-hover:bg-[#8B223C] group-hover:text-white'
-                      : 'bg-[#F4ECE1] text-[#6B5E57] group-hover:bg-[#8B223C] group-hover:text-white'
+                      ? 'bg-[#F7EAED] text-[#8B223C] border border-[#8B223C]/25 group-hover:bg-[#8B223C] group-hover:text-white'
+                      : 'bg-[#EFE7DC] text-[#574B44] group-hover:bg-[#8B223C] group-hover:text-white'
                   }`}
                 >
                   <WomenTypeIcon id={t.id} className="w-[18px] h-[18px]" />
                 </span>
                 <span
-                  className={`text-[11px] leading-tight px-0.5 ${
-                    active ? 'font-bold text-[#8B223C]' : 'font-medium text-[#1E1815]'
+                  className={`text-[11px] leading-tight transition-colors duration-200 ${
+                    active
+                      ? 'font-bold text-[#8B223C]'
+                      : 'font-medium text-[#2B231E] group-hover:text-[#8B223C]'
                   }`}
                 >
                   {isBn ? t.bn : t.en}
                 </span>
-                <span className="text-[10px] leading-none text-[#8E8178]">({count})</span>
+                <span
+                  className={`text-[10px] leading-none transition-colors ${
+                    active ? 'text-[#8B223C] font-semibold' : 'text-[#8E8178]'
+                  }`}
+                >
+                  ({count})
+                </span>
               </button>
             );
           })}
