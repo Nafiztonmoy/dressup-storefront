@@ -156,6 +156,78 @@ export default function App() {
   const [orders, setOrders] = useState(() => readStorage(ORDERS_KEY, []));
   const [recentlyViewedIds, setRecentlyViewedIds] = useState(() => readStorage(RECENT_KEY, []));
   const [promoCode, setPromoCode] = useState('');
+  const [giftWrap, setGiftWrap] = useState(false);
+  const [giftNote, setGiftNote] = useState('');
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [isInstalled, setIsInstalled] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches
+  );
+
+  // Capture PWA beforeinstallprompt event (#6a)
+  useEffect(() => {
+    const onPrompt = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    const onInstalled = () => {
+      setIsInstalled(true);
+      setInstallPrompt(null);
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice.catch(() => null);
+      if (choice?.outcome === 'accepted') {
+        setIsInstalled(true);
+        showToast(lang === 'bn' ? 'ড্রেস আপ অ্যাপ ইনস্টল হয়েছে!' : 'Dress Up App installed!');
+      }
+      setInstallPrompt(null);
+    } else {
+      showToast(
+        lang === 'bn'
+          ? 'ব্রাউজার মেনু থেকে "Add to Home Screen / Install App" ট্যাপ করুন।'
+          : 'Tap your browser menu → "Add to Home Screen" or "Install App" to install Dress Up.'
+      );
+    }
+  };
+
+  // Auto-import shared wishlist link (?wish=wc-175587,wc-374095) (#6b)
+  useEffect(() => {
+    if (!catalogReady || !catalogData.length) return;
+    const params = new URLSearchParams(window.location.search);
+    const shared = params.get('wish');
+    if (!shared) return;
+    const validIds = shared
+      .split(',')
+      .map((s) => s.trim())
+      .filter((id) => Boolean(catalogById[id]));
+    if (validIds.length > 0) {
+      setWishlist((prev) => new Set([...prev, ...validIds]));
+      setWishOpen(true);
+      showToast(
+        lang === 'bn'
+          ? `শেয়ার করা ${validIds.length}টি পণ্য আপনার পছন্দের তালিকায় যুক্ত হয়েছে!`
+          : `Loaded ${validIds.length} shared ${validIds.length === 1 ? 'piece' : 'pieces'} into your shortlist!`
+      );
+    }
+    try {
+      params.delete('wish');
+      const nextSearch = params.toString();
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + (nextSearch ? `?${nextSearch}` : '')
+      );
+    } catch {}
+  }, [catalogReady, catalogData.length, catalogById]);
 
   // Prune any stale IDs once catalog finishes loading
   useEffect(() => {
@@ -387,6 +459,8 @@ export default function App() {
         onOpenTrack={() => setTrackOpen(true)}
         onOpenShowroom={() => setShowroomOpen(true)}
         onOpenConcierge={() => setConciergeOpen(true)}
+        onInstallApp={handleInstallApp}
+        isInstalled={isInstalled}
         searchOpen={searchOpen}
         setSearchOpen={setSearchOpen}
       />
@@ -443,6 +517,7 @@ export default function App() {
                 navigate={navigate}
                 onToggleWish={toggleWish}
                 onAddToCart={addToCart}
+                onAddMultipleToCart={addMultipleToCart}
                 onOpenQuickView={(p) => setQuickViewProduct(p)}
                 onOpenProduct={(p) => navigate({ view: 'product', id: p.id })}
                 onOpenSizeGuide={() => setSizeGuideOpen(true)}
@@ -475,6 +550,8 @@ export default function App() {
         onOpenTrack={() => setTrackOpen(true)}
         onOpenShowroom={() => setShowroomOpen(true)}
         onOpenSizeGuide={() => setSizeGuideOpen(true)}
+        onInstallApp={handleInstallApp}
+        isInstalled={isInstalled}
       />
 
       {/* Interactive Modals & Drawers */}
@@ -500,6 +577,10 @@ export default function App() {
           setPromoCode(code);
           if (code) showToast(lang === 'bn' ? `প্রোমো কোড ${code} প্রয়োগ হয়েছে` : `Promo ${code} applied!`);
         }}
+        giftWrap={giftWrap}
+        onToggleGiftWrap={setGiftWrap}
+        giftNote={giftNote}
+        onChangeGiftNote={setGiftNote}
         onQuickAdd={(p, opt, price) => addToCart(p, opt, price, 1)}
         onClose={() => setCartOpen(false)}
         onUpdateQty={updateCartQty}
@@ -522,6 +603,7 @@ export default function App() {
         onQuickAdd={(p, opt, price) => addToCart(p, opt, price, 1)}
         onOpenQuickView={(p) => setQuickViewProduct(p)}
         onOpenProduct={(p) => navigate({ view: 'product', id: p.id })}
+        onNotifyToast={showToast}
       />
 
       <CheckoutDrawer
@@ -535,11 +617,17 @@ export default function App() {
           setPromoCode(code);
           if (code) showToast(lang === 'bn' ? `প্রোমো কোড ${code} প্রয়োগ হয়েছে` : `Promo ${code} applied!`);
         }}
+        giftWrap={giftWrap}
+        onToggleGiftWrap={setGiftWrap}
+        giftNote={giftNote}
+        onChangeGiftNote={setGiftNote}
         onClose={() => setCheckoutOpen(false)}
         onOrderPlaced={(order) => {
           setOrders((prev) => [order, ...prev]);
           setCart([]);
           setPromoCode('');
+          setGiftWrap(false);
+          setGiftNote('');
         }}
       />
 

@@ -15,6 +15,7 @@ import {
   Tag,
   Sun,
   Moon,
+  Download,
 } from 'lucide-react';
 import {
   CAT_LABELS_BN,
@@ -40,6 +41,8 @@ export default function Header({
   onOpenTrack,
   onOpenShowroom,
   onOpenConcierge,
+  onInstallApp,
+  isInstalled = false,
   searchOpen,
   setSearchOpen,
 }) {
@@ -935,6 +938,19 @@ export default function Header({
                     >
                       <Sparkles className="w-4 h-4" />
                       {isBn ? 'লাইভ কনসিয়ার্জ চ্যাট' : 'Live Concierge Help'}
+                    </button>
+                  )}
+                  {!isInstalled && onInstallApp && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onInstallApp();
+                      }}
+                      className="flex items-center gap-2 py-1.5 text-[#1E1815] font-semibold"
+                    >
+                      <Download className="w-4 h-4 text-[#8B223C]" />
+                      {isBn ? 'অ্যাপ হিসেবে ইনস্টল করুন' : 'Install Dress Up App'}
                     </button>
                   )}
                 </div>

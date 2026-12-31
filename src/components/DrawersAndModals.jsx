@@ -22,6 +22,9 @@ import {
   ChevronDown,
   ChevronUp,
   Sparkles,
+  Gift,
+  Share2,
+  Link2,
 } from 'lucide-react';
 import { SIZE_GUIDE_ROWS, STORE_INFO } from '../data/storeConfig';
 import {
@@ -173,7 +176,9 @@ export function QuickViewModal({
   );
 }
 
-/* 2. SHOPPING BAG DRAWER (with Free-Shipping Smart Upsells & Promo Code Box) */
+/* 2. SHOPPING BAG DRAWER (with Free-Shipping Upsells, Promo Code & Festive Gift Wrap) */
+const GIFT_WRAP_FEE = 120;
+
 export function CartDrawer({
   open,
   lang,
@@ -183,6 +188,10 @@ export function CartDrawer({
   catalogById,
   promoCode = '',
   onApplyPromo,
+  giftWrap = false,
+  onToggleGiftWrap,
+  giftNote = '',
+  onChangeGiftNote,
   onQuickAdd,
   onClose,
   onUpdateQty,
@@ -510,12 +519,73 @@ export function CartDrawer({
               </div>
             )}
 
+            {/* Feature #4: Aarong-Style Festive Gift Wrap (+৳ 120) & Personal Note */}
+            {onToggleGiftWrap && (
+              <div className="pb-2.5 border-b border-[#ECE4D9]">
+                <label className="flex items-center justify-between gap-2 cursor-pointer">
+                  <span className="flex items-center gap-2 text-xs font-semibold text-[#1E1815]">
+                    <Gift className="w-4 h-4 text-[#8B223C] shrink-0" />
+                    <span>
+                      {isBn
+                        ? `ফেস্টিভ গিফট বক্স ও কার্ড (+${formatTk(GIFT_WRAP_FEE)})`
+                        : `Add Festive Gift Box & Card (+${formatTk(GIFT_WRAP_FEE)})`}
+                    </span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={giftWrap}
+                    onChange={(e) => onToggleGiftWrap(e.target.checked)}
+                    className="accent-[#8B223C] w-4 h-4 cursor-pointer"
+                  />
+                </label>
+                {giftWrap && onChangeGiftNote && (
+                  <div className="mt-2 space-y-1.5 animate-menu-content">
+                    <input
+                      type="text"
+                      maxLength={120}
+                      value={giftNote}
+                      onChange={(e) => onChangeGiftNote(e.target.value)}
+                      placeholder={
+                        isBn
+                          ? 'গিফট কার্ডের মেসেজ লিখুন (ঐচ্ছিক)...'
+                          : 'Personal gift card note (optional)...'
+                      }
+                      className="w-full px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-[#DDD3C5] text-xs focus:outline-none focus:border-[#8B223C]"
+                    />
+                    <div className="flex flex-wrap gap-1">
+                      {(isBn
+                        ? ['ঈদ মোবারক!', 'শুভ জন্মদিন!', 'ভালোবাসাসহ']
+                        : ['Eid Mubarak!', 'Happy Birthday!', 'With Love']
+                      ).map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => onChangeGiftNote(preset)}
+                          className="text-[10px] px-2 py-0.5 rounded-full bg-[#F7EAED] text-[#8B223C] font-medium hover:bg-[#8B223C] hover:text-white transition-colors cursor-pointer"
+                        >
+                          {preset}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="flex justify-between text-xs text-[#6B5E57]">
               <span>{isBn ? 'সাবটোটাল' : 'Subtotal'}</span>
               <span className="font-semibold text-[#1E1815] tabular-nums">
                 {formatTk(summary.subtotal)}
               </span>
             </div>
+            {giftWrap && (
+              <div className="flex justify-between text-xs text-[#6B5E57]">
+                <span>{isBn ? 'ফেস্টিভ গিফট বক্স ও কার্ড' : 'Festive Gift Box & Card'}</span>
+                <span className="font-semibold text-[#1E1815] tabular-nums">
+                  + {formatTk(GIFT_WRAP_FEE)}
+                </span>
+              </div>
+            )}
             {summary.discounts.map((d) => (
               <div key={d.id} className="flex justify-between text-xs text-[#2E6B47] font-semibold">
                 <span>{isBn ? d.bn : d.en}</span>
@@ -524,7 +594,9 @@ export function CartDrawer({
             ))}
             <div className="flex justify-between text-base font-bold text-[#1E1815] pt-2 border-t border-[#ECE4D9]">
               <span>{isBn ? 'মোট' : 'Estimated Total'}</span>
-              <span className="tabular-nums">{formatTk(summary.total)}</span>
+              <span className="tabular-nums">
+                {formatTk(summary.total + (giftWrap ? GIFT_WRAP_FEE : 0))}
+              </span>
             </div>
             <button
               type="button"
@@ -540,7 +612,7 @@ export function CartDrawer({
   );
 }
 
-/* 3. WISHLIST DRAWER */
+/* 3. WISHLIST DRAWER (with Feature #6b Shareable Shortlist Link & WhatsApp Share) */
 export function WishlistDrawer({
   open,
   lang,
@@ -552,10 +624,34 @@ export function WishlistDrawer({
   onQuickAdd,
   onOpenQuickView,
   onOpenProduct,
+  onNotifyToast,
 }) {
   if (!open) return null;
   const isBn = lang === 'bn';
   const items = [...wishlist].map((id) => catalogById[id]).filter(Boolean);
+
+  const shareUrl = `${window.location.origin}/?wish=${encodeURIComponent(
+    items.map((p) => p.id).join(',')
+  )}`;
+
+  const handleCopyShortlist = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(shareUrl).catch(() => {});
+    }
+    onNotifyToast?.(
+      isBn
+        ? 'পছন্দের তালিকার শেয়ার লিংক কপি হয়েছে!'
+        : 'Shareable shortlist link copied to clipboard!'
+    );
+  };
+
+  const handleWhatsAppShortlist = () => {
+    const lines = items
+      .slice(0, 8)
+      .map((p, i) => `${i + 1}. ${p.name} — ${formatTk(getEffectivePrice(p, offers).price)}`);
+    const text = `My Dress Up Shortlist (${items.length} pieces):\n${lines.join('\n')}\n\nView all: ${shareUrl}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  };
 
   return (
     <div
@@ -670,6 +766,38 @@ export function WishlistDrawer({
             })
           )}
         </div>
+
+        {/* Shareable Shortlist Footer (#6b) */}
+        {items.length > 0 && (
+          <div className="p-4 bg-white border-t border-[#E5DDD2] space-y-2">
+            <p className="text-[11px] font-semibold text-[#6B5E57] flex items-center gap-1.5">
+              <Share2 className="w-3.5 h-3.5 text-[#8B223C]" />
+              <span>
+                {isBn
+                  ? 'বন্ধু বা পরিবারের মতামতের জন্য শেয়ার করুন'
+                  : 'Share your shortlist with family or friends'}
+              </span>
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={handleCopyShortlist}
+                className="py-2.5 px-3 rounded-full border border-[#DDD3C5] bg-[#FAF7F2] hover:border-[#8B223C] text-[#1E1815] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Link2 className="w-3.5 h-3.5 text-[#8B223C]" />
+                <span>{isBn ? 'লিংক কপি করুন' : 'Copy Link'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleWhatsAppShortlist}
+                className="py-2.5 px-3 rounded-full bg-[#1E1815] hover:bg-[#8B223C] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>WhatsApp</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -684,6 +812,10 @@ export function CheckoutDrawer({
   catalogById,
   promoCode = '',
   onApplyPromo,
+  giftWrap = false,
+  onToggleGiftWrap,
+  giftNote = '',
+  onChangeGiftNote,
   onClose,
   onOrderPlaced,
 }) {
@@ -716,7 +848,8 @@ export function CheckoutDrawer({
   const isFreeDelivery =
     summary.total >= STORE_INFO.delivery.freeThreshold || summary.freeShipByPromo;
   const deliveryFee = isFreeDelivery ? 0 : selectedZone.charge;
-  const grandTotal = summary.total + deliveryFee;
+  const giftFee = giftWrap ? GIFT_WRAP_FEE : 0;
+  const grandTotal = summary.total + deliveryFee + giftFee;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -747,6 +880,8 @@ export function CheckoutDrawer({
       payment,
       total: grandTotal,
       itemCount: summary.count,
+      giftWrap,
+      giftNote: giftWrap ? giftNote.trim() : '',
       date: new Date().toLocaleDateString('en-GB'),
       status: 'Confirmed · Preparing at Dhaka Atelier',
     };
@@ -810,6 +945,12 @@ export function CheckoutDrawer({
               <p>
                 <strong>{isBn ? 'ঠিকানা:' : 'Address:'}</strong> {placedOrder.address}
               </p>
+              {placedOrder.giftWrap && (
+                <p className="text-[#8B223C]">
+                  <strong>{isBn ? 'গিফট বক্স:' : 'Festive Gift Box:'}</strong>{' '}
+                  {placedOrder.giftNote || (isBn ? 'যুক্ত করা হয়েছে' : 'Included')}
+                </p>
+              )}
             </div>
             <button
               type="button"
@@ -1044,6 +1185,42 @@ export function CheckoutDrawer({
                 )}
               </div>
 
+              {/* Festive Gift Wrap & Personal Note inside Checkout (#4) */}
+              {onToggleGiftWrap && (
+                <div className="p-3.5 rounded-xl bg-white border border-[#E5DDD2] space-y-2">
+                  <label className="flex items-center justify-between gap-2 cursor-pointer">
+                    <span className="flex items-center gap-2 text-xs font-semibold text-[#1E1815]">
+                      <Gift className="w-4 h-4 text-[#8B223C] shrink-0" />
+                      <span>
+                        {isBn
+                          ? `ফেস্টিভ গিফট বক্স ও কার্ড (+${formatTk(GIFT_WRAP_FEE)})`
+                          : `Festive Gift Box & Personal Card (+${formatTk(GIFT_WRAP_FEE)})`}
+                      </span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={giftWrap}
+                      onChange={(e) => onToggleGiftWrap(e.target.checked)}
+                      className="accent-[#8B223C] w-4 h-4 cursor-pointer"
+                    />
+                  </label>
+                  {giftWrap && onChangeGiftNote && (
+                    <input
+                      type="text"
+                      maxLength={120}
+                      value={giftNote}
+                      onChange={(e) => onChangeGiftNote(e.target.value)}
+                      placeholder={
+                        isBn
+                          ? 'গিফট কার্ডের মেসেজ লিখুন (যেমন: ঈদ মোবারক!)'
+                          : 'Gift card message (e.g. Eid Mubarak!)'
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C5] text-xs focus:outline-none focus:border-[#8B223C]"
+                    />
+                  )}
+                </div>
+              )}
+
               {error && (
                 <p className="text-xs font-semibold text-[#8B223C] bg-[#F7EAED] px-3.5 py-2.5 rounded-xl">
                   {error}
@@ -1073,6 +1250,14 @@ export function CheckoutDrawer({
                   {deliveryFee === 0 ? (isBn ? 'ফ্রি' : 'Free') : formatTk(deliveryFee)}
                 </span>
               </div>
+              {giftWrap && (
+                <div className="flex justify-between text-xs text-[#6B5E57]">
+                  <span>{isBn ? 'ফেস্টিভ গিফট বক্স ও কার্ড' : 'Festive Gift Box & Card'}</span>
+                  <span className="font-semibold text-[#1E1815] tabular-nums">
+                    + {formatTk(GIFT_WRAP_FEE)}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between items-baseline pt-2 border-t border-[#ECE4D9]">
                 <span className="text-sm font-bold text-[#1E1815]">
                   {isBn ? 'সর্বমোট' : 'Total Payable'}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Phone, Clock } from 'lucide-react';
+import { MapPin, Phone, Clock, Download } from 'lucide-react';
 import { DEPARTMENTS, STORE_INFO } from '../data/storeConfig';
 
 export default function Footer({
@@ -8,6 +8,8 @@ export default function Footer({
   onOpenTrack,
   onOpenShowroom,
   onOpenSizeGuide,
+  onInstallApp,
+  isInstalled = false,
 }) {
   const isBn = lang === 'bn';
 
@@ -113,6 +115,18 @@ export default function Footer({
                   {isBn ? 'স্কিন রুটিন বিল্ডার' : 'Skincare Routine Builder'}
                 </button>
               </li>
+              {!isInstalled && onInstallApp && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onInstallApp}
+                    className="inline-flex items-center gap-1.5 text-[#E8C58E] font-semibold hover:text-white transition-colors cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{isBn ? 'ড্রেস আপ অ্যাপ ইনস্টল' : 'Install Dress Up App'}</span>
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 

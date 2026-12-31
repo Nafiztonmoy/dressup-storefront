@@ -129,6 +129,7 @@ export default function ProductDetailView({
   navigate,
   onToggleWish,
   onAddToCart,
+  onAddMultipleToCart,
   onOpenQuickView,
   onOpenProduct,
   onOpenSizeGuide,
@@ -262,6 +263,74 @@ export default function ProductDetailView({
         .slice(0, 8),
     [catalog, product.dept, product.id, product.category]
   );
+
+  // Feature #2: "Frequently Bought Together / Complete the Look" Smart Complementary Pairings
+  const bundleCompanions = useMemo(() => {
+    if (product.outOfStock || !catalog.length) return [];
+    const pool = catalog.filter((p) => !p.outOfStock && !p.hasVariants && p.id !== product.id);
+    const picks = [];
+    const pickOne = (pred) => {
+      const m = pool.find((p) => !picks.some((x) => x.id === p.id) && pred(p));
+      if (m) picks.push(m);
+    };
+
+    if (product.dept === 'women' || product.dept === 'men') {
+      pickOne((p) => p.dept === 'beauty' && p.price <= 1600);
+      pickOne((p) => p.dept === 'natural' && p.price <= 900);
+      if (picks.length < 2) pickOne((p) => p.dept === 'food' && p.price <= 1000);
+    } else if (product.dept === 'beauty') {
+      pickOne((p) => p.dept === 'beauty' && p.category !== product.category);
+      pickOne(
+        (p) =>
+          p.dept === 'beauty' &&
+          p.category !== product.category &&
+          p.category !== picks[0]?.category
+      );
+    } else {
+      pickOne((p) => p.dept === product.dept && p.category !== product.category);
+      pickOne((p) => p.dept === product.dept);
+      if (picks.length < 2) pickOne((p) => p.dept === 'food' || p.dept === 'natural');
+    }
+    return picks.slice(0, 2);
+  }, [catalog, product]);
+
+  const [bundleChecked, setBundleChecked] = useState({});
+  useEffect(() => {
+    const init = { [product.id]: true };
+    bundleCompanions.forEach((c) => {
+      init[c.id] = true;
+    });
+    setBundleChecked(init);
+  }, [product.id, bundleCompanions]);
+
+  const bundleItems = useMemo(
+    () => [product, ...bundleCompanions],
+    [product, bundleCompanions]
+  );
+  const selectedBundleItems = bundleItems.filter((item) => bundleChecked[item.id]);
+  const bundleRegularTotal = selectedBundleItems.reduce(
+    (s, item) => s + (item.id === product.id ? displayPrice : getEffectivePrice(item, offers).price),
+    0
+  );
+  const bundleDiscount =
+    selectedBundleItems.length >= 2 ? Math.round(bundleRegularTotal * 0.05) : 0;
+  const bundleFinalTotal = Math.max(0, bundleRegularTotal - bundleDiscount);
+
+  const handleAddBundle = () => {
+    if (!selectedBundleItems.length) return;
+    if (selectedBundleItems.includes(product)) {
+      onAddToCart(product, selectedOpt, displayPrice, 1);
+    }
+    const others = selectedBundleItems.filter((x) => x.id !== product.id);
+    if (others.length > 0 && onAddMultipleToCart) {
+      onAddMultipleToCart(
+        others,
+        isBn
+          ? `${selectedBundleItems.length}টি পণ্যের বান্ডেল ব্যাগে যোগ হয়েছে!`
+          : `Added ${selectedBundleItems.length}-piece curated bundle to your bag!`
+      );
+    }
+  };
 
   const recentlyViewed = useMemo(() => {
     const byId = Object.fromEntries(catalog.map((p) => [p.id, p]));
@@ -1045,6 +1114,139 @@ export default function ProductDetailView({
             </div>
           </div>
         </div>
+
+        {/* Feature #2: Frequently Bought Together / Complete the Look Bundle Box */}
+        {!product.outOfStock && bundleCompanions.length >= 2 && (
+          <section className="mt-14 pt-10 border-t border-[#E5DDD2]">
+            <div className="rounded-2xl bg-white border border-[#E5DDD2] p-5 sm:p-7 shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+                <div>
+                  <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B223C] font-semibold">
+                    {isBn ? 'একসাথে কিনুন · এক ডেলিভারিতে' : 'Frequently Bought Together'}
+                  </span>
+                  <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#1E1815] mt-0.5">
+                    {isBn ? 'সম্পূর্ণ সেট বান্ডেল করুন' : 'Complete the Look & Save'}
+                  </h2>
+                </div>
+                {bundleDiscount > 0 && (
+                  <span className="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full bg-[#EAF5EE] text-[#2E6B47] text-xs font-semibold">
+                    {isBn
+                      ? `বান্ডেল সেভিংস: ${formatTk(bundleDiscount)}`
+                      : `Bundle Bonus: Save ${formatTk(bundleDiscount)}`}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                {/* 3 Visual Paired Cards with "+" connectors */}
+                <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {bundleItems.map((item, idx) => {
+                    const checked = Boolean(bundleChecked[item.id]);
+                    const itemPrice =
+                      item.id === product.id ? displayPrice : getEffectivePrice(item, offers).price;
+                    return (
+                      <div
+                        key={item.id}
+                        className={`relative rounded-xl border p-3 transition-all flex sm:flex-col items-center sm:items-stretch gap-3 ${
+                          checked
+                            ? 'bg-[#FAF7F2] border-[#8B223C]/50'
+                            : 'bg-white border-[#E5DDD2] opacity-55'
+                        }`}
+                      >
+                        <label className="absolute top-2.5 right-2.5 z-10 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) =>
+                              setBundleChecked((prev) => ({
+                                ...prev,
+                                [item.id]: e.target.checked,
+                              }))
+                            }
+                            aria-label={`Include ${item.name} in bundle`}
+                            className="accent-[#8B223C] w-4 h-4 cursor-pointer"
+                          />
+                        </label>
+
+                        <button
+                          type="button"
+                          onClick={() => item.id !== product.id && onOpenProduct(item)}
+                          className={`w-16 h-16 sm:w-full sm:h-32 rounded-lg overflow-hidden shrink-0 ${
+                            item.square ? 'bg-white p-1.5 keep-light-frame' : 'bg-[#F4EFE7]'
+                          } ${item.id !== product.id ? 'cursor-pointer' : 'cursor-default'}`}
+                        >
+                          <img
+                            src={imgSrc(item.img)}
+                            alt={item.name}
+                            loading="lazy"
+                            className={`w-full h-full ${
+                              item.square ? 'object-contain' : 'object-cover object-top'
+                            }`}
+                          />
+                        </button>
+
+                        <div className="min-w-0 flex-1 pr-5 sm:pr-0">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#8B223C]">
+                            {idx === 0
+                              ? isBn
+                                ? 'এই পণ্যটি'
+                                : 'This Item'
+                              : item.brand}
+                          </p>
+                          <p className="text-xs font-semibold text-[#1E1815] line-clamp-2 mt-0.5 leading-snug">
+                            {item.name}
+                          </p>
+                          <p className="text-xs font-bold text-[#1E1815] mt-1 tabular-nums">
+                            {formatTk(itemPrice)}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Bundle Total & 1-Click Add CTA */}
+                <div className="lg:col-span-4 rounded-xl bg-[#F2ECE3]/75 border border-[#E5DDD2] p-5 space-y-3">
+                  <p className="text-xs text-[#6B5E57]">
+                    {isBn
+                      ? `নির্বাচিত ${selectedBundleItems.length}টি পণ্যের মোট দাম:`
+                      : `Total for ${selectedBundleItems.length} selected ${
+                          selectedBundleItems.length === 1 ? 'piece' : 'pieces'
+                        }:`}
+                  </p>
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="text-2xl font-bold text-[#1E1815] tabular-nums">
+                      {formatTk(bundleFinalTotal)}
+                    </span>
+                    {bundleDiscount > 0 && (
+                      <span className="text-sm text-[#9C8E84] line-through tabular-nums">
+                        {formatTk(bundleRegularTotal)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-[#6B5E57] leading-relaxed">
+                    {isBn
+                      ? 'সবগুলো পণ্য একসাথে এক ডেলিভারিতে পাবেন — ৳ ৩,০০০+ হলে ডেলিভারি ফ্রি।'
+                      : 'Delivered together in one box — unlock free shipping over ৳ 3,000.'}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={selectedBundleItems.length === 0}
+                    onClick={handleAddBundle}
+                    className="w-full py-3 px-5 rounded-full bg-[#1E1815] hover:bg-[#8B223C] disabled:bg-[#BEB3A7] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <ShoppingBag className="w-4 h-4" />
+                    <span>
+                      {isBn
+                        ? `নির্বাচিত (${selectedBundleItems.length}) ব্যাগে যোগ করুন`
+                        : `Add Selected (${selectedBundleItems.length}) to Bag`}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Related Products */}
         {related.length > 0 && (

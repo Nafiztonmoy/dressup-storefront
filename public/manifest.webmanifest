@@ -1,0 +1,26 @@
+{
+  "name": "Dress Up — Handcrafted Fashion, Beauty, Pantry & Living",
+  "short_name": "Dress Up",
+  "description": "Shop Dhaka hand-embroidered apparel, Beautiva skincare, Yummy pure pantry, Herbayur botanicals & home living in one cart.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F2",
+  "theme_color": "#8B223C",
+  "categories": ["shopping", "fashion", "lifestyle"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/m/logo-dressup.png",
+      "sizes": "512x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
