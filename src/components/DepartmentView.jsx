@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   SlidersHorizontal,
@@ -8,6 +8,8 @@ import {
   Moon,
   ShoppingBag,
   ChevronRight,
+  ChevronDown,
+  Check,
   RotateCcw,
 } from 'lucide-react';
 import {
@@ -53,7 +55,35 @@ export default function DepartmentView({
 
   const [selectedSub, setSelectedSub] = useState(route.sub || 'all');
   const [sortBy, setSortBy] = useState('featured');
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef(null);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  const sortOptions = [
+    { value: 'featured', en: 'Featured', bn: 'নির্বাচিত' },
+    { value: 'newest', en: 'Newest First', bn: 'নতুন আগে' },
+    { value: 'discount-desc', en: 'Biggest Discount', bn: 'সর্বোচ্চ ছাড় (%)' },
+    { value: 'rating-desc', en: 'Top Rated', bn: 'সেরা রেটিং' },
+    { value: 'price-asc', en: 'Price: Low to High', bn: 'দাম: কম থেকে বেশি' },
+    { value: 'price-desc', en: 'Price: High to Low', bn: 'দাম: বেশি থেকে কম' },
+  ];
+  const activeSortObj = sortOptions.find((o) => o.value === sortBy) || sortOptions[0];
+
+  useEffect(() => {
+    if (!sortOpen) return;
+    const onDocClick = (e) => {
+      if (sortRef.current && !sortRef.current.contains(e.target)) setSortOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSortOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [sortOpen]);
 
   // Unified slider & facet filter state
   const [sizeIdx, setSizeIdx] = useState(0); // 0 = All sizes
@@ -854,23 +884,62 @@ export default function DepartmentView({
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <label htmlFor="sortSelect" className="hidden sm:inline text-xs text-[#6B5E57]">
+          <div className="flex items-center gap-2" ref={sortRef}>
+            <span className="hidden sm:inline text-xs text-[#6B5E57]">
               {isBn ? 'সাজান:' : 'Sort by:'}
-            </label>
-            <select
-              id="sortSelect"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="px-3 py-1.5 rounded-lg bg-white border border-[#E5DDD2] text-xs font-medium text-[#1E1815] focus:outline-none focus:border-[#8B223C]"
-            >
-              <option value="featured">{isBn ? 'নির্বাচিত' : 'Featured'}</option>
-              <option value="newest">{isBn ? 'নতুন আগে' : 'Newest First'}</option>
-              <option value="discount-desc">{isBn ? 'সর্বোচ্চ ছাড় (%)' : 'Biggest Discount'}</option>
-              <option value="rating-desc">{isBn ? 'সেরা রেটিং' : 'Top Rated'}</option>
-              <option value="price-asc">{isBn ? 'দাম: কম থেকে বেশি' : 'Price: Low to High'}</option>
-              <option value="price-desc">{isBn ? 'দাম: বেশি থেকে কম' : 'Price: High to Low'}</option>
-            </select>
+            </span>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setSortOpen((v) => !v)}
+                aria-haspopup="listbox"
+                aria-expanded={sortOpen}
+                className={`inline-flex items-center justify-between gap-2.5 min-w-[148px] sm:min-w-[168px] px-3.5 py-2 rounded-xl bg-white border text-xs font-semibold text-[#1E1815] shadow-2xs transition-all duration-200 cursor-pointer ${
+                  sortOpen
+                    ? 'border-[#8B223C] ring-2 ring-[#8B223C]/15'
+                    : 'border-[#DDD3C5] hover:border-[#8B223C]/60'
+                }`}
+              >
+                <span className="truncate">{isBn ? activeSortObj.bn : activeSortObj.en}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-[#6B5E57] shrink-0 transition-transform duration-200 ${
+                    sortOpen ? 'rotate-180 text-[#8B223C]' : ''
+                  }`}
+                />
+              </button>
+
+              {sortOpen && (
+                <div
+                  role="listbox"
+                  aria-label="Sort products"
+                  className="absolute right-0 top-full mt-2 z-30 w-52 rounded-2xl bg-white border border-[#E5DDD2] shadow-xl shadow-[#1E1815]/12 p-1.5 animate-menu-content"
+                >
+                  {sortOptions.map((opt) => {
+                    const selected = opt.value === sortBy;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        onClick={() => {
+                          setSortBy(opt.value);
+                          setSortOpen(false);
+                        }}
+                        className={`w-full px-3 py-2 rounded-xl text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[#F7EAED] text-[#8B223C] font-semibold'
+                            : 'text-[#3B322C] hover:bg-[#FAF7F2] hover:text-[#1E1815] font-medium'
+                        }`}
+                      >
+                        <span>{isBn ? opt.bn : opt.en}</span>
+                        {selected && <Check className="w-3.5 h-3.5 text-[#8B223C] shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
