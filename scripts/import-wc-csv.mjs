@@ -472,9 +472,11 @@ for (const r of data) {
       let label = [v1, v2].filter(Boolean).join(' / ');
       if (!label) continue;
 
-      // Collect numeric sizes if present
-      for (const piece of [v1, v2]) {
-        if (/^(3[468]|4[02468]|5[02])$/.test(piece)) sizesSet.add(piece);
+      // Collect numeric body sizes ONLY for fashion apparel (Women & Men — never Beauty/Pantry!)
+      if (dept === 'women' || dept === 'men') {
+        for (const piece of [v1, v2]) {
+          if (/^(3[468]|4[02468]|5[02])$/.test(piece)) sizesSet.add(piece);
+        }
       }
 
       const optEntry = { l: label, p: vp || price };

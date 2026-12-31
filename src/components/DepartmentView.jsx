@@ -124,12 +124,13 @@ export default function DepartmentView({
   const bannerImg = isSearch ? 'hd/craft-dhaka.jpg' : deptObj.heroImg;
   const isPortraitBanner = deptObj?.id === 'women' || deptObj?.id === 'men';
 
-  // Available facet values from baseProducts
+  // Available facet values from baseProducts (Body Size filter applies only to Apparel & Search)
   const availableSizes = useMemo(() => {
+    if (!isSearch && deptObj?.id !== 'women' && deptObj?.id !== 'men') return [];
     const s = new Set();
     baseProducts.forEach((p) => (p.sizes || []).forEach((sz) => s.add(sz)));
     return [...s].sort((a, b) => Number(a) - Number(b));
-  }, [baseProducts]);
+  }, [baseProducts, isSearch, deptObj]);
 
   const availableColors = useMemo(() => {
     const present = new Set(baseProducts.map((p) => p.color).filter(Boolean));
