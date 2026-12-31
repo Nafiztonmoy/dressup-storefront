@@ -308,13 +308,10 @@ export default function ProductDetailView({
     [product, bundleCompanions]
   );
   const selectedBundleItems = bundleItems.filter((item) => bundleChecked[item.id]);
-  const bundleRegularTotal = selectedBundleItems.reduce(
+  const bundleTotal = selectedBundleItems.reduce(
     (s, item) => s + (item.id === product.id ? displayPrice : getEffectivePrice(item, offers).price),
     0
   );
-  const bundleDiscount =
-    selectedBundleItems.length >= 2 ? Math.round(bundleRegularTotal * 0.05) : 0;
-  const bundleFinalTotal = Math.max(0, bundleRegularTotal - bundleDiscount);
 
   const handleAddBundle = () => {
     if (!selectedBundleItems.length) return;
@@ -1119,22 +1116,13 @@ export default function ProductDetailView({
         {!product.outOfStock && bundleCompanions.length >= 2 && (
           <section className="mt-14 pt-10 border-t border-[#E5DDD2]">
             <div className="rounded-2xl bg-white border border-[#E5DDD2] p-5 sm:p-7 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
-                <div>
-                  <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B223C] font-semibold">
-                    {isBn ? 'একসাথে কিনুন · এক ডেলিভারিতে' : 'Frequently Bought Together'}
-                  </span>
-                  <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#1E1815] mt-0.5">
-                    {isBn ? 'সম্পূর্ণ সেট বান্ডেল করুন' : 'Complete the Look & Save'}
-                  </h2>
-                </div>
-                {bundleDiscount > 0 && (
-                  <span className="inline-flex items-center self-start sm:self-auto px-3 py-1 rounded-full bg-[#EAF5EE] text-[#2E6B47] text-xs font-semibold">
-                    {isBn
-                      ? `বান্ডেল সেভিংস: ${formatTk(bundleDiscount)}`
-                      : `Bundle Bonus: Save ${formatTk(bundleDiscount)}`}
-                  </span>
-                )}
+              <div className="mb-5">
+                <span className="text-[11px] uppercase tracking-[0.2em] text-[#8B223C] font-semibold">
+                  {isBn ? 'একসাথে কিনুন · এক ডেলিভারিতে' : 'Frequently Bought Together'}
+                </span>
+                <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#1E1815] mt-0.5">
+                  {isBn ? 'সম্পূর্ণ সেট একসাথে নিন' : 'Complete the Look'}
+                </h2>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -1216,13 +1204,8 @@ export default function ProductDetailView({
                   </p>
                   <div className="flex items-baseline gap-2.5">
                     <span className="text-2xl font-bold text-[#1E1815] tabular-nums">
-                      {formatTk(bundleFinalTotal)}
+                      {formatTk(bundleTotal)}
                     </span>
-                    {bundleDiscount > 0 && (
-                      <span className="text-sm text-[#9C8E84] line-through tabular-nums">
-                        {formatTk(bundleRegularTotal)}
-                      </span>
-                    )}
                   </div>
                   <p className="text-[11px] text-[#6B5E57] leading-relaxed">
                     {isBn
