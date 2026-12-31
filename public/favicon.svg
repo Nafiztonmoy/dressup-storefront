@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="duBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9E2242" />
+      <stop offset="100%" stop-color="#6E162C" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#duBg)" stroke="#E8C58E" stroke-width="2.5" />
+  <!-- Tall slender D matching Dress Up wordmark -->
+  <path
+    d="M14 17h9.5c8.2 0 13.5 6.2 13.5 15s-5.3 15-13.5 15H14V17zm3.4 3.1v23.8h5.9c6.2 0 10.1-4.8 10.1-11.9s-3.9-11.9-10.1-11.9h-5.9z"
+    fill="#FAF7F2"
+  />
+  <!-- Tall slender U matching Dress Up wordmark -->
+  <path
+    d="M39.5 17h3.4v18.4c0 5.3 2.5 8.5 6.6 8.5 4.1 0 6.6-3.2 6.6-8.5V17h3.4v18.5c0 7.2-4 11.6-10 11.6s-10-4.4-10-11.6V17z"
+    fill="#E8C58E"
+    transform="translate(-4 0) scale(0.92 1)"
+  />
+  <!-- Subtle gold craft sparkle -->
+  <circle cx="51" cy="14" r="2.2" fill="#E8C58E" />
+</svg>

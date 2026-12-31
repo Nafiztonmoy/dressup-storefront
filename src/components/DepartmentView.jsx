@@ -912,7 +912,7 @@ export default function DepartmentView({
                 <div
                   role="listbox"
                   aria-label="Sort products"
-                  className="absolute right-0 top-full mt-2 z-30 w-52 rounded-2xl bg-white border border-[#E5DDD2] shadow-xl shadow-[#1E1815]/12 p-1.5 animate-menu-content"
+                  className="absolute right-0 top-full mt-2 z-50 w-52 rounded-2xl bg-white border border-[#E5DDD2] shadow-xl shadow-[#1E1815]/12 p-1.5 animate-menu-content"
                 >
                   {sortOptions.map((opt) => {
                     const selected = opt.value === sortBy;

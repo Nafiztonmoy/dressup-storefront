@@ -6,6 +6,7 @@ import Header from './components/Header';
 import HomeView from './components/HomeView';
 import Footer from './components/Footer';
 import WelcomeOfferPopup from './components/WelcomeOfferPopup';
+import BrandLoader from './components/BrandLoader';
 import {
   CartDrawer,
   CheckoutDrawer,
@@ -113,14 +114,21 @@ export default function App() {
   const [route, setRoute] = useState(() => readLocationRoute());
   const [catalogData, setCatalogData] = useState([]);
   const [catalogReady, setCatalogReady] = useState(false);
+  const [showBootLoader, setShowBootLoader] = useState(true);
+  const [bootFading, setBootFading] = useState(false);
 
-  // Lazy-fetch /data/catalog.json so initial JS bundle stays tiny (#13)
+  // Lazy-fetch /data/catalog.json with smooth centered Jama/Cosmetics BrandLoader (#13)
   useEffect(() => {
     let mounted = true;
-    loadCatalog().then((items) => {
+    const minTimer = new Promise((r) => setTimeout(r, 1100));
+    Promise.all([loadCatalog(), minTimer]).then(([items]) => {
       if (!mounted) return;
       setCatalogData(items);
       setCatalogReady(true);
+      setBootFading(true);
+      setTimeout(() => {
+        if (mounted) setShowBootLoader(false);
+      }, 340);
     });
     return () => {
       mounted = false;
@@ -205,7 +213,7 @@ export default function App() {
     } catch {}
     const t = setTimeout(() => {
       setWelcomeOpen(true);
-    }, 650);
+    }, 1750);
     return () => clearTimeout(t);
   }, []);
 
@@ -388,9 +396,9 @@ export default function App() {
         className="flex-1 animate-page-in"
       >
         {!catalogReady ? (
-          <ViewSkeleton />
+          <BrandLoader lang={lang} />
         ) : (
-          <Suspense fallback={<ViewSkeleton />}>
+          <Suspense fallback={<BrandLoader lang={lang} />}>
             {route.view === 'home' && (
               <HomeView
                 lang={lang}
@@ -562,6 +570,11 @@ export default function App() {
         onClose={closeWelcome}
         onNavigate={navigate}
       />
+
+      {/* Centered Branded Loading Screen (cycles Jama -> Cosmetics -> Saree -> Pantry -> Herbal) */}
+      {showBootLoader && (
+        <BrandLoader lang={lang} fullScreen fadingOut={bootFading} />
+      )}
 
       {/* Toast Notification */}
       {toast && (
