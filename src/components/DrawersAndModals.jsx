@@ -354,12 +354,12 @@ export function CartDrawer({
           )}
         </div>
 
-        {/* Sticky Footer Summary + Promo Code Input (#3) */}
+        {/* Sticky Footer Summary + Promo Code Input — Deeper Warm Sandstone Contrast */}
         {cart.length > 0 && (
-          <div className="p-5 bg-white border-t border-[#E5DDD2] space-y-2.5">
+          <div className="checkout-panel-deep p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] bg-[#EDE3D6] border-t-2 border-[#D4C4B0] shadow-[0_-10px_28px_rgba(30,24,21,0.09)] space-y-2.5">
             {/* Promo Code Box */}
             {onApplyPromo && (
-              <div className="pb-2.5 border-b border-[#ECE4D9]">
+              <div className="pb-2.5 border-b border-[#D8CBB9]">
                 {promoCode ? (
                   <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#EAF5EE] text-[#2E6B47] text-xs font-semibold">
                     <span className="flex items-center gap-1.5">
@@ -389,7 +389,7 @@ export function CartDrawer({
                           setPromoMsg('');
                         }}
                         placeholder={isBn ? 'প্রোমো কোড (যেমন WELCOME10)' : 'Promo code (e.g. WELCOME10)'}
-                        className="flex-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DDD3C5] text-xs uppercase focus:outline-none focus:border-[#8B223C]"
+                        className="flex-1 px-3 py-2 rounded-xl bg-white border border-[#D4C4B0] text-xs uppercase focus:outline-none focus:border-[#8B223C]"
                       />
                       <button
                         type="submit"
@@ -399,7 +399,7 @@ export function CartDrawer({
                       </button>
                     </form>
                     <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                      <span className="text-[10px] text-[#8E8178]">{isBn ? 'কোড:' : 'Try:'}</span>
+                      <span className="text-[10px] text-[#6B5E57] font-medium">{isBn ? 'কোড:' : 'Try:'}</span>
                       {['WELCOME10', 'DRESSUP200', 'FREESHIP'].map((c) => (
                         <button
                           key={c}
@@ -414,7 +414,7 @@ export function CartDrawer({
                               setPromoMsg(res.message);
                             }
                           }}
-                          className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#F2ECE3] hover:bg-[#8B223C] text-[#4B413A] hover:text-white transition-colors cursor-pointer"
+                          className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-white/85 border border-[#D8CBB9] hover:bg-[#8B223C] hover:border-[#8B223C] text-[#3B322C] hover:text-white transition-colors cursor-pointer"
                         >
                           {c}
                         </button>
@@ -428,7 +428,7 @@ export function CartDrawer({
 
             {/* Feature #4: Aarong-Style Festive Gift Wrap (+৳ 120) & Personal Note */}
             {onToggleGiftWrap && (
-              <div className="pb-2.5 border-b border-[#ECE4D9]">
+              <div className="pb-2.5 border-b border-[#D8CBB9]">
                 <label className="flex items-center justify-between gap-2 cursor-pointer">
                   <span className="flex items-center gap-2 text-xs font-semibold text-[#1E1815]">
                     <Gift className="w-4 h-4 text-[#8B223C] shrink-0" />
@@ -457,7 +457,7 @@ export function CartDrawer({
                           ? 'গিফট কার্ডের মেসেজ লিখুন (ঐচ্ছিক)...'
                           : 'Personal gift card note (optional)...'
                       }
-                      className="w-full px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-[#DDD3C5] text-xs focus:outline-none focus:border-[#8B223C]"
+                      className="w-full px-3 py-1.5 rounded-lg bg-white border border-[#D4C4B0] text-xs focus:outline-none focus:border-[#8B223C]"
                     />
                     <div className="flex flex-wrap gap-1">
                       {(isBn
@@ -1135,8 +1135,8 @@ export function CheckoutDrawer({
               )}
             </div>
 
-            {/* Sticky Bottom Summary & Place Order CTA (NEVER cut off!) */}
-            <div className="p-5 bg-white border-t border-[#E5DDD2] shrink-0 space-y-2">
+            {/* Sticky Bottom Summary & Place Order CTA — Deeper Warm Sandstone Contrast */}
+            <div className="checkout-panel-deep p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] bg-[#EDE3D6] border-t-2 border-[#D4C4B0] shadow-[0_-10px_28px_rgba(30,24,21,0.09)] shrink-0 space-y-2">
               <div className="flex justify-between text-xs text-[#6B5E57]">
                 <span>
                   {isBn ? 'সাবটোটাল' : 'Subtotal'} ({summary.count})
