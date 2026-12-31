@@ -667,11 +667,11 @@ export default function App() {
         <BrandLoader lang={lang} fullScreen fadingOut={bootFading} />
       )}
 
-      {/* Sleek Single-Line Toast Pill (no bulky black multi-line box on mobile!) */}
+      {/* Sleek Single-Line Toast Pill anchored cleanly at bottom above Mobile Nav */}
       {toast && (
         <div
           role="status"
-          className="fixed top-[74px] lg:top-auto lg:bottom-6 left-1/2 z-[65] max-w-[calc(100vw-24px)] sm:max-w-md w-max px-3.5 py-2.5 rounded-full bg-white/95 backdrop-blur-md text-[#1E1815] text-xs sm:text-[13px] font-medium shadow-xl shadow-[#1E1815]/12 border border-[#E5DDD2] flex items-center gap-2 animate-toast"
+          className="fixed bottom-[calc(68px+env(safe-area-inset-bottom))] lg:bottom-6 left-1/2 z-[65] max-w-[calc(100vw-24px)] sm:max-w-md w-max px-3.5 py-2.5 rounded-full bg-white/95 backdrop-blur-md text-[#1E1815] text-xs sm:text-[13px] font-medium shadow-xl shadow-[#1E1815]/12 border border-[#E5DDD2] flex items-center gap-2 animate-toast"
         >
           <CheckCircle2 className="w-4 h-4 text-[#2E6B47] shrink-0" />
           <span className="truncate">{toast.msg}</span>
