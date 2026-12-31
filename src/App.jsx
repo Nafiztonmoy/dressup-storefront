@@ -1,11 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import catalogData from './data/catalog.json';
+import React, { useState, useMemo, useEffect, Suspense, lazy } from 'react';
 import offersData from './data/offers.json';
+import { DEPARTMENTS } from './data/storeConfig';
+import { loadCatalog } from './utils/storeHelpers';
 import Header from './components/Header';
 import HomeView from './components/HomeView';
-import DepartmentView from './components/DepartmentView';
-import ProductDetailView from './components/ProductDetailView';
-import OffersView from './components/OffersView';
 import Footer from './components/Footer';
 import WelcomeOfferPopup from './components/WelcomeOfferPopup';
 import {
@@ -19,10 +17,16 @@ import {
   WishlistDrawer,
 } from './components/DrawersAndModals';
 
+// Code-split secondary views for super-fast mobile 4G initial load (#13)
+const DepartmentView = lazy(() => import('./components/DepartmentView'));
+const ProductDetailView = lazy(() => import('./components/ProductDetailView'));
+const OffersView = lazy(() => import('./components/OffersView'));
+
 const CART_KEY = 'dressup_redesign_cart_v1';
 const WISH_KEY = 'dressup_redesign_wish_v1';
 const ORDERS_KEY = 'dressup_redesign_orders_v1';
 const THEME_KEY = 'dressup_theme_v1';
+const RECENT_KEY = 'dressup_recent_v1';
 
 function readStorage(key, fallback) {
   try {
@@ -33,21 +37,32 @@ function readStorage(key, fallback) {
   }
 }
 
-function routeToHash(r) {
-  if (!r || r.view === 'home') return '#home';
+// Clean SEO History API paths (#15) with seamless legacy #hash fallback
+function routeToPath(r) {
+  if (!r || r.view === 'home') return '/';
   if (r.view === 'dept') {
-    return `#dept/${encodeURIComponent(r.dept)}${r.sub && r.sub !== 'all' ? '/' + encodeURIComponent(r.sub) : ''}`;
+    return `/dept/${encodeURIComponent(r.dept)}${
+      r.sub && r.sub !== 'all' ? '/' + encodeURIComponent(r.sub) : ''
+    }`;
   }
-  if (r.view === 'product') return `#product/${encodeURIComponent(r.id)}`;
-  if (r.view === 'offers') return `#offers${r.tab && r.tab !== 'all' ? '/' + encodeURIComponent(r.tab) : ''}`;
-  if (r.view === 'search') return `#search/${encodeURIComponent(r.query || '')}`;
-  return '#home';
+  if (r.view === 'product') return `/product/${encodeURIComponent(r.id)}`;
+  if (r.view === 'offers') {
+    return `/offers${r.tab && r.tab !== 'all' ? '/' + encodeURIComponent(r.tab) : ''}`;
+  }
+  if (r.view === 'search') return `/search/${encodeURIComponent(r.query || '')}`;
+  return '/';
 }
 
-function hashToRoute(hash) {
-  const clean = (hash || '').replace(/^#\/?/, '');
+function parseRouteSegments(rawPath) {
+  const clean = String(rawPath || '').replace(/^[#/]+/, '').replace(/\/+$/, '');
   if (!clean || clean === 'home') return { view: 'home' };
-  const parts = clean.split('/').map((s) => decodeURIComponent(s));
+  const parts = clean.split('/').map((s) => {
+    try {
+      return decodeURIComponent(s);
+    } catch {
+      return s;
+    }
+  });
   if (parts[0] === 'dept' && parts[1]) {
     return { view: 'dept', dept: parts[1], sub: parts[2] || 'all' };
   }
@@ -63,29 +78,112 @@ function hashToRoute(hash) {
   return { view: 'home' };
 }
 
+function readLocationRoute() {
+  if (window.location.hash && window.location.hash.length > 1) {
+    const parsed = parseRouteSegments(window.location.hash);
+    const cleanUrl = routeToPath(parsed);
+    try {
+      window.history.replaceState(null, '', cleanUrl);
+    } catch {}
+    return parsed;
+  }
+  return parseRouteSegments(window.location.pathname);
+}
+
+function ViewSkeleton() {
+  return (
+    <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+      <div className="h-44 rounded-2xl skeleton-shimmer" />
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <div key={i} className="space-y-2.5">
+            <div className="aspect-[4/4.7] rounded-xl skeleton-shimmer" />
+            <div className="h-3.5 w-3/4 rounded skeleton-shimmer" />
+            <div className="h-3 w-1/3 rounded skeleton-shimmer" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [lang, setLang] = useState('en');
   const [darkMode, setDarkMode] = useState(() => readStorage(THEME_KEY, 'light') === 'dark');
-  const [route, setRoute] = useState(() => hashToRoute(window.location.hash));
+  const [route, setRoute] = useState(() => readLocationRoute());
+  const [catalogData, setCatalogData] = useState([]);
+  const [catalogReady, setCatalogReady] = useState(false);
 
+  // Lazy-fetch /data/catalog.json so initial JS bundle stays tiny (#13)
   useEffect(() => {
-    const onHash = () => setRoute(hashToRoute(window.location.hash));
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    let mounted = true;
+    loadCatalog().then((items) => {
+      if (!mounted) return;
+      setCatalogData(items);
+      setCatalogReady(true);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Listen to browser Back/Forward (popstate) and any legacy hashchange (#15)
+  useEffect(() => {
+    const sync = () => setRoute(readLocationRoute());
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('hashchange', sync);
+    };
   }, []);
 
   const catalogById = useMemo(
     () => Object.fromEntries(catalogData.map((p) => [p.id, p])),
-    []
+    [catalogData]
   );
 
-  const [cart, setCart] = useState(() =>
-    readStorage(CART_KEY, []).filter((l) => l && catalogById[l.id] && l.qty > 0)
-  );
-  const [wishlist, setWishlist] = useState(
-    () => new Set(readStorage(WISH_KEY, []).filter((id) => catalogById[id]))
-  );
+  const [cart, setCart] = useState(() => readStorage(CART_KEY, []));
+  const [wishlist, setWishlist] = useState(() => new Set(readStorage(WISH_KEY, [])));
   const [orders, setOrders] = useState(() => readStorage(ORDERS_KEY, []));
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState(() => readStorage(RECENT_KEY, []));
+  const [promoCode, setPromoCode] = useState('');
+
+  // Prune any stale IDs once catalog finishes loading
+  useEffect(() => {
+    if (!catalogReady || !catalogData.length) return;
+    setCart((prev) => prev.filter((l) => l && catalogById[l.id] && l.qty > 0));
+    setWishlist((prev) => new Set([...prev].filter((id) => catalogById[id])));
+  }, [catalogReady, catalogData.length, catalogById]);
+
+  // Track Recently Viewed products automatically (#8)
+  useEffect(() => {
+    if (route.view !== 'product' || !route.id) return;
+    setRecentlyViewedIds((prev) => {
+      const next = [route.id, ...prev.filter((id) => id !== route.id)].slice(0, 10);
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }, [route.view, route.id]);
+
+  // Dynamic SEO <title> per route/product (#15)
+  useEffect(() => {
+    let title = 'Dress Up — Handcrafted Fashion, Beauty, Pantry & Living | Bangladesh';
+    if (route.view === 'dept') {
+      const d = DEPARTMENTS.find((x) => x.id === route.dept);
+      if (d) title = `${d.nameEn} (${d.subBrand}) | Dress Up Bangladesh`;
+    } else if (route.view === 'product') {
+      const p = catalogById[route.id];
+      if (p) title = `${p.name} | Dress Up Bangladesh`;
+    } else if (route.view === 'offers') {
+      title = 'Deals, Buy 1 Get 1 & Curated Combos | Dress Up Bangladesh';
+    } else if (route.view === 'search' && route.query) {
+      title = `Search “${route.query}” | Dress Up Bangladesh`;
+    }
+    document.title = title;
+  }, [route, catalogById]);
 
   // Overlays & modals
   const [searchOpen, setSearchOpen] = useState(false);
@@ -177,9 +275,11 @@ export default function App() {
   };
 
   const navigate = (nextRoute) => {
-    const h = routeToHash(nextRoute);
-    if (window.location.hash !== h) {
-      window.location.hash = h;
+    const nextPath = routeToPath(nextRoute);
+    if (window.location.pathname !== nextPath) {
+      try {
+        window.history.pushState(null, '', nextPath);
+      } catch {}
     }
     setRoute(nextRoute);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -287,68 +387,77 @@ export default function App() {
         key={`${route.view}-${route.dept || ''}-${route.id || ''}-${route.tab || ''}-${route.query || ''}`}
         className="flex-1 animate-page-in"
       >
-        {route.view === 'home' && (
-          <HomeView
-            lang={lang}
-            catalog={catalogData}
-            offers={offersData}
-            wishlist={wishlist}
-            navigate={navigate}
-            onToggleWish={toggleWish}
-            onQuickAdd={(p, opt, price) => addToCart(p, opt, price, 1)}
-            onOpenQuickView={(p) => setQuickViewProduct(p)}
-            onOpenProduct={(p) => navigate({ view: 'product', id: p.id })}
-            onOpenShowroom={() => setShowroomOpen(true)}
-            onNotifyToast={showToast}
-          />
-        )}
+        {!catalogReady ? (
+          <ViewSkeleton />
+        ) : (
+          <Suspense fallback={<ViewSkeleton />}>
+            {route.view === 'home' && (
+              <HomeView
+                lang={lang}
+                catalog={catalogData}
+                offers={offersData}
+                wishlist={wishlist}
+                recentlyViewedIds={recentlyViewedIds}
+                navigate={navigate}
+                onToggleWish={toggleWish}
+                onQuickAdd={(p, opt, price) => addToCart(p, opt, price, 1)}
+                onOpenQuickView={(p) => setQuickViewProduct(p)}
+                onOpenProduct={(p) => navigate({ view: 'product', id: p.id })}
+                onOpenShowroom={() => setShowroomOpen(true)}
+                onNotifyToast={showToast}
+              />
+            )}
 
-        {(route.view === 'dept' || route.view === 'search') && (
-          <DepartmentView
-            lang={lang}
-            route={route}
-            catalog={catalogData}
-            offers={offersData}
-            wishlist={wishlist}
-            navigate={navigate}
-            onToggleWish={toggleWish}
-            onQuickAdd={(p, opt, price) => addToCart(p, opt, price, 1)}
-            onOpenQuickView={(p) => setQuickViewProduct(p)}
-            onOpenProduct={(p) => navigate({ view: 'product', id: p.id })}
-            onAddMultipleToCart={addMultipleToCart}
-          />
-        )}
+            {(route.view === 'dept' || route.view === 'search') && (
+              <DepartmentView
+                lang={lang}
+                route={route}
+                catalog={catalogData}
+                offers={offersData}
+                wishlist={wishlist}
+                navigate={navigate}
+                onToggleWish={toggleWish}
+                onQuickAdd={(p, opt, price) => addToCart(p, opt, price, 1)}
+                onOpenQuickView={(p) => setQuickViewProduct(p)}
+                onOpenProduct={(p) => navigate({ view: 'product', id: p.id })}
+                onAddMultipleToCart={addMultipleToCart}
+              />
+            )}
 
-        {route.view === 'product' && currentProduct && (
-          <ProductDetailView
-            product={currentProduct}
-            catalog={catalogData}
-            offers={offersData}
-            lang={lang}
-            wishlist={wishlist}
-            navigate={navigate}
-            onToggleWish={toggleWish}
-            onAddToCart={addToCart}
-            onOpenQuickView={(p) => setQuickViewProduct(p)}
-            onOpenProduct={(p) => navigate({ view: 'product', id: p.id })}
-            onOpenSizeGuide={() => setSizeGuideOpen(true)}
-            onNotifyToast={showToast}
-          />
-        )}
+            {route.view === 'product' && currentProduct && (
+              <ProductDetailView
+                product={currentProduct}
+                catalog={catalogData}
+                offers={offersData}
+                lang={lang}
+                wishlist={wishlist}
+                recentlyViewedIds={recentlyViewedIds}
+                navigate={navigate}
+                onToggleWish={toggleWish}
+                onAddToCart={addToCart}
+                onOpenQuickView={(p) => setQuickViewProduct(p)}
+                onOpenProduct={(p) => navigate({ view: 'product', id: p.id })}
+                onOpenSizeGuide={() => setSizeGuideOpen(true)}
+                onNotifyToast={showToast}
+              />
+            )}
 
-        {route.view === 'offers' && (
-          <OffersView
-            lang={lang}
-            route={route}
-            catalogById={catalogById}
-            offers={offersData}
-            wishlist={wishlist}
-            onToggleWish={toggleWish}
-            onQuickAdd={(p, opt, price) => addToCart(p, opt, price, 1)}
-            onOpenQuickView={(p) => setQuickViewProduct(p)}
-            onOpenProduct={(p) => navigate({ view: 'product', id: p.id })}
-            onAddMultipleToCart={addMultipleToCart}
-          />
+            {route.view === 'offers' && (
+              <OffersView
+                lang={lang}
+                route={route}
+                navigate={navigate}
+                catalogById={catalogById}
+                offers={offersData}
+                wishlist={wishlist}
+                onToggleWish={toggleWish}
+                onQuickAdd={(p, opt, price) => addToCart(p, opt, price, 1)}
+                onOpenQuickView={(p) => setQuickViewProduct(p)}
+                onOpenProduct={(p) => navigate({ view: 'product', id: p.id })}
+                onAddMultipleToCart={addMultipleToCart}
+              />
+            )}
+          </Suspense>
         )}
       </main>
 
@@ -376,7 +485,14 @@ export default function App() {
         lang={lang}
         cart={cart}
         offers={offersData}
+        catalog={catalogData}
         catalogById={catalogById}
+        promoCode={promoCode}
+        onApplyPromo={(code) => {
+          setPromoCode(code);
+          if (code) showToast(lang === 'bn' ? `প্রোমো কোড ${code} প্রয়োগ হয়েছে` : `Promo ${code} applied!`);
+        }}
+        onQuickAdd={(p, opt, price) => addToCart(p, opt, price, 1)}
         onClose={() => setCartOpen(false)}
         onUpdateQty={updateCartQty}
         onRemove={removeFromCart}
@@ -406,10 +522,16 @@ export default function App() {
         cart={cart}
         offers={offersData}
         catalogById={catalogById}
+        promoCode={promoCode}
+        onApplyPromo={(code) => {
+          setPromoCode(code);
+          if (code) showToast(lang === 'bn' ? `প্রোমো কোড ${code} প্রয়োগ হয়েছে` : `Promo ${code} applied!`);
+        }}
         onClose={() => setCheckoutOpen(false)}
         onOrderPlaced={(order) => {
           setOrders((prev) => [order, ...prev]);
           setCart([]);
+          setPromoCode('');
         }}
       />
 

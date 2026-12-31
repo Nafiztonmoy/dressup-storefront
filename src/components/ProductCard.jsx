@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Heart, Images, Plus, SlidersHorizontal, Star } from 'lucide-react';
 import { discountPct, formatTk, getEffectivePrice, imgSrc } from '../utils/storeHelpers';
 
@@ -14,6 +14,7 @@ export default function ProductCard({
   compact = false,
 }) {
   const isBn = lang === 'bn';
+  const [imgLoaded, setImgLoaded] = useState(false);
   const eff = getEffectivePrice(product, offers);
   const pct = discountPct(eff.price, eff.oldPrice);
   const isPortrait = !product.square;
@@ -48,16 +49,26 @@ export default function ProductCard({
           className="relative block w-full h-full cursor-pointer"
           aria-label={product.name}
         >
+          {!imgLoaded && (
+            <span
+              aria-hidden="true"
+              className="skeleton-shimmer absolute inset-0 rounded-lg"
+            />
+          )}
           <img
             src={imgSrc(product.img)}
             alt={product.name}
             loading="lazy"
             decoding="async"
+            onLoad={() => setImgLoaded(true)}
             onError={(e) => {
               e.currentTarget.onerror = null;
               e.currentTarget.src = '/hd/craft-dhaka.jpg';
+              setImgLoaded(true);
             }}
             className={`w-full h-full transition-all duration-500 ease-out group-hover:scale-104 ${
+              imgLoaded ? 'opacity-100' : 'opacity-0'
+            } ${
               product.outOfStock ? 'blur-[1.5px] opacity-85' : ''
             } ${
               product.img2 && !product.outOfStock ? 'group-hover:opacity-0' : ''
@@ -184,6 +195,19 @@ export default function ProductCard({
             ? ` · ${product.sizes.length} ${isBn ? 'সাইজ' : product.sizes.length === 1 ? 'size' : 'sizes'}`
             : ''}
         </p>
+
+        {/* Zara / Uniqlo Color Swatch Dots when product has multiple colors */}
+        {product.swatches?.length >= 2 && (
+          <div className="flex items-center gap-1.5 mt-1.5" aria-label="Available colors">
+            {product.swatches.map((hex, i) => (
+              <span
+                key={`${hex}-${i}`}
+                className="w-3 h-3 rounded-full border border-black/20 shadow-2xs"
+                style={{ backgroundColor: hex }}
+              />
+            ))}
+          </div>
+        )}
 
         {/* Price Row */}
         <div className="mt-auto pt-2.5 flex items-baseline justify-between gap-2">

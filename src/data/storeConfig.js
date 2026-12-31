@@ -498,6 +498,54 @@ export const SEARCH_SYNONYMS = {
   উপটান: 'ubtan',
 };
 
+export const OCCASION_CURATIONS = [
+  {
+    id: 'festive',
+    en: 'Eid & Festive',
+    bn: 'ঈদ ও উৎসব',
+    subEn: 'Hand embroidery & silk drapes',
+    subBn: 'হাতের কাজ ও সিল্ক শাড়ি',
+    img: 'hd/hero-1.jpg',
+    route: { view: 'dept', dept: 'women', sub: 'Hand embroidery' },
+  },
+  {
+    id: 'wedding',
+    en: 'Wedding Guest',
+    bn: 'বিবাহ ও দাওয়াত',
+    subEn: 'Patola, Jamdani & Katan',
+    subBn: 'পাটোলা, জামদানি ও কাতান',
+    img: 'hd/hero-2.jpg',
+    route: { view: 'dept', dept: 'women', sub: 'Saree' },
+  },
+  {
+    id: 'everyday',
+    en: 'Office & Everyday',
+    bn: 'অফিস ও প্রতিদিন',
+    subEn: 'Breezy kurtis & co-ord sets',
+    subBn: 'আরামদায়ক কুর্তি ও কো-অর্ড',
+    img: 'hd/banner-women.jpg',
+    route: { view: 'dept', dept: 'women', sub: 'Co-ords' },
+  },
+  {
+    id: 'glow',
+    en: 'Daily Glow Ritual',
+    bn: 'প্রতিদিনের ত্বকের যত্ন',
+    subEn: 'K-beauty, SPF & serums',
+    subBn: 'কে-বিউটি, সানস্ক্রিন ও সিরাম',
+    img: 'hd/world-beauty.jpg',
+    route: { view: 'dept', dept: 'beauty', sub: 'K-Beauty' },
+  },
+  {
+    id: 'gifting',
+    en: 'Gifts & Baskets',
+    bn: 'গিফট ও কম্বো',
+    subEn: 'Pure honey, combos & BOGO',
+    subBn: 'খাঁটি মধু, কম্বো ও ১+১ অফার',
+    img: 'hd/world-food.jpg',
+    route: { view: 'offers', tab: 'combo' },
+  },
+];
+
 export const SIZE_GUIDE_ROWS = [
   { size: '36 (XS)', bust: '36"', waist: '32"', hip: '38"', length: '41"' },
   { size: '38 (S)', bust: '38"', waist: '34"', hip: '40"', length: '42"' },

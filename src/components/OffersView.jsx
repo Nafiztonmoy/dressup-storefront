@@ -6,6 +6,7 @@ import ProductCard from './ProductCard';
 export default function OffersView({
   lang,
   route,
+  navigate,
   catalogById,
   offers,
   wishlist,
@@ -85,7 +86,10 @@ export default function OffersView({
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setTab(t.id)}
+                onClick={() => {
+                  setTab(t.id);
+                  navigate?.({ view: 'offers', tab: t.id });
+                }}
                 className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   tab === t.id
                     ? 'bg-white text-[#8B223C]'

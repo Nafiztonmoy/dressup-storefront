@@ -17,6 +17,7 @@ import {
   BEAUTIVA_CONCERNS,
   CAT_LABELS_BN,
   DEPARTMENTS,
+  OCCASION_CURATIONS,
   STORE_INFO,
   VERIFIED_REVIEWS,
 } from '../data/storeConfig';
@@ -73,6 +74,7 @@ export default function HomeView({
   catalog,
   offers,
   wishlist,
+  recentlyViewedIds = [],
   navigate,
   onToggleWish,
   onQuickAdd,
@@ -119,6 +121,10 @@ export default function HomeView({
   const homeItems = byDept('home').slice(0, 10);
   const naturalItems = byDept('natural').slice(0, 10);
   const decorItems = byDept('decor').slice(0, 4);
+  const recentlyViewed = recentlyViewedIds
+    .map((id) => catalog.find((p) => p.id === id))
+    .filter(Boolean)
+    .slice(0, 8);
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -373,6 +379,52 @@ export default function HomeView({
             </span>
             <ArrowRight className="w-4 h-4" />
           </button>
+        </div>
+      </section>
+
+      {/* 4.5. SHOP BY OCCASION — Editorial Curated Moods (#11) */}
+      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+          <div>
+            <span className="text-[11px] uppercase tracking-[0.22em] text-[#8B223C] font-semibold">
+              {isBn ? 'উপলক্ষ অনুযায়ী বেছে নিন' : 'Curated by Moment'}
+            </span>
+            <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#1E1815] mt-1">
+              {isBn ? 'যেকোনো উপলক্ষের জন্য সাজুন' : 'Shop by Occasion'}
+            </h2>
+          </div>
+          <p className="text-xs sm:text-sm text-[#6B5E57]">
+            {isBn
+              ? 'উৎসব, অফিস, বিবাহ কিংবা গিফট — এক ক্লিকেই সেরা নির্বাচন।'
+              : 'Handpicked edits for celebrations, workdays, daily skincare, and gifting.'}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          {OCCASION_CURATIONS.map((occ) => (
+            <button
+              key={occ.id}
+              type="button"
+              onClick={() => navigate(occ.route)}
+              className="group relative rounded-2xl overflow-hidden aspect-[4/3] sm:aspect-[4/4.2] bg-[#1E1815] text-left shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer"
+            >
+              <img
+                src={imgSrc(occ.img)}
+                alt={occ.en}
+                loading="lazy"
+                className="w-full h-full object-cover object-top group-hover:scale-108 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1E1815]/90 via-[#1E1815]/25 to-transparent" />
+              <div className="absolute inset-x-3.5 bottom-3.5 text-white">
+                <span className="block font-editorial text-lg sm:text-xl font-semibold leading-tight">
+                  {isBn ? occ.bn : occ.en}
+                </span>
+                <span className="block text-[11px] text-white/80 mt-0.5 line-clamp-1">
+                  {isBn ? occ.subBn : occ.subEn}
+                </span>
+              </div>
+            </button>
+          ))}
         </div>
       </section>
 
@@ -799,6 +851,38 @@ export default function HomeView({
           ))}
         </div>
       </section>
+
+      {/* 9.5. RECENTLY VIEWED RAIL (#8 — appears automatically once shopper browses 2+ products) */}
+      {recentlyViewed.length >= 2 && (
+        <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-14">
+          <div className="flex items-end justify-between gap-4 mb-5">
+            <div>
+              <span className="text-[11px] uppercase tracking-[0.22em] text-[#6B5E57] font-semibold">
+                {isBn ? 'আপনার ব্রাউজ করা পণ্য' : 'Pick Up Where You Left Off'}
+              </span>
+              <h2 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#1E1815] mt-0.5">
+                {isBn ? 'সম্প্রতি দেখা পণ্যসমূহ' : 'Recently Viewed'}
+              </h2>
+            </div>
+          </div>
+          <HorizontalRail id="rail-recent">
+            {recentlyViewed.map((p) => (
+              <ProductCard
+                key={p.id}
+                product={p}
+                offers={offers}
+                lang={lang}
+                compact
+                isWished={wishlist.has(p.id)}
+                onToggleWish={onToggleWish}
+                onQuickAdd={onQuickAdd}
+                onOpenQuickView={onOpenQuickView}
+                onOpenProduct={onOpenProduct}
+              />
+            ))}
+          </HorizontalRail>
+        </section>
+      )}
 
       {/* 10. VERIFIED BUYER STORIES (Replacing dashed wireframe slots!) */}
       <section className="bg-[#F2ECE3]/60 border-y border-[#E5DDD2] py-12 sm:py-16">

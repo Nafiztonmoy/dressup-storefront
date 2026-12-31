@@ -115,6 +115,59 @@ const COLK = [
   ['Neutrals', /brown|beige|cinnamon|chocolate|onion|ash|black|white|cream|paste|misty|coffee|silver/i],
 ];
 
+const SWATCH_HEX = [
+  ['dark-coffee', '#4A2E24'],
+  ['coffee', '#5C3A2E'],
+  ['dusty-beige', '#C8B49E'],
+  ['beige', '#D9C8B2'],
+  ['deep-maroon', '#520F1E'],
+  ['maroon', '#7B1E2E'],
+  ['burgundy', '#6B1D2F'],
+  ['hot-pink', '#D93D7A'],
+  ['magenta', '#B0266A'],
+  ['mauve', '#9E6B80'],
+  ['rose', '#C66B7B'],
+  ['pink', '#DF82A4'],
+  ['black', '#1E1815'],
+  ['off-white', '#EFEAE0'],
+  ['white', '#F5F2EB'],
+  ['cream', '#F0E4CC'],
+  ['olive', '#5D6B3B'],
+  ['bottle-green', '#1B4332'],
+  ['sea-green', '#3B8B7C'],
+  ['pest', '#9DBE96'],
+  ['green', '#2F6B48'],
+  ['navy', '#1B3152'],
+  ['sky', '#73B2DE'],
+  ['teal', '#1F6F78'],
+  ['blue', '#2E6295'],
+  ['crimson', '#9E1B32'],
+  ['red', '#B8232E'],
+  ['coral', '#E26D5A'],
+  ['peach', '#EAB198'],
+  ['orange', '#DC6B2F'],
+  ['mustard', '#D49A2A'],
+  ['golden', '#C59A38'],
+  ['yellow', '#E3BC3B'],
+  ['chocolate', '#543222'],
+  ['brown', '#7C4F34'],
+  ['lavender', '#B39CCB'],
+  ['purple', '#6B3D8A'],
+  ['plum', '#6D2C51'],
+  ['nude', '#C89B84'],
+  ['ash', '#9B9893'],
+  ['grey', '#8A8A8A'],
+  ['silver', '#C4C6C8'],
+];
+
+function inferSwatchHex(text) {
+  const s = String(text || '').toLowerCase();
+  for (const [k, hex] of SWATCH_HEX) {
+    if (s.includes(k)) return hex;
+  }
+  return null;
+}
+
 const rows = parseCSV(raw);
 const headers = rows[0].map((h) => h.replace(/^\uFEFF/, '').trim());
 const data = rows.slice(1).filter((r) => r.length > 1 && r.some((c) => c.trim() !== ''));
@@ -558,6 +611,22 @@ for (const r of data) {
   // Extract Bangla subtitle if present in Herbayur names
   const bnMatch = name.match(/[\u0980-\u09FF][\u0980-\u09FF\s\-]+/);
 
+  // Extract distinct color swatch hexes from variations (for Zara/Uniqlo-style color dots on cards)
+  const swatchHexes = [];
+  const optV = details[id]?.opt?.v || [];
+  if (optV.length > 1) {
+    const seenHex = new Set();
+    for (const ov of optV) {
+      const piece = Array.isArray(ov.k) ? ov.k[0] : ov.l;
+      const hx = inferSwatchHex(piece);
+      if (hx && !seenHex.has(hx)) {
+        seenHex.add(hx);
+        swatchHexes.push(hx);
+        if (swatchHexes.length >= 5) break;
+      }
+    }
+  }
+
   catalog.push({
     id,
     dept,
@@ -572,6 +641,7 @@ for (const r of data) {
     img: gallery[0],
     img2: fullGallery[1] || null,
     galleryCount: fullGallery.length,
+    swatches: swatchHexes.length >= 2 ? swatchHexes : undefined,
     category,
     wcCats,
     wcTags,
@@ -699,7 +769,9 @@ const short = catalog
 
 const offers = { flash, bogo: bogoPicks, comboProducts, combos, clear, short };
 
-fs.writeFileSync(path.join(appDir, 'src/data/catalog.json'), JSON.stringify(catalog), 'utf8');
+const catalogJson = JSON.stringify(catalog);
+fs.writeFileSync(path.join(appDir, 'src/data/catalog.json'), catalogJson, 'utf8');
+fs.writeFileSync(path.join(appDir, 'public/data/catalog.json'), catalogJson, 'utf8');
 fs.writeFileSync(path.join(appDir, 'src/data/offers.json'), JSON.stringify(offers, null, 2), 'utf8');
 fs.writeFileSync(path.join(appDir, 'public/data/details.json'), JSON.stringify(details), 'utf8');
 

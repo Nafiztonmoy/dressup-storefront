@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
   Minus,
@@ -18,6 +18,10 @@ import {
   Banknote,
   Ruler,
   Heart,
+  Tag,
+  ChevronDown,
+  ChevronUp,
+  Sparkles,
 } from 'lucide-react';
 import { SIZE_GUIDE_ROWS, STORE_INFO } from '../data/storeConfig';
 import {
@@ -26,6 +30,7 @@ import {
   getEffectivePrice,
   imgSrc,
   loadProductDetails,
+  validatePromoCode,
 } from '../utils/storeHelpers';
 import VariantSelector from './VariantSelector';
 
@@ -168,25 +173,69 @@ export function QuickViewModal({
   );
 }
 
-/* 2. SHOPPING BAG DRAWER */
+/* 2. SHOPPING BAG DRAWER (with Free-Shipping Smart Upsells & Promo Code Box) */
 export function CartDrawer({
   open,
   lang,
   cart,
   offers,
+  catalog = [],
   catalogById,
+  promoCode = '',
+  onApplyPromo,
+  onQuickAdd,
   onClose,
   onUpdateQty,
   onRemove,
   onCheckout,
   onOpenProduct,
 }) {
-  if (!open) return null;
+  const [promoInput, setPromoInput] = useState(promoCode);
+  const [promoMsg, setPromoMsg] = useState('');
+
+  useEffect(() => {
+    setPromoInput(promoCode);
+  }, [promoCode]);
+
   const isBn = lang === 'bn';
-  const summary = computeCartSummary(cart, offers, catalogById);
+  const summary = computeCartSummary(cart, offers, catalogById, promoCode);
   const freeTarget = STORE_INFO.delivery.freeThreshold;
-  const remaining = Math.max(0, freeTarget - summary.total);
-  const progressPct = Math.min(100, Math.round((summary.total / freeTarget) * 100));
+  const remaining = summary.freeShipByPromo ? 0 : Math.max(0, freeTarget - summary.total);
+  const progressPct = summary.freeShipByPromo
+    ? 100
+    : Math.min(100, Math.round((summary.total / freeTarget) * 100));
+
+  // Smart impulse add-ons to help reach free shipping (Sephora/ASOS style!)
+  const upsells = useMemo(() => {
+    if (!open || cart.length === 0 || remaining <= 0 || !catalog.length) return [];
+    const inCart = new Set(cart.map((l) => l.id));
+    const maxP = Math.max(remaining + 350, 900);
+    return catalog
+      .filter(
+        (p) =>
+          !p.outOfStock &&
+          !p.hasVariants &&
+          !inCart.has(p.id) &&
+          p.price >= 180 &&
+          p.price <= maxP &&
+          (p.dept === 'food' || p.dept === 'beauty' || p.dept === 'natural')
+      )
+      .sort((a, b) => Math.abs(a.price - remaining) - Math.abs(b.price - remaining))
+      .slice(0, 3);
+  }, [open, cart, remaining, catalog]);
+
+  if (!open) return null;
+
+  const handlePromoSubmit = (e) => {
+    e.preventDefault();
+    const res = validatePromoCode(promoInput, summary.subtotal, isBn);
+    if (!res.valid) {
+      setPromoMsg(res.message);
+      return;
+    }
+    setPromoMsg('');
+    onApplyPromo?.(res.rule.code);
+  };
 
   return (
     <div
@@ -343,11 +392,124 @@ export function CartDrawer({
               );
             })
           )}
+
+          {/* Free-Shipping Smart Add-On Upsells (#3) */}
+          {upsells.length > 0 && onQuickAdd && (
+            <div className="pt-3 mt-2 border-t border-[#E5DDD2]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8B223C] flex items-center gap-1.5 mb-2.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>
+                  {isBn
+                    ? `আর ${formatTk(remaining)} যোগ করে ফ্রি ডেলিভারি নিন`
+                    : `Quick Add-Ons for Free Delivery`}
+                </span>
+              </p>
+              <div className="space-y-2">
+                {upsells.map((u) => {
+                  const eff = getEffectivePrice(u, offers);
+                  return (
+                    <div
+                      key={u.id}
+                      className="p-2.5 rounded-xl bg-white border border-[#E5DDD2] flex items-center gap-2.5"
+                    >
+                      <img
+                        src={imgSrc(u.img)}
+                        alt={u.name}
+                        className="w-11 h-11 rounded-lg object-contain bg-white keep-light-frame shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-medium text-[#1E1815] line-clamp-1">{u.name}</p>
+                        <p className="text-xs font-bold text-[#8B223C] tabular-nums">
+                          {formatTk(eff.price)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onQuickAdd(u, '', eff.price)}
+                        className="px-3 py-1.5 rounded-full bg-[#1E1815] hover:bg-[#8B223C] text-white text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                      >
+                        + {isBn ? 'যোগ' : 'Add'}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Sticky Footer Summary */}
+        {/* Sticky Footer Summary + Promo Code Input (#3) */}
         {cart.length > 0 && (
           <div className="p-5 bg-white border-t border-[#E5DDD2] space-y-2.5">
+            {/* Promo Code Box */}
+            {onApplyPromo && (
+              <div className="pb-2.5 border-b border-[#ECE4D9]">
+                {promoCode ? (
+                  <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#EAF5EE] text-[#2E6B47] text-xs font-semibold">
+                    <span className="flex items-center gap-1.5">
+                      <Tag className="w-3.5 h-3.5" />
+                      <span>{promoCode} {isBn ? 'প্রয়োগ হয়েছে' : 'applied'}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onApplyPromo('');
+                        setPromoInput('');
+                        setPromoMsg('');
+                      }}
+                      className="text-[11px] underline cursor-pointer"
+                    >
+                      {isBn ? 'সরান' : 'Remove'}
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <form onSubmit={handlePromoSubmit} className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={promoInput}
+                        onChange={(e) => {
+                          setPromoInput(e.target.value);
+                          setPromoMsg('');
+                        }}
+                        placeholder={isBn ? 'প্রোমো কোড (যেমন WELCOME10)' : 'Promo code (e.g. WELCOME10)'}
+                        className="flex-1 px-3 py-2 rounded-xl bg-[#FAF7F2] border border-[#DDD3C5] text-xs uppercase focus:outline-none focus:border-[#8B223C]"
+                      />
+                      <button
+                        type="submit"
+                        className="px-4 py-2 rounded-xl bg-[#1E1815] hover:bg-[#8B223C] text-white text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        {isBn ? 'প্রয়োগ' : 'Apply'}
+                      </button>
+                    </form>
+                    <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                      <span className="text-[10px] text-[#8E8178]">{isBn ? 'কোড:' : 'Try:'}</span>
+                      {['WELCOME10', 'DRESSUP200', 'FREESHIP'].map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => {
+                            setPromoInput(c);
+                            const res = validatePromoCode(c, summary.subtotal, isBn);
+                            if (res.valid) {
+                              setPromoMsg('');
+                              onApplyPromo(c);
+                            } else {
+                              setPromoMsg(res.message);
+                            }
+                          }}
+                          className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#F2ECE3] hover:bg-[#8B223C] text-[#4B413A] hover:text-white transition-colors cursor-pointer"
+                        >
+                          {c}
+                        </button>
+                      ))}
+                    </div>
+                    {promoMsg && <p className="text-[11px] text-[#8B223C] mt-1">{promoMsg}</p>}
+                  </>
+                )}
+              </div>
+            )}
+
             <div className="flex justify-between text-xs text-[#6B5E57]">
               <span>{isBn ? 'সাবটোটাল' : 'Subtotal'}</span>
               <span className="font-semibold text-[#1E1815] tabular-nums">
@@ -520,6 +682,8 @@ export function CheckoutDrawer({
   cart,
   offers,
   catalogById,
+  promoCode = '',
+  onApplyPromo,
   onClose,
   onOrderPlaced,
 }) {
@@ -529,6 +693,9 @@ export function CheckoutDrawer({
   const [zone, setZone] = useState('inside');
   const [address, setAddress] = useState('');
   const [payment, setPayment] = useState('cod');
+  const [showItems, setShowItems] = useState(false);
+  const [promoInput, setPromoInput] = useState(promoCode);
+  const [promoMsg, setPromoMsg] = useState('');
   const [error, setError] = useState('');
   const [placedOrder, setPlacedOrder] = useState(null);
 
@@ -536,14 +703,18 @@ export function CheckoutDrawer({
     if (open) {
       setError('');
       setPlacedOrder(null);
+      setShowItems(false);
+      setPromoInput(promoCode);
+      setPromoMsg('');
     }
-  }, [open]);
+  }, [open, promoCode]);
 
   if (!open) return null;
 
-  const summary = computeCartSummary(cart, offers, catalogById);
+  const summary = computeCartSummary(cart, offers, catalogById, promoCode);
   const selectedZone = STORE_INFO.delivery.zones.find((z) => z.id === zone);
-  const isFreeDelivery = summary.total >= STORE_INFO.delivery.freeThreshold;
+  const isFreeDelivery =
+    summary.total >= STORE_INFO.delivery.freeThreshold || summary.freeShipByPromo;
   const deliveryFee = isFreeDelivery ? 0 : selectedZone.charge;
   const grandTotal = summary.total + deliveryFee;
 
@@ -652,6 +823,108 @@ export function CheckoutDrawer({
           <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
             {/* Scrollable Form Fields */}
             <div className="flex-1 overflow-y-auto p-5 space-y-5">
+              {/* Expandable Order Summary Accordion (#4) */}
+              <div className="rounded-2xl bg-white border border-[#E5DDD2] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setShowItems((v) => !v)}
+                  className="w-full px-4 py-3 flex items-center justify-between text-xs font-semibold text-[#1E1815] cursor-pointer"
+                >
+                  <span className="flex items-center gap-2">
+                    <ShoppingBag className="w-4 h-4 text-[#8B223C]" />
+                    <span>
+                      {isBn
+                        ? `অর্ডার সামারি (${summary.count}টি পণ্য)`
+                        : `Order Summary (${summary.count} ${summary.count === 1 ? 'item' : 'items'})`}
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-1.5 text-[#8B223C] font-bold tabular-nums">
+                    <span>{formatTk(grandTotal)}</span>
+                    {showItems ? (
+                      <ChevronUp className="w-4 h-4" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4" />
+                    )}
+                  </span>
+                </button>
+                {showItems && (
+                  <div className="px-4 pb-3.5 pt-1 border-t border-[#ECE4D9] space-y-2.5">
+                    {cart.map((line) => {
+                      const p = catalogById[line.id];
+                      if (!p) return null;
+                      return (
+                        <div
+                          key={`${line.id}-${line.option}`}
+                          className="flex items-center gap-2.5 text-xs"
+                        >
+                          <img
+                            src={imgSrc(p.img)}
+                            alt={p.name}
+                            className="w-10 h-12 rounded-lg object-cover object-top bg-[#F2ECE3] shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-medium text-[#1E1815] line-clamp-1">{p.name}</p>
+                            <p className="text-[11px] text-[#6B5E57]">
+                              {line.option ? `${line.option} · ` : ''}Qty {line.qty}
+                            </p>
+                          </div>
+                          <span className="font-semibold text-[#1E1815] tabular-nums shrink-0">
+                            {formatTk(line.price * line.qty)}
+                          </span>
+                        </div>
+                      );
+                    })}
+
+                    {/* Quick Promo Code inside Checkout */}
+                    {onApplyPromo && (
+                      <div className="pt-2 border-t border-[#ECE4D9]">
+                        {promoCode ? (
+                          <div className="flex items-center justify-between text-[11px] text-[#2E6B47] font-semibold">
+                            <span>Promo: {promoCode}</span>
+                            <button
+                              type="button"
+                              onClick={() => onApplyPromo('')}
+                              className="underline cursor-pointer"
+                            >
+                              {isBn ? 'সরান' : 'Remove'}
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex gap-1.5">
+                            <input
+                              type="text"
+                              value={promoInput}
+                              onChange={(e) => {
+                                setPromoInput(e.target.value);
+                                setPromoMsg('');
+                              }}
+                              placeholder={isBn ? 'প্রোমো কোড' : 'Promo code'}
+                              className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#FAF7F2] border border-[#DDD3C5] text-xs uppercase"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const res = validatePromoCode(promoInput, summary.subtotal, isBn);
+                                if (res.valid) {
+                                  setPromoMsg('');
+                                  onApplyPromo(res.rule.code);
+                                } else {
+                                  setPromoMsg(res.message);
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-[#1E1815] text-white text-xs font-semibold cursor-pointer"
+                            >
+                              {isBn ? 'প্রয়োগ' : 'Apply'}
+                            </button>
+                          </div>
+                        )}
+                        {promoMsg && <p className="text-[11px] text-[#8B223C] mt-1">{promoMsg}</p>}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <div className="space-y-3">
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#8B223C]">
                   {isBn ? '১. যোগাযোগের তথ্য' : '1. Contact Details'}

@@ -185,6 +185,12 @@ export default function DepartmentView({
       list = [...list].sort((a, b) => (a.minPrice || a.price) - (b.minPrice || b.price));
     } else if (sortBy === 'price-desc') {
       list = [...list].sort((a, b) => b.price - a.price);
+    } else if (sortBy === 'discount-desc') {
+      const disc = (p) =>
+        p.oldPrice && p.oldPrice > p.price ? (p.oldPrice - p.price) / p.oldPrice : 0;
+      list = [...list].sort((a, b) => disc(b) - disc(a) || Number(a.outOfStock) - Number(b.outOfStock));
+    } else if (sortBy === 'rating-desc') {
+      list = [...list].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
     } else if (sortBy === 'newest') {
       list = [...list].sort(
         (a, b) => Number(b.tags.includes('new')) - Number(a.tags.includes('new')) || a.ord - b.ord
@@ -860,11 +866,98 @@ export default function DepartmentView({
             >
               <option value="featured">{isBn ? 'নির্বাচিত' : 'Featured'}</option>
               <option value="newest">{isBn ? 'নতুন আগে' : 'Newest First'}</option>
+              <option value="discount-desc">{isBn ? 'সর্বোচ্চ ছাড় (%)' : 'Biggest Discount'}</option>
+              <option value="rating-desc">{isBn ? 'সেরা রেটিং' : 'Top Rated'}</option>
               <option value="price-asc">{isBn ? 'দাম: কম থেকে বেশি' : 'Price: Low to High'}</option>
               <option value="price-desc">{isBn ? 'দাম: বেশি থেকে কম' : 'Price: High to Low'}</option>
             </select>
           </div>
         </div>
+
+        {/* Active Filter Chips Bar (#6 — one-tap removal right above the product grid!) */}
+        {activeFilterCount > 0 && (
+          <div className="flex flex-wrap items-center gap-2 mb-5">
+            {inStockOnly && (
+              <button
+                type="button"
+                onClick={() => setInStockOnly(false)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7EAED] text-[#8B223C] text-xs font-semibold cursor-pointer"
+              >
+                <span>{isBn ? 'শুধু স্টকে আছে' : 'In Stock Only'}</span>
+                <X className="w-3 h-3" />
+              </button>
+            )}
+            {onSaleOnly && (
+              <button
+                type="button"
+                onClick={() => setOnSaleOnly(false)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7EAED] text-[#8B223C] text-xs font-semibold cursor-pointer"
+              >
+                <span>{isBn ? 'ছাড়ের পণ্য' : 'On Sale'}</span>
+                <X className="w-3 h-3" />
+              </button>
+            )}
+            {selectedSize && (
+              <button
+                type="button"
+                onClick={() => setSizeIdx(0)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7EAED] text-[#8B223C] text-xs font-semibold cursor-pointer"
+              >
+                <span>{isBn ? `সাইজ ${selectedSize}` : `Size ${selectedSize}`}</span>
+                <X className="w-3 h-3" />
+              </button>
+            )}
+            {selectedColor && (
+              <button
+                type="button"
+                onClick={() => setColorIdx(0)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7EAED] text-[#8B223C] text-xs font-semibold cursor-pointer"
+              >
+                <span>{isBn ? COLOR_SWATCHES[selectedColor]?.bn || selectedColor : selectedColor}</span>
+                <X className="w-3 h-3" />
+              </button>
+            )}
+            {maxPrice !== null && maxPrice < priceBounds.max && (
+              <button
+                type="button"
+                onClick={() => setMaxPrice(null)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7EAED] text-[#8B223C] text-xs font-semibold cursor-pointer"
+              >
+                <span>{isBn ? `সর্বোচ্চ ${formatTk(maxPrice)}` : `Up to ${formatTk(maxPrice)}`}</span>
+                <X className="w-3 h-3" />
+              </button>
+            )}
+            {selBrands.map((br) => (
+              <button
+                key={br}
+                type="button"
+                onClick={() => toggleArr(setSelBrands, br)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7EAED] text-[#8B223C] text-xs font-semibold cursor-pointer"
+              >
+                <span>{br}</span>
+                <X className="w-3 h-3" />
+              </button>
+            ))}
+            {selConcerns.map((cid) => (
+              <button
+                key={cid}
+                type="button"
+                onClick={() => toggleArr(setSelConcerns, cid)}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7EAED] text-[#8B223C] text-xs font-semibold cursor-pointer"
+              >
+                <span>{BEAUTIVA_CONCERNS.find((c) => c.id === cid)?.en || cid}</span>
+                <X className="w-3 h-3" />
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="text-xs font-semibold text-[#6B5E57] hover:text-[#8B223C] underline ml-1 cursor-pointer"
+            >
+              {isBn ? 'সব মুছুন' : 'Clear All'}
+            </button>
+          </div>
+        )}
 
         {/* Main Grid with Desktop Faceted Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

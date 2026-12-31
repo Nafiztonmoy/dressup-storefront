@@ -181,7 +181,7 @@ export default function Header({
                   className="h-7 sm:h-8 w-auto max-w-none shrink-0 object-contain"
                 />
               </span>
-              <span className="hidden xl:inline-block text-[10px] uppercase tracking-[0.22em] text-[#6B5E57] border-l border-[#D8CEC2] pl-2.5 leading-tight text-left">
+              <span className="hidden 2xl:inline-block text-[10px] uppercase tracking-[0.22em] text-[#6B5E57] border-l border-[#D8CEC2] pl-2.5 leading-tight text-left">
                 Dhaka
                 <br />
                 Est. 2017
@@ -199,7 +199,7 @@ export default function Header({
                   type="button"
                   onMouseEnter={() => handleEnterMenu(dept.id)}
                   onClick={() => navigate({ view: 'dept', dept: dept.id, sub: 'all' })}
-                  className={`relative px-2 xl:px-3 py-2 text-[13px] font-medium tracking-wide whitespace-nowrap transition-colors duration-200 cursor-pointer ${
+                  className={`relative px-2 xl:px-2.5 py-2 text-[13px] font-medium tracking-wide whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                     isActive || megaDept === dept.id
                       ? 'text-[#8B223C]'
                       : 'text-[#1E1815] hover:text-[#8B223C]'
