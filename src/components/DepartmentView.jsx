@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   SlidersHorizontal,
   X,
@@ -943,43 +944,49 @@ export default function DepartmentView({
         </div>
       </div>
 
-      {/* Mobile Filter Sheet */}
-      {mobileFilterOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-[#1E1815]/55 backdrop-blur-xs lg:hidden flex justify-end animate-backdrop"
-          onClick={() => setMobileFilterOpen(false)}
-        >
+      {/* Mobile Filter Sheet (portaled to document.body so it always fills the true viewport!) */}
+      {mobileFilterOpen &&
+        createPortal(
           <div
-            className="w-full max-w-sm bg-[#FAF7F2] h-full flex flex-col shadow-2xl animate-slide-right"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter Products"
+            className="fixed inset-0 z-[70] bg-[#1E1815]/55 backdrop-blur-xs lg:hidden flex justify-end animate-backdrop"
+            onClick={() => setMobileFilterOpen(false)}
           >
-            <div className="px-5 py-4 border-b border-[#E5DDD2] bg-white flex items-center justify-between">
-              <span className="font-semibold text-sm text-[#1E1815]">
-                {isBn ? 'ফিল্টার' : 'Filter Products'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileFilterOpen(false)}
-                className="p-1.5 rounded-full hover:bg-[#F2ECE3]"
-              >
-                <X className="w-5 h-5" />
-              </button>
+            <div
+              className="w-[88vw] max-w-sm bg-[#FAF7F2] h-[100dvh] flex flex-col shadow-2xl animate-slide-right"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-5 py-4 border-b border-[#E5DDD2] bg-white flex items-center justify-between shrink-0">
+                <span className="font-semibold text-sm text-[#1E1815]">
+                  {isBn ? 'ফিল্টার' : 'Filter Products'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileFilterOpen(false)}
+                  aria-label="Close filters"
+                  className="p-1.5 rounded-full hover:bg-[#F2ECE3] cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto p-5">{filterPanelContent}</div>
+              <div className="p-4 border-t border-[#E5DDD2] bg-white shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileFilterOpen(false)}
+                  className="w-full py-3 rounded-full bg-[#1E1815] text-white text-xs font-semibold cursor-pointer"
+                >
+                  {isBn
+                    ? `${filtered.length}টি পণ্য দেখুন`
+                    : `Show ${filtered.length} Products`}
+                </button>
+              </div>
             </div>
-            <div className="flex-1 overflow-y-auto p-5">{filterPanelContent}</div>
-            <div className="p-4 border-t border-[#E5DDD2] bg-white">
-              <button
-                type="button"
-                onClick={() => setMobileFilterOpen(false)}
-                className="w-full py-3 rounded-full bg-[#1E1815] text-white text-xs font-semibold"
-              >
-                {isBn
-                  ? `${filtered.length}টি পণ্য দেখুন`
-                  : `Show ${filtered.length} Products`}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

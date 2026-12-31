@@ -39,6 +39,7 @@ export default function Header({
   onOpenWish,
   onOpenTrack,
   onOpenShowroom,
+  onOpenConcierge,
   searchOpen,
   setSearchOpen,
 }) {
@@ -110,9 +111,16 @@ export default function Header({
                 <span>{isBn ? 'বাই ১ গেট ১ ফ্রি' : 'Buy 1 Get 1 Free'}</span>
               </button>
               <p className="truncate tracking-wide text-[#F9E7EC]">
-                {isBn
-                  ? 'সারা বাংলাদেশে ক্যাশ অন ডেলিভারি · bKash ও Nagad · ৳ ৩,০০০+ ফ্রি ডেলিভারি'
-                  : 'COD across Bangladesh · bKash & Nagad · Free shipping over ৳ 3,000'}
+                <span className="sm:hidden">
+                  {isBn
+                    ? 'COD · bKash · ৳ ৩,০০০+ ফ্রি ডেলিভারি'
+                    : 'COD · bKash · Free shipping ৳ 3,000+'}
+                </span>
+                <span className="hidden sm:inline">
+                  {isBn
+                    ? 'সারা বাংলাদেশে ক্যাশ অন ডেলিভারি · bKash ও Nagad · ৳ ৩,০০০+ ফ্রি ডেলিভারি'
+                    : 'COD across Bangladesh · bKash & Nagad · Free shipping over ৳ 3,000'}
+                </span>
               </p>
             </div>
             <div className="hidden md:flex items-center gap-5 shrink-0 text-[#F5D9E1]">
@@ -916,6 +924,19 @@ export default function Header({
                     <MapPin className="w-4 h-4 text-[#8B223C]" />
                     {STORE_INFO.showroom.en}
                   </button>
+                  {onOpenConcierge && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onOpenConcierge();
+                      }}
+                      className="flex items-center gap-2 py-1.5 text-[#8B223C] font-semibold"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      {isBn ? 'লাইভ কনসিয়ার্জ চ্যাট' : 'Live Concierge Help'}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

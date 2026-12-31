@@ -96,6 +96,7 @@ export default function App() {
   const [showroomOpen, setShowroomOpen] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
+  const [conciergeOpen, setConciergeOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
@@ -277,6 +278,7 @@ export default function App() {
         onOpenWish={() => setWishOpen(true)}
         onOpenTrack={() => setTrackOpen(true)}
         onOpenShowroom={() => setShowroomOpen(true)}
+        onOpenConcierge={() => setConciergeOpen(true)}
         searchOpen={searchOpen}
         setSearchOpen={setSearchOpen}
       />
@@ -430,7 +432,7 @@ export default function App() {
         onClose={() => setSizeGuideOpen(false)}
       />
 
-      <ConciergeChat lang={lang} />
+      <ConciergeChat lang={lang} open={conciergeOpen} setOpen={setConciergeOpen} />
 
       <WelcomeOfferPopup
         open={welcomeOpen}

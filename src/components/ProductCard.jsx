@@ -58,7 +58,9 @@ export default function ProductCard({
               e.currentTarget.src = '/hd/craft-dhaka.jpg';
             }}
             className={`w-full h-full transition-all duration-500 ease-out group-hover:scale-104 ${
-              product.img2 ? 'group-hover:opacity-0' : ''
+              product.outOfStock ? 'blur-[1.5px] opacity-85' : ''
+            } ${
+              product.img2 && !product.outOfStock ? 'group-hover:opacity-0' : ''
             } ${
               isPortrait
                 ? 'object-cover object-top'
@@ -98,11 +100,12 @@ export default function ProductCard({
           </span>
         )}
 
-        {/* Out of stock overlay */}
+        {/* Out of stock frosted blur overlay (product remains softly visible in both Light & Dark mode!) */}
         {product.outOfStock && (
-          <div className="absolute inset-0 bg-[#FAF7F2]/65 backdrop-blur-[1px] flex items-center justify-center">
-            <span className="px-3 py-1.5 rounded-full bg-[#1E1815] text-white text-[11px] font-semibold uppercase tracking-wider">
-              {isBn ? 'স্টকে নেই' : 'Showcase · Restocking'}
+          <div className="oos-overlay pointer-events-none absolute inset-0 bg-[#FAF7F2]/50 backdrop-blur-[2.5px] flex items-center justify-center p-2">
+            <span className="oos-badge px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#1E1815]/88 text-white text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap shadow-sm">
+              <span className="sm:hidden">{isBn ? 'স্টকে নেই' : 'Restocking'}</span>
+              <span className="hidden sm:inline">{isBn ? 'স্টকে নেই' : 'Showcase · Restocking'}</span>
             </span>
           </div>
         )}

@@ -111,33 +111,33 @@ export default function ProductDetailView({
   return (
     <div className="pb-20 lg:pb-16">
       <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        {/* Breadcrumb */}
-        <nav className="flex items-center flex-wrap gap-1.5 text-xs text-[#6B5E57] mb-6">
+        {/* Breadcrumb (single scrollable line on mobile, normal wrap on desktop) */}
+        <nav className="flex items-center flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar whitespace-nowrap gap-1.5 text-xs text-[#6B5E57] mb-5 sm:mb-6">
           <button
             type="button"
             onClick={() => navigate({ view: 'home' })}
-            className="hover:text-[#8B223C] cursor-pointer"
+            className="hover:text-[#8B223C] shrink-0 cursor-pointer"
           >
             {isBn ? 'হোম' : 'Home'}
           </button>
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0" />
           <button
             type="button"
             onClick={() => navigate({ view: 'dept', dept: deptObj.id, sub: 'all' })}
-            className="hover:text-[#8B223C] cursor-pointer"
+            className="hover:text-[#8B223C] shrink-0 cursor-pointer"
           >
             {isBn ? deptObj.nameBn : deptObj.nameEn}
           </button>
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="w-3.5 h-3.5 shrink-0" />
           <button
             type="button"
             onClick={() => navigate({ view: 'dept', dept: deptObj.id, sub: product.category })}
-            className="hover:text-[#8B223C] cursor-pointer"
+            className="hover:text-[#8B223C] shrink-0 cursor-pointer"
           >
             {product.category}
           </button>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-[#1E1815] font-medium truncate max-w-[240px]">{product.name}</span>
+          <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+          <span className="text-[#1E1815] font-medium truncate max-w-[180px] sm:max-w-[240px]">{product.name}</span>
         </nav>
 
         {/* Main 2-Column Editorial Product Showcase (Compact image frame so photos stay crisp!) */}
@@ -324,35 +324,61 @@ export default function ProductDetailView({
               />
             </div>
 
-            {/* Quantity & Primary CTAs */}
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center rounded-full border border-[#DDD3C5] bg-white px-1 py-1">
-                <button
-                  type="button"
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="w-9 h-9 rounded-full hover:bg-[#F2ECE3] flex items-center justify-center cursor-pointer"
-                  aria-label="Decrease quantity"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <span className="w-10 text-center text-sm font-semibold tabular-nums">{qty}</span>
-                <button
-                  type="button"
-                  onClick={() => setQty((q) => Math.min(20, q + 1))}
-                  className="w-9 h-9 rounded-full hover:bg-[#F2ECE3] flex items-center justify-center cursor-pointer"
-                  aria-label="Increase quantity"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
+            {/* Quantity & Primary CTAs (Clean stacked 1-line CTA on mobile, exact inline row on sm+/desktop!) */}
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <div className="flex items-center justify-between sm:justify-start gap-2.5 w-full sm:w-auto sm:contents">
+                <div className="inline-flex items-center rounded-full border border-[#DDD3C5] bg-white px-1 py-1 sm:order-1">
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    className="w-9 h-9 rounded-full hover:bg-[#F2ECE3] flex items-center justify-center cursor-pointer"
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="w-10 text-center text-sm font-semibold tabular-nums">{qty}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.min(20, q + 1))}
+                    className="w-9 h-9 rounded-full hover:bg-[#F2ECE3] flex items-center justify-center cursor-pointer"
+                    aria-label="Increase quantity"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2 sm:contents">
+                  <button
+                    type="button"
+                    onClick={() => onToggleWish(product)}
+                    aria-label="Save to wishlist"
+                    className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full border flex items-center justify-center transition-colors cursor-pointer sm:order-3 ${
+                      wishlist.has(product.id)
+                        ? 'bg-[#F7EAED] border-[#8B223C] text-[#8B223C]'
+                        : 'bg-white border-[#DDD3C5] text-[#1E1815] hover:border-[#8B223C]'
+                    }`}
+                  >
+                    <Heart className={`w-5 h-5 ${wishlist.has(product.id) ? 'fill-current' : ''}`} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    aria-label="Share product"
+                    className="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-[#DDD3C5] bg-white hover:border-[#8B223C] text-[#1E1815] flex items-center justify-center transition-colors cursor-pointer sm:order-4"
+                  >
+                    <Share2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               <button
                 type="button"
                 disabled={product.outOfStock}
                 onClick={handleAdd}
-                className="flex-1 min-w-[200px] py-3.5 px-6 rounded-full bg-[#8B223C] hover:bg-[#6E182E] disabled:bg-[#BEB3A7] text-white text-sm font-semibold tracking-wide flex items-center justify-center gap-2 shadow-lg shadow-[#8B223C]/20 transition-colors cursor-pointer"
+                className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px] sm:order-2 py-3.5 px-6 rounded-full bg-[#8B223C] hover:bg-[#6E182E] disabled:bg-[#BEB3A7] text-white text-sm font-semibold tracking-wide whitespace-nowrap flex items-center justify-center gap-2 shadow-lg shadow-[#8B223C]/20 transition-colors cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingBag className="w-4 h-4 shrink-0" />
                 <span>
                   {product.outOfStock
                     ? isBn
@@ -362,28 +388,6 @@ export default function ProductDetailView({
                     ? `ব্যাগে যোগ করুন · ${formatTk(displayPrice * qty)}`
                     : `Add to Bag · ${formatTk(displayPrice * qty)}`}
                 </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onToggleWish(product)}
-                aria-label="Save to wishlist"
-                className={`w-12 h-12 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
-                  wishlist.has(product.id)
-                    ? 'bg-[#F7EAED] border-[#8B223C] text-[#8B223C]'
-                    : 'bg-white border-[#DDD3C5] text-[#1E1815] hover:border-[#8B223C]'
-                }`}
-              >
-                <Heart className={`w-5 h-5 ${wishlist.has(product.id) ? 'fill-current' : ''}`} />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleShare}
-                aria-label="Share product"
-                className="w-12 h-12 rounded-full border border-[#DDD3C5] bg-white hover:border-[#8B223C] text-[#1E1815] flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <Share2 className="w-4 h-4" />
               </button>
             </div>
 
@@ -422,9 +426,9 @@ export default function ProductDetailView({
               </div>
             </div>
 
-            {/* Clean Structured Tabs (Description / Specs & Use / Delivery) */}
+            {/* Clean Structured Tabs (single horizontal line on mobile, unchanged on desktop) */}
             <div className="mt-7">
-              <div className="flex gap-5 border-b border-[#E5DDD2]">
+              <div className="flex gap-3 sm:gap-5 border-b border-[#E5DDD2] overflow-x-auto no-scrollbar">
                 {[
                   { id: 'desc', en: 'Details & Story', bn: 'বিবরণ ও বৈশিষ্ট্য' },
                   { id: 'use', en: 'Specifications & Care', bn: 'স্পেসিফিকেশন ও যত্ন' },
@@ -434,7 +438,7 @@ export default function ProductDetailView({
                     key={t.id}
                     type="button"
                     onClick={() => setActiveTab(t.id)}
-                    className={`pb-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+                    className={`pb-3 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
                       activeTab === t.id
                         ? 'border-[#8B223C] text-[#8B223C]'
                         : 'border-transparent text-[#6B5E57] hover:text-[#1E1815]'

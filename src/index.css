@@ -179,7 +179,7 @@
 }
 
 .animate-page-in {
-  animation: pageFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-grid-in {
@@ -231,14 +231,25 @@ html.dark .dark-logo-pill {
 }
 
 /* Primary page canvas & header/drawer backgrounds */
-html.dark .bg-\[\#FAF7F2\],
-html.dark .bg-\[\#FAF7F2\]\/95,
-html.dark .bg-\[\#FAF7F2\]\/65 {
+html.dark .bg-\[\#FAF7F2\] {
   background-color: #110E0D !important;
 }
 
 html.dark .bg-\[\#FAF7F2\]\/95 {
   background-color: rgba(17, 14, 13, 0.94) !important;
+}
+
+/* Frosted glass blur for Out-of-Stock cards in Dark Mode (keeps product softly visible!) */
+html.dark .oos-overlay {
+  background-color: rgba(17, 14, 13, 0.38) !important;
+  backdrop-filter: blur(3.5px) saturate(0.85) !important;
+  -webkit-backdrop-filter: blur(3.5px) saturate(0.85) !important;
+}
+
+html.dark .oos-badge {
+  background-color: rgba(17, 14, 13, 0.82) !important;
+  color: #F5EFE6 !important;
+  border: 1px solid rgba(245, 239, 230, 0.22) !important;
 }
 
 /* Elevated surfaces (Cards, Header dropdowns, Filter panels, Modals) */
@@ -253,7 +264,7 @@ html.dark .bg-white\/70:not(.keep-light-frame) {
 }
 
 /* Preserve crisp white active pill inside Rosewood Offers header */
-html.dark .bg-\[\#8B223C\] .bg-white {
+html.dark .bg-\[\#8B223C\] button.bg-white:not(.never-match) {
   background-color: #FAF7F2 !important;
   color: #8B223C !important;
 }

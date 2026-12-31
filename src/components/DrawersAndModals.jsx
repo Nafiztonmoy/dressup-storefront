@@ -1041,10 +1041,12 @@ export function SizeGuideModal({ open, lang, onClose }) {
   );
 }
 
-/* 8. FLOATING CONCIERGE CHAT */
-export function ConciergeChat({ lang }) {
+/* 8. FLOATING CONCIERGE CHAT (Floating button on lg+ desktop; opened from Mobile Menu on phones so cards are never covered!) */
+export function ConciergeChat({ lang, open: controlledOpen, setOpen: setControlledOpen }) {
   const isBn = lang === 'bn';
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const setOpen = setControlledOpen || setInternalOpen;
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([
     {
@@ -1164,10 +1166,10 @@ export function ConciergeChat({ lang }) {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open Dress Up Concierge"
-          className="h-12 px-4 rounded-full bg-[#1E1815] hover:bg-[#8B223C] text-white shadow-xl flex items-center gap-2 text-xs font-semibold transition-colors cursor-pointer"
+          className="hidden lg:flex h-12 px-4 rounded-full bg-[#1E1815] hover:bg-[#8B223C] text-white shadow-xl items-center gap-2 text-xs font-semibold transition-colors cursor-pointer"
         >
           <MessageCircle className="w-4 h-4 text-[#E8C58E]" />
-          <span className="hidden sm:inline">{isBn ? 'সাহায্য চাই?' : 'Concierge'}</span>
+          <span>{isBn ? 'সাহায্য চাই?' : 'Concierge'}</span>
         </button>
       )}
     </div>

@@ -80,13 +80,13 @@ export default function OffersView({
               : 'Flash steals, Buy 1 Get 1 offers, and bundled savings calculate automatically in your bag.'}
           </p>
 
-          <div className="flex gap-2 overflow-x-auto no-scrollbar mt-6">
+          <div className="flex flex-wrap gap-2 mt-5 sm:mt-6">
             {tabs.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                   tab === t.id
                     ? 'bg-white text-[#8B223C]'
                     : 'bg-white/12 text-white hover:bg-white/22'
