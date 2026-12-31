@@ -113,7 +113,7 @@ export function QuickViewModal({
           </button>
         </div>
 
-        <div className="p-5 space-y-5">
+        <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-5">
           <VariantSelector
             product={product}
             details={details}

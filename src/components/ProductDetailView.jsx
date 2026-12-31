@@ -1295,7 +1295,7 @@ export default function ProductDetailView({
 
       {/* Sticky Mobile Add-to-Bag / Restock Bar (#1 — strictly lg:hidden so desktop is 100% untouched!) */}
       {showStickyCta && (
-        <div className="lg:hidden fixed bottom-[58px] inset-x-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#E5DDD2] px-3.5 py-2.5 shadow-xl animate-fade-up">
+        <div className="lg:hidden fixed bottom-[calc(58px+env(safe-area-inset-bottom))] inset-x-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#E5DDD2] px-3.5 py-2.5 shadow-xl animate-fade-up">
           <div className="flex items-center gap-3">
             <img
               src={imgSrc(activeImg || product.img)}

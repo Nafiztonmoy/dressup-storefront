@@ -960,9 +960,9 @@ export default function Header({
         </div>
       )}
 
-      {/* Clean Mobile Bottom Bar */}
+      {/* Clean Mobile Bottom Bar (safe-area aware for installed PWA shortcut mode!) */}
       <nav
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#E5DDD2] px-2 py-1.5 grid grid-cols-5"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#E5DDD2] px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] grid grid-cols-5"
         aria-label="Mobile quick navigation"
       >
         <button

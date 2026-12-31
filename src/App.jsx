@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, Suspense, lazy } from 'react';
+import { CheckCircle2 } from 'lucide-react';
 import offersData from './data/offers.json';
 import { DEPARTMENTS } from './data/storeConfig';
 import { loadCatalog } from './utils/storeHelpers';
@@ -276,7 +277,7 @@ export default function App() {
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [conciergeOpen, setConciergeOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
-  const [toast, setToast] = useState(null);
+  const [toast, setToast] = useState(null); // { msg, showBagAction }
 
   // Show Aarong-style Welcome Offer Popup once per visit after a gentle 650ms reveal
   useEffect(() => {
@@ -347,11 +348,12 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const showToast = (msg) => {
-    setToast(msg);
+  const showToast = (msg, showBagAction = false) => {
+    const next = { msg, showBagAction, id: Date.now() };
+    setToast(next);
     setTimeout(() => {
-      setToast((curr) => (curr === msg ? null : curr));
-    }, 2800);
+      setToast((curr) => (curr?.id === next.id ? null : curr));
+    }, 2600);
   };
 
   const navigate = (nextRoute) => {
@@ -378,7 +380,8 @@ export default function App() {
     showToast(
       lang === 'bn'
         ? `ব্যাগে যোগ হয়েছে: ${product.name}`
-        : `Added to bag: ${product.name}${option ? ` (${option})` : ''}`
+        : `Added: ${product.name}${option ? ` (${option})` : ''}`,
+      true
     );
   };
 
@@ -664,13 +667,26 @@ export default function App() {
         <BrandLoader lang={lang} fullScreen fadingOut={bootFading} />
       )}
 
-      {/* Toast Notification */}
+      {/* Sleek Single-Line Toast Pill (no bulky black multi-line box on mobile!) */}
       {toast && (
         <div
           role="status"
-          className="fixed bottom-20 lg:bottom-6 left-1/2 z-50 px-5 py-3 rounded-full bg-[#1E1815] text-white text-xs sm:text-sm font-medium shadow-2xl border border-white/15 animate-toast"
+          className="fixed top-[74px] lg:top-auto lg:bottom-6 left-1/2 z-[65] max-w-[calc(100vw-24px)] sm:max-w-md w-max px-3.5 py-2.5 rounded-full bg-white/95 backdrop-blur-md text-[#1E1815] text-xs sm:text-[13px] font-medium shadow-xl shadow-[#1E1815]/12 border border-[#E5DDD2] flex items-center gap-2 animate-toast"
         >
-          {toast}
+          <CheckCircle2 className="w-4 h-4 text-[#2E6B47] shrink-0" />
+          <span className="truncate">{toast.msg}</span>
+          {toast.showBagAction && (
+            <button
+              type="button"
+              onClick={() => {
+                setToast(null);
+                setCartOpen(true);
+              }}
+              className="ml-1 px-2.5 py-0.5 rounded-full bg-[#8B223C] text-white text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {lang === 'bn' ? 'ব্যাগ' : 'View Bag'}
+            </button>
+          )}
         </div>
       )}
     </div>
