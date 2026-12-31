@@ -208,30 +208,6 @@ export function CartDrawer({
 
   const isBn = lang === 'bn';
   const summary = computeCartSummary(cart, offers, catalogById, promoCode);
-  const freeTarget = STORE_INFO.delivery.freeThreshold;
-  const remaining = summary.freeShipByPromo ? 0 : Math.max(0, freeTarget - summary.total);
-  const progressPct = summary.freeShipByPromo
-    ? 100
-    : Math.min(100, Math.round((summary.total / freeTarget) * 100));
-
-  // Smart impulse add-ons to help reach free shipping (Sephora/ASOS style!)
-  const upsells = useMemo(() => {
-    if (!open || cart.length === 0 || remaining <= 0 || !catalog.length) return [];
-    const inCart = new Set(cart.map((l) => l.id));
-    const maxP = Math.max(remaining + 350, 900);
-    return catalog
-      .filter(
-        (p) =>
-          !p.outOfStock &&
-          !p.hasVariants &&
-          !inCart.has(p.id) &&
-          p.price >= 180 &&
-          p.price <= maxP &&
-          (p.dept === 'food' || p.dept === 'beauty' || p.dept === 'natural')
-      )
-      .sort((a, b) => Math.abs(a.price - remaining) - Math.abs(b.price - remaining))
-      .slice(0, 3);
-  }, [open, cart, remaining, catalog]);
 
   if (!open) return null;
 
@@ -273,31 +249,6 @@ export function CartDrawer({
             <X className="w-5 h-5" />
           </button>
         </div>
-
-        {/* Free shipping progress bar */}
-        {cart.length > 0 && (
-          <div className="px-5 py-3 bg-[#F2ECE3] border-b border-[#E5DDD2]">
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-medium text-[#1E1815] flex items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5 text-[#8B223C]" />
-                {remaining === 0
-                  ? isBn
-                    ? 'অভিনন্দন! আপনি ফ্রি ডেলিভারি পেয়েছেন'
-                    : 'Unlocked Free Nationwide Delivery!'
-                  : isBn
-                  ? `ফ্রি ডেলিভারির জন্য আর ${formatTk(remaining)} যোগ করুন`
-                  : `Add ${formatTk(remaining)} more for Free Delivery`}
-              </span>
-              <span className="text-[11px] font-semibold text-[#8B223C]">{progressPct}%</span>
-            </div>
-            <div className="h-1.5 rounded-full bg-[#DDD3C5] overflow-hidden">
-              <div
-                className="h-full bg-[#8B223C] rounded-full transition-all duration-500"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-          </div>
-        )}
 
         {/* Line Items */}
         <div className="flex-1 overflow-y-auto p-5 space-y-3">
@@ -400,50 +351,6 @@ export function CartDrawer({
                 </div>
               );
             })
-          )}
-
-          {/* Free-Shipping Smart Add-On Upsells (#3) */}
-          {upsells.length > 0 && onQuickAdd && (
-            <div className="pt-3 mt-2 border-t border-[#E5DDD2]">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8B223C] flex items-center gap-1.5 mb-2.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>
-                  {isBn
-                    ? `আর ${formatTk(remaining)} যোগ করে ফ্রি ডেলিভারি নিন`
-                    : `Quick Add-Ons for Free Delivery`}
-                </span>
-              </p>
-              <div className="space-y-2">
-                {upsells.map((u) => {
-                  const eff = getEffectivePrice(u, offers);
-                  return (
-                    <div
-                      key={u.id}
-                      className="p-2.5 rounded-xl bg-white border border-[#E5DDD2] flex items-center gap-2.5"
-                    >
-                      <img
-                        src={imgSrc(u.img)}
-                        alt={u.name}
-                        className="w-11 h-11 rounded-lg object-contain bg-white keep-light-frame shrink-0"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-medium text-[#1E1815] line-clamp-1">{u.name}</p>
-                        <p className="text-xs font-bold text-[#8B223C] tabular-nums">
-                          {formatTk(eff.price)}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onQuickAdd(u, '', eff.price)}
-                        className="px-3 py-1.5 rounded-full bg-[#1E1815] hover:bg-[#8B223C] text-white text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-                      >
-                        + {isBn ? 'যোগ' : 'Add'}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
           )}
         </div>
 
