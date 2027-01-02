@@ -8,6 +8,7 @@ import HomeView from './components/HomeView';
 import Footer from './components/Footer';
 import WelcomeOfferPopup from './components/WelcomeOfferPopup';
 import BrandLoader from './components/BrandLoader';
+import MobileInstallPrompt from './components/MobileInstallPrompt';
 import {
   CartDrawer,
   CheckoutDrawer,
@@ -161,7 +162,10 @@ export default function App() {
   const [giftNote, setGiftNote] = useState('');
   const [installPrompt, setInstallPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches
+    () =>
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(display-mode: standalone)').matches ||
+        window.navigator?.standalone === true)
   );
 
   // Capture PWA beforeinstallprompt event (#6a)
@@ -660,6 +664,27 @@ export default function App() {
         lang={lang}
         onClose={closeWelcome}
         onNavigate={navigate}
+      />
+
+      {/* Mobile Browser App Install Notification Popup (hidden when already installed or modals open) */}
+      <MobileInstallPrompt
+        lang={lang}
+        isInstalled={isInstalled}
+        canNativePrompt={Boolean(installPrompt)}
+        blocked={
+          showBootLoader ||
+          welcomeOpen ||
+          cartOpen ||
+          checkoutOpen ||
+          wishOpen ||
+          searchOpen ||
+          trackOpen ||
+          showroomOpen ||
+          sizeGuideOpen ||
+          conciergeOpen ||
+          Boolean(quickViewProduct)
+        }
+        onInstall={handleInstallApp}
       />
 
       {/* Centered Branded Loading Screen (cycles Jama -> Cosmetics -> Saree -> Pantry -> Herbal) */}
