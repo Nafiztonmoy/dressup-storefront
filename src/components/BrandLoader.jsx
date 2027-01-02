@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AnimatedDressUpLogo from './AnimatedDressUpLogo';
 
 const LOADER_ICONS = [
   {
@@ -120,13 +121,7 @@ export default function BrandLoader({
       {/* Brand Wordmark + Active Icon World Label */}
       {!compact && (
         <div className="mt-5 flex flex-col items-center gap-1.5">
-          <span className="inline-flex items-center rounded-lg dark-logo-pill">
-            <img
-              src="/m/logo-dressup.png"
-              alt="Dress Up"
-              className="h-6 sm:h-7 w-auto object-contain"
-            />
-          </span>
+          <AnimatedDressUpLogo size="md" />
 
           <p
             key={`lbl-${current.id}`}

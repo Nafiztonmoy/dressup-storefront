@@ -24,6 +24,7 @@ import {
   STORE_INFO,
 } from '../data/storeConfig';
 import { formatTk, imgSrc, searchCatalog } from '../utils/storeHelpers';
+import AnimatedDressUpLogo from './AnimatedDressUpLogo';
 
 export default function Header({
   lang,
@@ -177,13 +178,7 @@ export default function Header({
               className="flex items-center gap-2.5 group shrink-0 cursor-pointer"
               aria-label="Dress Up Home"
             >
-              <span className="inline-flex items-center rounded-lg shrink-0 dark-logo-pill">
-                <img
-                  src="/m/logo-dressup.png"
-                  alt="Dress Up"
-                  className="h-7 sm:h-8 w-auto max-w-none shrink-0 object-contain"
-                />
-              </span>
+              <AnimatedDressUpLogo size="md" />
               <span className="hidden 2xl:inline-block text-[10px] uppercase tracking-[0.22em] text-[#6B5E57] border-l border-[#D8CEC2] pl-2.5 leading-tight text-left">
                 Dhaka
                 <br />
@@ -752,9 +747,7 @@ export default function Header({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 py-3.5 border-b border-[#E5DDD2] bg-white flex items-center justify-between">
-              <span className="inline-flex items-center rounded-lg dark-logo-pill">
-                <img src="/m/logo-dressup.png" alt="Dress Up" className="h-7 w-auto" />
-              </span>
+              <AnimatedDressUpLogo size="sm" />
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
