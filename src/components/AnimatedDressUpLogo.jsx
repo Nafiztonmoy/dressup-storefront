@@ -1,200 +1,29 @@
-import React, { useEffect, useState } from 'react';
-
-const BRAND_WORLDS = [
-  {
-    id: 'dressup',
-    name: 'Dress Up',
-    tagline: 'DRESSES',
-    logo: '/m/logo-dressup.png',
-    accent: '#8B223C',
-    darkAccent: '#F26B8A',
-    ringBg: 'rgba(139, 34, 60, 0.09)',
-    darkRingBg: 'rgba(242, 107, 138, 0.16)',
-    duration: 3100,
-    imgCls: 'max-h-[22px] sm:max-h-[24px] du-brand-img-dressup',
-    renderIcon: () => (
-      <svg
-        viewBox="0 0 32 32"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="w-[19px] h-[19px] sm:w-[21px] sm:h-[21px] du-icon-sway"
-      >
-        {/* Hanger hook */}
-        <path d="M16 4.5a1.6 1.6 0 0 1 1.6 1.6c0 .9-.7 1.3-1.6 1.7V9" />
-        {/* Couture A-line dress / festive kameez silhouette */}
-        <path d="M12.2 9.2c1.2 1.5 2.4 2.1 3.8 2.1s2.6-.6 3.8-2.1l3.7 2.2-1.7 3.7-2.2-1.1 2.9 12.6H9.5l2.9-12.6-2.2 1.1-1.7-3.7 3.7-2.2z" />
-        {/* Embroidered neckline & hem stitch */}
-        <path d="M16 11.4v4.4" strokeWidth="1.4" />
-        <path d="M11.6 23.4h8.8" strokeWidth="1.3" strokeDasharray="1.8 2" />
-        {/* Tiny couture sparkle */}
-        <path d="M25.5 6.5v3M24 8h3" strokeWidth="1.4" className="du-sparkle-pop" />
-      </svg>
-    ),
-  },
-  {
-    id: 'beautiva',
-    name: 'Beautiva',
-    tagline: 'BEAUTY',
-    logo: '/m/logo-beautiva.png',
-    accent: '#A97723',
-    darkAccent: '#ECC67A',
-    ringBg: 'rgba(176, 132, 59, 0.12)',
-    darkRingBg: 'rgba(236, 198, 122, 0.16)',
-    duration: 2300,
-    imgCls: 'max-h-[17px] sm:max-h-[19px] du-brand-img-beautiva',
-    renderIcon: () => (
-      <svg
-        viewBox="0 0 32 32"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="w-[19px] h-[19px] sm:w-[21px] sm:h-[21px] du-icon-float"
-      >
-        {/* Glamorous lipstick */}
-        <rect x="6.5" y="16.5" width="6.2" height="10" rx="1.2" />
-        <path d="M7.6 16.5v-4.2h4v4.2" />
-        <path d="M8.1 12.3V8.6c0-1 2.7-2.5 3-1.4v5.1" />
-        {/* Luxury skincare serum bottle */}
-        <rect x="16.5" y="14.5" width="8.2" height="12" rx="2.6" />
-        <path d="M18.6 14.5V12h4v2.5" />
-        <path d="M20.6 12V8.8" />
-        <path d="M19.3 8.2h2.6" />
-        {/* Twinkling glow stars */}
-        <path d="M25.5 6v3.2M23.9 7.6h3.2" strokeWidth="1.4" className="du-sparkle-pop" />
-        <circle cx="14.2" cy="7.2" r="1" fill="currentColor" stroke="none" className="du-sparkle-pop" />
-      </svg>
-    ),
-  },
-  {
-    id: 'yummy',
-    name: 'Yummy by Dress Up',
-    tagline: 'PANTRY',
-    logo: '/m/logo-yummy.png',
-    accent: '#D61F43',
-    darkAccent: '#FF6B88',
-    ringBg: 'rgba(214, 31, 67, 0.1)',
-    darkRingBg: 'rgba(255, 107, 136, 0.16)',
-    duration: 2300,
-    imgCls: 'max-h-[24px] sm:max-h-[26px] du-brand-img-yummy',
-    renderIcon: () => (
-      <svg
-        viewBox="0 0 32 32"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="w-[19px] h-[19px] sm:w-[21px] sm:h-[21px] du-icon-tilt"
-      >
-        {/* Artisanal honey jar lid */}
-        <rect x="10.2" y="6.5" width="11.6" height="3.2" rx="1.4" />
-        {/* Glass jar body */}
-        <path d="M11 9.7h10l2.2 3.4v10.1a3.2 3.2 0 0 1-3.2 3.2h-8a3.2 3.2 0 0 1-3.2-3.2V13.1L11 9.7z" />
-        {/* Golden honey wave */}
-        <path d="M9 15.8c2.2 1.6 4.6-1.5 7 0s4.8-1.5 7 0" />
-        {/* Center emblem drop */}
-        <path d="M16 19.2c1.2 1.4 1.8 2.3 1.8 3.1a1.8 1.8 0 0 1-3.6 0c0-.8.6-1.7 1.8-3.1z" fill="currentColor" stroke="none" className="du-drip-bob" />
-      </svg>
-    ),
-  },
-  {
-    id: 'herbayur',
-    name: 'Herbayur',
-    tagline: 'HERBAL',
-    logo: '/m/logo-herbayur.png',
-    accent: '#4C9A2A',
-    darkAccent: '#7CD957',
-    ringBg: 'rgba(76, 154, 42, 0.1)',
-    darkRingBg: 'rgba(124, 217, 87, 0.16)',
-    duration: 2200,
-    imgCls: 'max-h-[22px] sm:max-h-[24px] rounded-[4px] du-brand-img-herbayur',
-    renderIcon: () => (
-      <svg
-        viewBox="0 0 32 32"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="w-[19px] h-[19px] sm:w-[21px] sm:h-[21px] du-icon-breathe"
-      >
-        {/* Twin fresh Ayurvedic leaves */}
-        <path d="M16 25.5V12.5" />
-        <path d="M16 18.8C9.8 18 7 13.2 7.8 7.5c5.5-.6 9.5 2.8 8.2 11.3z" />
-        <path d="M16 16.2c5.4-.7 8.4-4 8.2-9-4.7.2-8.2 3-8.2 9z" />
-        <path d="M10.5 25.5h11" />
-      </svg>
-    ),
-  },
-  {
-    id: 'chinabazaar',
-    name: 'China Bazaar',
-    tagline: 'LIVING',
-    logo: '/m/logo-chinabazaar.png',
-    accent: '#E0712A',
-    darkAccent: '#FFA259',
-    ringBg: 'rgba(224, 113, 42, 0.11)',
-    darkRingBg: 'rgba(255, 162, 89, 0.17)',
-    duration: 2200,
-    imgCls: 'max-h-[21px] sm:max-h-[23px] rounded-[4px] du-brand-img-chinabazaar',
-    renderIcon: () => (
-      <svg
-        viewBox="0 0 32 32"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="w-[19px] h-[19px] sm:w-[21px] sm:h-[21px] du-icon-float"
-      >
-        {/* Artisan ceramic home / cozy lantern roof */}
-        <path d="M6.5 15.2 16 7.5l9.5 7.7" />
-        <path d="M9.5 13.5v11.2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V13.5" />
-        {/* Warm arched doorway & heart/lamp glow */}
-        <path d="M13.6 26.2v-5.2a2.4 2.4 0 0 1 4.8 0v5.2" />
-        <circle cx="16" cy="14.5" r="1.4" fill="currentColor" stroke="none" className="du-sparkle-pop" />
-      </svg>
-    ),
-  },
-];
+import React, { useId } from 'react';
 
 /**
- * Animated Dress Up Official Brand Showcase:
- * - "House of Dress Up" Living Atelier Crest + 3D Cylindrical Brand Reel
- * - Pairs custom micro-animated world emblems (Dress, Beauty Cosmetics, Pure Pantry Honey Jar,
- *   Herbal Leaves, Artisan Home) with all 5 real official Dress Up Group brand logos
- *   (DressUp, Beautiva, Yummy! by DressUp, Herbayur, China Bazaar)
- * - Fixed dimensions guarantee 0px layout shift on the navigation bar; pauses on hover
+ * Animated Official Dress Up Logo — Living Boutique Doodle Edition:
+ * - Keeps the ACTUAL Dress Up logo (/m/logo-dressup.png) 100% crisp and visible at all times
+ * - Miniature full-color couture charms come alive directly ON & INSIDE the logo's natural spaces:
+ *     1. Festive crimson & gold embroidered Dress swaying on a brass hanger atop "R"
+ *     2. Luxury ruby Lipstick & blush Beauty Serum sparkling atop "E–S"
+ *     3. Golden Pantry Honey Jar & wooden dipper rising right out of the tall "U" cup
+ *     4. Fresh Botanical Herbal Leaves unfurling playfully atop "P"
+ * - Followed by a diagonal champagne-gold sheen masked strictly inside the Dress Up letters
+ * - Fixed SVG viewBox guarantees 0px horizontal layout shift on the header navbar
  */
 export default function AnimatedDressUpLogo({
   size = 'md', // 'sm' | 'md' | 'lg'
   onDark = false,
-  variant = 'story', // 'story' (Header/Footer 5-world reel) | 'wordmark' (BrandLoader clean shimmer)
+  variant = 'story', // 'story' (Header/Footer animated charms) | 'wordmark' (BrandLoader clean logo)
   className = '',
 }) {
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const uid = useId().replace(/:/g, '');
 
-  useEffect(() => {
-    if (variant !== 'story' || paused) return undefined;
-    const ms = BRAND_WORLDS[activeIdx].duration;
-    const t = setTimeout(() => {
-      setActiveIdx((i) => (i + 1) % BRAND_WORLDS.length);
-    }, ms);
-    return () => clearTimeout(t);
-  }, [activeIdx, paused, variant]);
-
-  // Clean Dress Up wordmark mode for BrandLoader (which already renders the large icon medallion above)
   if (variant === 'wordmark') {
     const hCls = size === 'sm' ? 'h-7' : size === 'lg' ? 'h-11' : 'h-9';
     return (
       <span
-        className={`du-wordmark-shimmer relative inline-flex items-center justify-center select-none shrink-0 overflow-hidden ${
+        className={`relative inline-flex items-center justify-center select-none shrink-0 ${
           onDark ? 'du-logo-on-dark' : ''
         } ${className}`}
         aria-label="Dress Up"
@@ -202,103 +31,253 @@ export default function AnimatedDressUpLogo({
         <img
           src="/m/logo-dressup.png"
           alt="Dress Up"
-          className={`${hCls} w-auto object-contain du-brand-img-dressup`}
+          className={`${hCls} w-auto object-contain du-logo-wordmark-img`}
         />
       </span>
     );
   }
 
-  const world = BRAND_WORLDS[activeIdx];
-  const medallionSize =
+  const sizeCls =
     size === 'sm'
-      ? 'w-8 h-8'
+      ? 'h-9 w-[104px]'
       : size === 'lg'
-      ? 'w-11 h-11'
-      : 'w-8 h-8 sm:w-[36px] sm:h-[36px]';
-  const stageWidth =
-    size === 'sm'
-      ? 'w-[80px] h-[34px]'
-      : size === 'lg'
-      ? 'w-[116px] h-[44px]'
-      : 'w-[86px] sm:w-[104px] h-[38px] sm:h-[40px]';
+      ? 'h-12 sm:h-14 w-[138px] sm:w-[162px]'
+      : 'h-10 sm:h-[48px] w-[114px] sm:w-[138px]';
 
   return (
     <span
-      className={`du-house-lockup relative inline-flex items-center gap-2 sm:gap-2.5 select-none shrink-0 ${
+      className={`du-doodle-lockup relative inline-flex items-center justify-center select-none shrink-0 ${
         onDark ? 'du-logo-on-dark' : ''
       } ${className}`}
-      style={{
-        '--du-accent': world.accent,
-        '--du-dark-accent': world.darkAccent,
-        '--du-ring-bg': world.ringBg,
-        '--du-dark-ring-bg': world.darkRingBg,
-      }}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      aria-label="Dress Up — Fashion, Beauty, Pantry, Herbal & Home"
+      aria-label="Dress Up — Dresses, Beauty, Pantry & Herbal"
     >
-      {/* Left: Living Color-Reactive Atelier Emblem Medallion */}
-      <span
-        aria-hidden="true"
-        className={`du-crest-medallion relative inline-flex items-center justify-center rounded-full shrink-0 ${medallionSize}`}
+      <svg
+        viewBox="-8 -42 520 236"
+        className={`du-doodle-svg overflow-visible ${sizeCls}`}
+        role="img"
+        aria-label="Dress Up"
       >
-        {/* Spinning jewel-toned orbit ring */}
-        <span className="du-crest-orbit absolute inset-0 rounded-full" />
-        {/* Soft inner glow plate */}
-        <span className="du-crest-core absolute inset-[2px] rounded-full flex items-center justify-center overflow-hidden">
-          <span key={world.id} className="du-crest-icon-in flex items-center justify-center">
-            {world.renderIcon()}
-          </span>
-        </span>
-      </span>
-
-      {/* Right: 3D Cylindrical Real Brand Logo Stage + Micro World Tag & Progress Dots */}
-      <span className={`du-brand-stage relative inline-flex flex-col items-start justify-center shrink-0 ${stageWidth}`}>
-        {/* 3D Flipping Brand Logo Viewport */}
-        <span className="du-stage-viewport relative w-full h-[25px] sm:h-[27px] flex items-center justify-start overflow-hidden">
-          {BRAND_WORLDS.map((w, idx) => {
-            const isActive = idx === activeIdx;
-            const isPrev = idx === (activeIdx - 1 + BRAND_WORLDS.length) % BRAND_WORLDS.length;
-            return (
-              <span
-                key={w.id}
-                aria-hidden={!isActive}
-                className={`du-stage-slide absolute inset-0 flex items-center justify-start ${
-                  isActive ? 'is-active' : isPrev ? 'is-prev' : 'is-next'
-                }`}
-              >
-                <img
-                  src={w.logo}
-                  alt={w.name}
-                  loading="eager"
-                  decoding="async"
-                  className={`w-auto object-contain object-left ${w.imgCls}`}
-                />
-              </span>
-            );
-          })}
-        </span>
-
-        {/* Animated Micro World Tagline + 5-World Jewel Dots */}
-        <span className="w-full flex items-center justify-between gap-1.5 mt-[2px]">
-          <span
-            key={`tag-${world.id}`}
-            className="du-world-tagline text-[7.5px] sm:text-[8px] font-bold uppercase tracking-[0.14em] leading-none truncate"
+        <defs>
+          {/* Alpha mask of the real Dress Up PNG so metallic gold sheen only shines inside the letters */}
+          <mask
+            id={`${uid}-alpha`}
+            maskUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width="500"
+            height="188"
+            style={{ maskType: 'alpha' }}
           >
-            {world.tagline}
-          </span>
-          <span aria-hidden="true" className="hidden sm:inline-flex items-center gap-[3px] shrink-0">
-            {BRAND_WORLDS.map((w, idx) => (
-              <span
-                key={`dot-${w.id}`}
-                className={`du-world-dot rounded-full transition-all duration-300 ${
-                  idx === activeIdx ? 'is-active w-2.5 h-[3.5px]' : 'w-[3.5px] h-[3.5px]'
-                }`}
+            <image
+              href="/m/logo-dressup.png"
+              x="0"
+              y="0"
+              width="500"
+              height="188"
+              preserveAspectRatio="none"
+            />
+          </mask>
+
+          {/* Clip for Honey Jar so it smoothly rises UP out of the tall U cup */}
+          <clipPath id={`${uid}-u-pocket`}>
+            <rect x="352" y="-44" width="76" height="148" />
+          </clipPath>
+
+          {/* Festive Dress crimson silk gradient */}
+          <linearGradient id={`${uid}-dress-grad`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#E12650" />
+            <stop offset="55%" stopColor="#A6193B" />
+            <stop offset="100%" stopColor="#7C112B" />
+          </linearGradient>
+
+          {/* Blush beauty serum glass gradient */}
+          <linearGradient id={`${uid}-serum-grad`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFE5EC" />
+            <stop offset="55%" stopColor="#F6A6BE" />
+            <stop offset="100%" stopColor="#DF6D92" />
+          </linearGradient>
+
+          {/* Golden honey amber gradient */}
+          <linearGradient id={`${uid}-honey-grad`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FFD25A" />
+            <stop offset="50%" stopColor="#F3A71B" />
+            <stop offset="100%" stopColor="#C96F0A" />
+          </linearGradient>
+
+          {/* Fresh botanical leaf gradient */}
+          <linearGradient id={`${uid}-leaf-grad`} x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#3B8C28" />
+            <stop offset="65%" stopColor="#66BD42" />
+            <stop offset="100%" stopColor="#94DE67" />
+          </linearGradient>
+
+          {/* Champagne-gold sheen gradient */}
+          <linearGradient id={`${uid}-sheen`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#FFF5D6" stopOpacity="0" />
+            <stop offset="40%" stopColor="#F7D27A" stopOpacity="0.55" />
+            <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.92" />
+            <stop offset="60%" stopColor="#F7D27A" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#FFF5D6" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
+        {/* === CHARM 3 (BEHIND U RIM): GOLDEN PANTRY HONEY JAR & DIPPER RISING OUT OF "U" === */}
+        <g clipPath={`url(#${uid}-u-pocket)`} aria-hidden="true">
+          <g className="du-charm-honey">
+            <g className="du-charm-honey-bob">
+              {/* Wooden honey dipper peeking out top-right */}
+              <line x1="395" y1="8" x2="412" y2="-28" stroke="#A8692C" strokeWidth="4.2" strokeLinecap="round" />
+              <ellipse cx="412" cy="-27" rx="7.5" ry="5" transform="rotate(-24 412 -27)" fill="#C98A42" stroke="#854E1B" strokeWidth="1.5" />
+              <path d="M406 -29l11 4M408 -25l10 3.5" stroke="#854E1B" strokeWidth="1.3" strokeLinecap="round" />
+
+              {/* Jar wooden lid */}
+              <rect x="369" y="-2" width="38" height="10" rx="4" fill="#9E5E24" stroke="#6E3E12" strokeWidth="1.8" />
+              <rect x="373" y="8" width="30" height="5" fill="#D4954E" />
+
+              {/* Plump golden honey jar body nestled cleanly inside U (x: 365..411) */}
+              <path
+                d="M372 13 h32 l5 11 v36 a10 10 0 0 1 -10 10 h-22 a10 10 0 0 1 -10 -10 v-36 z"
+                fill={`url(#${uid}-honey-grad)`}
+                stroke="#9C5609"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
               />
-            ))}
-          </span>
-        </span>
-      </span>
+              {/* Glossy golden honey drip over the rim */}
+              <path
+                d="M368 18 c4 0 5 11 9 11 c4 0 5 -8 9 -8 c4 0 5 15 9 15 c4 0 5 -11 9 -11 v-12 h-36 z"
+                fill="#FFE07D"
+                opacity="0.92"
+              />
+              {/* Cream artisan label band */}
+              <rect x="371" y="38" width="34" height="16" rx="4" fill="#FFF7E6" opacity="0.92" />
+              <circle cx="388" cy="46" r="4.2" fill="#D97706" />
+              {/* Crisp glass shine */}
+              <path d="M373 24 v26" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" opacity="0.65" />
+            </g>
+          </g>
+        </g>
+
+        {/* === HERO LAYER: ACTUAL OFFICIAL DRESS UP LOGO (ALWAYS 100% VISIBLE & CRISP) === */}
+        <image
+          href="/m/logo-dressup.png"
+          x="0"
+          y="0"
+          width="500"
+          height="188"
+          preserveAspectRatio="none"
+          className="du-doodle-main-logo"
+        />
+
+        {/* Diagonal champagne-gold metallic sheen strictly masked inside Dress Up letters */}
+        <g mask={`url(#${uid}-alpha)`} aria-hidden="true">
+          <rect
+            x="-150"
+            y="-20"
+            width="130"
+            height="230"
+            fill={`url(#${uid}-sheen)`}
+            className="du-doodle-sheen"
+          />
+        </g>
+
+        {/* === CHARM 1 (ATOP "R"): FESTIVE CRIMSON & GOLD EMBROIDERED DRESS ON HANGER === */}
+        <g className="du-charm-dress" aria-hidden="true">
+          <g className="du-charm-dress-sway">
+            {/* Brass hanger hook & shoulders */}
+            <path
+              d="M156 -36 a6 6 0 1 1 6 6 c0 3 -3 4.5 -6 6 v4"
+              fill="none"
+              stroke="#C9963A"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M135 -12 L156 -21 L177 -12"
+              fill="none"
+              stroke="#C9963A"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/* Couture A-line festive dress silhouette */}
+            <path
+              d="M140 -13 C146 -7 166 -7 172 -13 L184 -4 L176 9 L169 5 L186 48 Q156 54 126 48 L143 5 L136 9 L128 -4 Z"
+              fill={`url(#${uid}-dress-grad)`}
+              stroke="#6E0F27"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            {/* Gold zari embroidered neckline & scalloped hem */}
+            <path d="M148 -9 L156 4 L164 -9" fill="none" stroke="#F8D882" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <line x1="156" y1="4" x2="156" y2="17" stroke="#F8D882" strokeWidth="2" strokeLinecap="round" />
+            <path d="M132 41 Q156 47 180 41" fill="none" stroke="#F8D882" strokeWidth="2.6" strokeDasharray="4 3.5" strokeLinecap="round" />
+            {/* Silk fold highlight */}
+            <path d="M149 16 L142 39" stroke="#FF8CA8" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
+            {/* Tiny golden atelier sparkle */}
+            <path d="M188 -24 v11 M182.5 -18.5 h11" stroke="#EAB84B" strokeWidth="2.4" strokeLinecap="round" className="du-doodle-twinkle" />
+          </g>
+        </g>
+
+        {/* === CHARM 2 (ATOP "E–S"): LUXURY RUBY LIPSTICK & BLUSH BEAUTY SERUM === */}
+        <g className="du-charm-beauty" aria-hidden="true">
+          <g className="du-charm-beauty-float">
+            {/* Matte-obsidian & champagne-gold lipstick */}
+            <rect x="218" y="16" width="22" height="33" rx="3.5" fill="#2A211E" stroke="#15100E" strokeWidth="1.8" />
+            <rect x="221" y="-1" width="16" height="18" rx="1.5" fill="#E3B959" stroke="#A67A22" strokeWidth="1.6" />
+            {/* Sculpted glossy ruby lipstick tip */}
+            <path
+              d="M223 -1 V-17 C223 -23 235 -28 235 -20 V-1 Z"
+              fill="#E11D48"
+              stroke="#94102E"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <path d="M226 -15 V-5" stroke="#FF9DB3" strokeWidth="2.2" strokeLinecap="round" opacity="0.8" />
+
+            {/* Blush skincare serum / perfume bottle */}
+            <rect x="247" y="4" width="33" height="45" rx="9" fill={`url(#${uid}-serum-grad)`} stroke="#B84B6E" strokeWidth="2" />
+            {/* Gold bottle neck & dropper pipette */}
+            <rect x="256" y="-6" width="15" height="10" rx="2.5" fill="#DFB355" stroke="#9E731D" strokeWidth="1.6" />
+            <path d="M260 -6 v-12 a3.5 3.5 0 0 1 7 0 v12" fill="#2A211E" />
+            {/* Cream bottle label & glossy streak */}
+            <rect x="253" y="18" width="21" height="16" rx="3" fill="#FFFDF9" opacity="0.9" />
+            <path d="M259 26 h9" stroke="#B84B6E" strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M252 12 v26" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
+
+            {/* Beauty glow sparkle */}
+            <path d="M286 -20 v12 M280 -14 h12" stroke="#EAB84B" strokeWidth="2.5" strokeLinecap="round" className="du-doodle-twinkle" />
+            <circle cx="212" cy="-14" r="3" fill="#F2B84B" className="du-doodle-twinkle" />
+          </g>
+        </g>
+
+        {/* === CHARM 4 (ATOP "P"): FRESH HERBAL BOTANICAL LEAVES & GOLDEN DEWDROP === */}
+        <g className="du-charm-herbal" aria-hidden="true">
+          <g className="du-charm-herbal-sway">
+            {/* Larger vibrant emerald leaf */}
+            <path
+              d="M472 52 C446 40 444 10 468 -16 C492 2 496 32 472 52 Z"
+              fill={`url(#${uid}-leaf-grad)`}
+              stroke="#27631A"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <path d="M472 50 Q468 20 468 -10" fill="none" stroke="#E4F9D4" strokeWidth="2" strokeLinecap="round" />
+            {/* Companion sprout leaf */}
+            <path
+              d="M474 52 C494 46 508 26 504 6 C484 10 472 28 474 52 Z"
+              fill="#72CA4B"
+              stroke="#27631A"
+              strokeWidth="2"
+              strokeLinejoin="round"
+            />
+            <path d="M475 50 Q488 30 499 12" fill="none" stroke="#E4F9D4" strokeWidth="1.7" strokeLinecap="round" />
+            {/* Tiny ripe botanical berry & sparkle */}
+            <circle cx="452" cy="44" r="6" fill="#E12650" stroke="#8A1230" strokeWidth="1.6" />
+            <circle cx="450" cy="42" r="1.8" fill="#FFC2D1" />
+            <path d="M498 -14 v10 M493 -9 h10" stroke="#EAB84B" strokeWidth="2.2" strokeLinecap="round" className="du-doodle-twinkle" />
+          </g>
+        </g>
+      </svg>
     </span>
   );
 }

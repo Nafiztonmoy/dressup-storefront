@@ -204,249 +204,156 @@ html.dark .skeleton-shimmer {
 }
 
 /* ============================================================================
-   ANIMATED HOUSE OF DRESS UP LOGO (Living Atelier Crest + 5-World 3D Brand Reel)
-   Combines micro-animated Dress, Beauty, Pantry, Herbal & Home emblems with
-   all 5 authentic Dress Up Group logos in a smooth 3D cylindrical showcase.
+   ANIMATED OFFICIAL DRESS UP LOGO (Living Boutique Doodle Edition)
+   Actual Dress Up PNG stays 100% crisp & visible while miniature full-color
+   Dress, Beauty Cosmetics, Pantry Honey Jar & Herbal Leaves dance right on top!
+   7.6s seamless choreography loop.
    ============================================================================ */
-@keyframes duOrbitSpin {
-  to {
-    transform: rotate(360deg);
-  }
+.du-doodle-svg {
+  display: block;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes duCrestIconIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.45) rotate(-18deg) translateY(5px);
-  }
-  65% {
-    opacity: 1;
-    transform: scale(1.1) rotate(4deg) translateY(-1px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg) translateY(0);
-  }
+.du-doodle-lockup:hover .du-doodle-svg {
+  transform: scale(1.04);
 }
 
-@keyframes duIconSway {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(4.5deg); }
-}
-
-@keyframes duIconFloat {
-  0%, 100% { transform: translateY(0.8px); }
-  50% { transform: translateY(-1.8px); }
-}
-
-@keyframes duIconTilt {
-  0%, 100% { transform: rotate(-5deg) translateY(0); }
-  50% { transform: rotate(5deg) translateY(-1.2px); }
-}
-
-@keyframes duIconBreathe {
-  0%, 100% { transform: scale(0.96) rotate(-2deg); }
-  50% { transform: scale(1.05) rotate(2.5deg); }
-}
-
-@keyframes duSparklePop {
-  0%, 100% { opacity: 0.45; transform: scale(0.85); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-@keyframes duDripBob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(1.6px); }
-}
-
-@keyframes duTagReveal {
-  0% {
-    opacity: 0;
-    transform: translateY(4px);
-    letter-spacing: 0.22em;
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-    letter-spacing: 0.14em;
-  }
-}
-
-.du-house-lockup {
-  --du-live-accent: var(--du-accent, #8B223C);
-  --du-live-ring-bg: var(--du-ring-bg, rgba(139, 34, 60, 0.09));
-}
-
-html.dark .du-house-lockup,
-.du-logo-on-dark.du-house-lockup {
-  --du-live-accent: var(--du-dark-accent, #F26B8A);
-  --du-live-ring-bg: var(--du-dark-ring-bg, rgba(242, 107, 138, 0.16));
-}
-
-/* Spinning jewel orbit ring around the left world medallion */
-.du-crest-medallion {
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
-  box-shadow: 0 2px 10px -2px var(--du-live-ring-bg);
-}
-
-.du-house-lockup:hover .du-crest-medallion {
-  transform: scale(1.08);
-  box-shadow: 0 4px 16px -2px var(--du-live-accent);
-}
-
-.du-crest-orbit {
-  background: conic-gradient(
-    from 0deg,
-    var(--du-live-accent) 0deg,
-    #D6A954 95deg,
-    transparent 165deg,
-    transparent 245deg,
-    var(--du-live-accent) 360deg
-  );
-  animation: duOrbitSpin 3.6s linear infinite;
-  transition: background 0.5s ease;
-}
-
-.du-crest-core {
-  background: #FAF7F2;
-  color: var(--du-live-accent);
-  box-shadow: inset 0 0 0 1px var(--du-live-ring-bg);
-  transition: color 0.4s ease, background-color 0.3s ease;
-}
-
-html.dark .du-crest-core,
-.du-logo-on-dark .du-crest-core {
-  background: #1B1513;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.du-crest-icon-in {
-  animation: duCrestIconIn 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-
-/* Subtle ongoing life-motion for each custom world icon */
-.du-icon-sway {
-  transform-origin: 50% 22%;
-  animation: duIconSway 1.9s ease-in-out infinite;
-}
-.du-icon-float {
-  animation: duIconFloat 1.8s ease-in-out infinite;
-}
-.du-icon-tilt {
-  transform-origin: 50% 70%;
-  animation: duIconTilt 1.9s ease-in-out infinite;
-}
-.du-icon-breathe {
-  transform-origin: 50% 80%;
-  animation: duIconBreathe 2s ease-in-out infinite;
-}
-.du-sparkle-pop {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: duSparklePop 1.2s ease-in-out infinite;
-}
-.du-drip-bob {
-  animation: duDripBob 1.3s ease-in-out infinite;
-}
-
-/* 3D Cylindrical Brand Logo Reel Stage */
-.du-stage-viewport {
-  perspective: 360px;
-}
-
-.du-stage-slide {
-  transform-origin: center center -14px;
-  backface-visibility: hidden;
-  will-change: transform, opacity;
-  transition:
-    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.42s ease,
-    filter 0.45s ease;
-}
-
-.du-stage-slide.is-active {
-  opacity: 1;
-  transform: translateY(0) rotateX(0deg) scale(1);
-  filter: blur(0px);
-  z-index: 2;
-}
-
-.du-stage-slide.is-prev {
-  opacity: 0;
-  transform: translateY(-88%) rotateX(68deg) scale(0.88);
-  filter: blur(2.5px);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.du-stage-slide.is-next {
-  opacity: 0;
-  transform: translateY(88%) rotateX(-68deg) scale(0.88);
-  filter: blur(2.5px);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* World micro-tagline & jewel indicator dots */
-.du-world-tagline {
-  color: var(--du-live-accent);
-  animation: duTagReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
-  transition: color 0.4s ease;
-}
-
-.du-world-dot {
-  background-color: rgba(107, 94, 87, 0.28);
-}
-
-.du-world-dot.is-active {
-  background-color: var(--du-live-accent);
-}
-
-html.dark .du-world-dot,
-.du-logo-on-dark .du-world-dot {
-  background-color: rgba(245, 239, 230, 0.22);
-}
-
-html.dark .du-world-dot.is-active,
-.du-logo-on-dark .du-world-dot.is-active {
-  background-color: var(--du-live-accent);
-}
-
-/* Crisp dark-mode luminous finish for all 5 official brand logo PNGs */
-html.dark .du-brand-img-dressup,
-.du-logo-on-dark .du-brand-img-dressup {
+/* Dark Mode luminous crimson glow for the actual Dress Up logo */
+html.dark .du-doodle-main-logo,
+.du-logo-on-dark .du-doodle-main-logo,
+html.dark .du-logo-wordmark-img,
+.du-logo-on-dark .du-logo-wordmark-img {
   filter: brightness(1.36) saturate(1.18) drop-shadow(0 0 8px rgba(236, 99, 134, 0.32));
 }
 
-html.dark .du-brand-img-beautiva,
-.du-logo-on-dark .du-brand-img-beautiva {
-  filter: brightness(1.28) saturate(1.14) drop-shadow(0 0 7px rgba(236, 198, 122, 0.32));
+/* Staggered pop-in -> playful hold -> tuck-away choreography (7.6s loop) */
+@keyframes duCharmDressIn {
+  0%, 5%   { opacity: 0; transform: translateY(-28px) scale(0.35); }
+  12%      { opacity: 1; transform: translateY(3px) scale(1.08); }
+  16%, 82% { opacity: 1; transform: translateY(0) scale(1); }
+  89%, 100%{ opacity: 0; transform: translateY(-18px) scale(0.4); }
 }
 
-html.dark .du-brand-img-yummy,
-.du-logo-on-dark .du-brand-img-yummy {
-  filter: brightness(1.06) drop-shadow(0 1px 6px rgba(255, 107, 136, 0.28));
+@keyframes duCharmBeautyIn {
+  0%, 16%  { opacity: 0; transform: translateY(24px) scale(0.3); }
+  24%      { opacity: 1; transform: translateY(-4px) scale(1.08); }
+  28%, 83% { opacity: 1; transform: translateY(0) scale(1); }
+  90%, 100%{ opacity: 0; transform: translateY(18px) scale(0.35); }
 }
 
-html.dark .du-brand-img-herbayur,
-.du-logo-on-dark .du-brand-img-herbayur {
-  filter: brightness(0.98) drop-shadow(0 1px 5px rgba(124, 217, 87, 0.22));
+@keyframes duCharmHoneyIn {
+  0%, 27%  { opacity: 0; transform: translateY(82px) scale(0.75); }
+  36%      { opacity: 1; transform: translateY(-5px) scale(1.05); }
+  40%, 84% { opacity: 1; transform: translateY(0) scale(1); }
+  91%, 100%{ opacity: 0; transform: translateY(82px) scale(0.75); }
 }
 
-html.dark .du-brand-img-chinabazaar,
-.du-logo-on-dark .du-brand-img-chinabazaar {
-  filter: brightness(1.06) drop-shadow(0 1px 5px rgba(255, 162, 89, 0.26));
+@keyframes duCharmHerbalIn {
+  0%, 37%  { opacity: 0; transform: scale(0.2) rotate(-24deg); }
+  45%      { opacity: 1; transform: scale(1.1) rotate(5deg); }
+  49%, 85% { opacity: 1; transform: scale(1) rotate(0deg); }
+  92%, 100%{ opacity: 0; transform: scale(0.2) rotate(18deg); }
+}
+
+/* Ongoing playful micro-life while charms are perched on DRESSUP */
+@keyframes duDressSway {
+  0%, 100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(6.5deg); }
+}
+
+@keyframes duBeautyFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-4.5px); }
+}
+
+@keyframes duHoneyBob {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50%      { transform: translateY(-4px) rotate(2.5deg); }
+}
+
+@keyframes duHerbalSway {
+  0%, 100% { transform: rotate(-4.5deg); }
+  50%      { transform: rotate(5deg); }
+}
+
+@keyframes duDoodleTwinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.72); }
+  50%      { opacity: 1; transform: scale(1.18); }
+}
+
+@keyframes duDoodleSheen {
+  0%, 49%  { transform: translateX(0px) skewX(-22deg); opacity: 0; }
+  52%      { opacity: 1; }
+  63%      { transform: translateX(740px) skewX(-22deg); opacity: 0.95; }
+  66%, 100%{ transform: translateX(740px) skewX(-22deg); opacity: 0; }
+}
+
+.du-charm-dress {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: duCharmDressIn 7.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.du-charm-dress-sway {
+  transform-origin: 156px -28px;
+  animation: duDressSway 2.1s ease-in-out infinite;
+}
+
+.du-charm-beauty {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: duCharmBeautyIn 7.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.du-charm-beauty-float {
+  animation: duBeautyFloat 2.2s ease-in-out infinite;
+}
+
+.du-charm-honey {
+  transform-origin: 388px 60px;
+  animation: duCharmHoneyIn 7.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.du-charm-honey-bob {
+  transform-origin: 388px 46px;
+  animation: duHoneyBob 2.3s ease-in-out infinite;
+}
+
+.du-charm-herbal {
+  transform-origin: 472px 52px;
+  animation: duCharmHerbalIn 7.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.du-charm-herbal-sway {
+  transform-origin: 472px 52px;
+  animation: duHerbalSway 2.4s ease-in-out infinite;
+}
+
+.du-doodle-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: duDoodleTwinkle 1.35s ease-in-out infinite;
+}
+
+.du-doodle-sheen {
+  animation: duDoodleSheen 7.6s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .du-crest-orbit,
-  .du-icon-sway,
-  .du-icon-float,
-  .du-icon-tilt,
-  .du-icon-breathe,
-  .du-sparkle-pop,
-  .du-drip-bob {
+  .du-charm-dress,
+  .du-charm-beauty,
+  .du-charm-honey,
+  .du-charm-herbal {
     animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .du-charm-dress-sway,
+  .du-charm-beauty-float,
+  .du-charm-honey-bob,
+  .du-charm-herbal-sway,
+  .du-doodle-twinkle,
+  .du-doodle-sheen {
+    animation: none !important;
+  }
+  .du-doodle-sheen {
+    display: none !important;
   }
 }
 
