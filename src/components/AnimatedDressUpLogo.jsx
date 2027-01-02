@@ -163,34 +163,36 @@ export default function AnimatedDressUpLogo({
         <g clipPath={`url(#${uid}-u-basket)`} aria-hidden="true">
           <g className="du-charm-honey">
             <g className="du-charm-honey-bob">
-              {/* Wooden honey dipper rising into the middle of U */}
-              <line x1="393" y1="98" x2="407" y2="56" stroke="#A8692C" strokeWidth="4.2" strokeLinecap="round" />
-              <ellipse cx="407" cy="57" rx="7.5" ry="5" transform="rotate(-22 407 57)" fill="#C98A42" stroke="#854E1B" strokeWidth="1.6" />
-              <path d="M401 55l11 3.5M403 59l10 3" stroke="#854E1B" strokeWidth="1.4" strokeLinecap="round" />
+              <g transform="translate(388 166) scale(0.76) translate(-388 -166)">
+                {/* Wooden honey dipper rising into the middle of U */}
+                <line x1="393" y1="98" x2="407" y2="56" stroke="#A8692C" strokeWidth="4.2" strokeLinecap="round" />
+                <ellipse cx="407" cy="57" rx="7.5" ry="5" transform="rotate(-22 407 57)" fill="#C98A42" stroke="#854E1B" strokeWidth="1.6" />
+                <path d="M401 55l11 3.5M403 59l10 3" stroke="#854E1B" strokeWidth="1.4" strokeLinecap="round" />
 
-              {/* Jar wooden lid */}
-              <rect x="370" y="92" width="36" height="10" rx="4" fill="#9E5E24" stroke="#6E3E12" strokeWidth="1.8" />
-              <rect x="374" y="102" width="28" height="5" fill="#D4954E" />
+                {/* Jar wooden lid */}
+                <rect x="370" y="92" width="36" height="10" rx="4" fill="#9E5E24" stroke="#6E3E12" strokeWidth="1.8" />
+                <rect x="374" y="102" width="28" height="5" fill="#D4954E" />
 
-              {/* Plump golden honey jar resting right on the curved floor of U (y: 107..167) */}
-              <path
-                d="M373 107 h30 l5 11 v36 a11 11 0 0 1 -11 11 h-18 a11 11 0 0 1 -11 -11 v-36 z"
-                fill={`url(#${uid}-honey-grad)`}
-                stroke="#9C5609"
-                strokeWidth="2.2"
-                strokeLinejoin="round"
-              />
-              {/* Glossy golden honey drip over rim */}
-              <path
-                d="M369 112 c4 0 5 11 9 11 c4 0 5 -8 9 -8 c4 0 5 14 9 14 c4 0 5 -10 8 -10 v-12 h-35 z"
-                fill="#FFE07D"
-                opacity="0.94"
-              />
-              {/* Cream artisan label band */}
-              <rect x="372" y="133" width="32" height="16" rx="4" fill="#FFF7E6" opacity="0.94" />
-              <circle cx="388" cy="141" r="4.2" fill="#D97706" />
-              {/* Crisp glass shine */}
-              <path d="M374 118 v26" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" opacity="0.7" />
+                {/* Plump golden honey jar resting right on the curved floor of U */}
+                <path
+                  d="M373 107 h30 l5 11 v36 a11 11 0 0 1 -11 11 h-18 a11 11 0 0 1 -11 -11 v-36 z"
+                  fill={`url(#${uid}-honey-grad)`}
+                  stroke="#9C5609"
+                  strokeWidth="2.2"
+                  strokeLinejoin="round"
+                />
+                {/* Glossy golden honey drip over rim */}
+                <path
+                  d="M369 112 c4 0 5 11 9 11 c4 0 5 -8 9 -8 c4 0 5 14 9 14 c4 0 5 -10 8 -10 v-12 h-35 z"
+                  fill="#FFE07D"
+                  opacity="0.94"
+                />
+                {/* Cream artisan label band */}
+                <rect x="372" y="133" width="32" height="16" rx="4" fill="#FFF7E6" opacity="0.94" />
+                <circle cx="388" cy="141" r="4.2" fill="#D97706" />
+                {/* Crisp glass shine */}
+                <path d="M374 118 v26" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" opacity="0.7" />
+              </g>
             </g>
           </g>
         </g>
@@ -253,51 +255,53 @@ export default function AnimatedDressUpLogo({
         {/* === CHARM 4 (BOTTOM-RIGHT, NESTLED UNDER "P"'S BOWL): LUXURY FESTIVE GIFT BOX === */}
         <g className="du-charm-herbal" aria-hidden="true">
           <g className="du-charm-herbal-sway">
-            {/* Champagne-gold gift box body sitting neatly beside P's stem */}
-            <rect
-              x="466"
-              y="144"
-              width="48"
-              height="38"
-              rx="6"
-              fill={`url(#${uid}-gift-grad)`}
-              stroke="#8F6018"
-              strokeWidth="2.2"
-            />
-            {/* Slightly wider box lid */}
-            <rect
-              x="462"
-              y="133"
-              width="56"
-              height="13"
-              rx="4"
-              fill="#FBE2A4"
-              stroke="#8F6018"
-              strokeWidth="2.1"
-            />
-            {/* Rosewood crimson satin ribbon cross-straps */}
-            <rect x="485.5" y="133" width="9" height="49" fill="#C4193B" />
-            <rect x="466" y="159" width="48" height="7.5" fill="#C4193B" />
-            {/* Sculpted satin ribbon bow loops on top of lid */}
-            <path
-              d="M490 133 C477 120 468 124 474 133 C478 136 485 135 490 133 Z"
-              fill="#E1264D"
-              stroke="#7E0E26"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M490 133 C503 120 512 124 506 133 C502 136 495 135 490 133 Z"
-              fill="#E1264D"
-              stroke="#7E0E26"
-              strokeWidth="1.8"
-              strokeLinejoin="round"
-            />
-            <circle cx="490" cy="133" r="4.2" fill="#F8D27A" stroke="#7E0E26" strokeWidth="1.5" />
-            {/* Soft gloss shine on box */}
-            <path d="M472 150 v24" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.6" />
-            {/* Tiny golden sparkle beside bow */}
-            <path d="M518 122 v10 M513 127 h10" stroke="#EAB84B" strokeWidth="2.3" strokeLinecap="round" className="du-doodle-twinkle" />
+            <g transform="translate(468 182) scale(0.74) translate(-468 -182)">
+              {/* Champagne-gold gift box body sitting neatly beside P's stem */}
+              <rect
+                x="466"
+                y="144"
+                width="48"
+                height="38"
+                rx="6"
+                fill={`url(#${uid}-gift-grad)`}
+                stroke="#8F6018"
+                strokeWidth="2.2"
+              />
+              {/* Slightly wider box lid */}
+              <rect
+                x="462"
+                y="133"
+                width="56"
+                height="13"
+                rx="4"
+                fill="#FBE2A4"
+                stroke="#8F6018"
+                strokeWidth="2.1"
+              />
+              {/* Rosewood crimson satin ribbon cross-straps */}
+              <rect x="485.5" y="133" width="9" height="49" fill="#C4193B" />
+              <rect x="466" y="159" width="48" height="7.5" fill="#C4193B" />
+              {/* Sculpted satin ribbon bow loops on top of lid */}
+              <path
+                d="M490 133 C477 120 468 124 474 133 C478 136 485 135 490 133 Z"
+                fill="#E1264D"
+                stroke="#7E0E26"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M490 133 C503 120 512 124 506 133 C502 136 495 135 490 133 Z"
+                fill="#E1264D"
+                stroke="#7E0E26"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              <circle cx="490" cy="133" r="4.2" fill="#F8D27A" stroke="#7E0E26" strokeWidth="1.5" />
+              {/* Soft gloss shine on box */}
+              <path d="M472 150 v24" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.6" />
+              {/* Tiny golden sparkle beside bow */}
+              <path d="M518 122 v10 M513 127 h10" stroke="#EAB84B" strokeWidth="2.3" strokeLinecap="round" className="du-doodle-twinkle" />
+            </g>
           </g>
         </g>
       </svg>
