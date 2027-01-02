@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Gift, Download, MessageCircle, Sparkles, Check } from 'lucide-react';
+import { Gift, Download, MessageCircle, Sparkles, Check, Printer, Smartphone } from 'lucide-react';
+
+export const PHYSICAL_CARD_FEE = 100;
 
 export const GIFT_THEMES = [
   {
@@ -221,6 +223,7 @@ export function shareGiftCardWhatsApp(card, lang = 'en') {
 export function GiftCardPreview({ card, lang = 'en', showActions = true, compact = false }) {
   const isBn = lang === 'bn';
   const theme = getTheme(card.theme);
+  const isPhysical = card.format === 'physical';
   const [downloaded, setDownloaded] = useState(false);
 
   const handleDownload = () => {
@@ -245,7 +248,11 @@ export function GiftCardPreview({ card, lang = 'en', showActions = true, compact
         <div className="relative z-10 flex items-start justify-between gap-2">
           <div>
             <p className={`text-[8.5px] font-bold uppercase tracking-[0.22em] ${theme.accentText}`}>
-              DRESS UP · DIGITAL CARD
+              {isPhysical
+                ? isBn
+                  ? 'DRESS UP · প্রিন্টেড ফিজিক্যাল কার্ড'
+                  : 'DRESS UP · PRINTED PHYSICAL CARD'
+                : 'DRESS UP · DIGITAL CARD'}
             </p>
             <h4 className={`font-editorial ${compact ? 'text-lg' : 'text-xl'} font-semibold leading-tight mt-0.5`}>
               {isBn ? theme.titleBn : theme.titleEn}
@@ -317,12 +324,18 @@ export default function GiftNoteCardBuilder({
   return (
     <div className={compact ? 'pb-2.5 border-b border-[#D8CBB9]' : 'p-3.5 rounded-xl bg-white border border-[#E5DDD2]'}>
       <label className="flex items-center justify-between gap-2 cursor-pointer">
-        <span className="flex items-center gap-2 text-xs font-semibold text-[#1E1815]">
+        <span className="flex items-center gap-2 text-xs font-semibold text-[#1E1815] flex-wrap">
           <Gift className="w-4 h-4 text-[#8B223C] shrink-0" />
-          <span>{isBn ? 'ফ্রি গিফট নোট ও ডিজিটাল কার্ড' : 'Add Free Gift Note & Card'}</span>
-          <span className="px-1.5 py-0.5 rounded-full bg-[#EAF5EE] text-[#2E6B47] text-[9.5px] font-bold uppercase tracking-wider">
-            {isBn ? 'ফ্রি' : 'FREE'}
-          </span>
+          <span>{isBn ? 'গিফট নোট ও কার্ড যুক্ত করুন' : 'Add Gift Note & Card'}</span>
+          {giftCard.enabled && giftCard.format === 'physical' ? (
+            <span className="px-1.5 py-0.5 rounded-full bg-[#F7EAED] text-[#8B223C] text-[9.5px] font-bold tracking-wider">
+              {isBn ? '+৳ ১০০' : `+৳ ${PHYSICAL_CARD_FEE}`}
+            </span>
+          ) : (
+            <span className="px-1.5 py-0.5 rounded-full bg-[#EAF5EE] text-[#2E6B47] text-[9.5px] font-bold uppercase tracking-wider">
+              {isBn ? 'ডিজিটাল ফ্রি' : 'DIGITAL FREE'}
+            </span>
+          )}
         </span>
         <input
           type="checkbox"
@@ -334,6 +347,55 @@ export default function GiftNoteCardBuilder({
 
       {giftCard.enabled && (
         <div className="mt-2.5 space-y-2.5 animate-menu-content">
+          {/* Format Toggle: Free Digital Card vs Printed Physical Card (+৳ 100) */}
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => update({ format: 'digital' })}
+              className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                (giftCard.format || 'digital') === 'digital'
+                  ? 'border-[#2E6B47] bg-[#EAF5EE]/75 text-[#1E1815]'
+                  : 'border-[#DDD3C5] bg-white text-[#574B44] hover:border-[#8B223C]/40'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold">
+                  <Smartphone className="w-3.5 h-3.5 text-[#2E6B47]" />
+                  {isBn ? 'ডিজিটাল কার্ড' : 'Digital Card'}
+                </span>
+                <span className="text-[10px] font-bold text-[#2E6B47]">
+                  {isBn ? 'ফ্রি' : 'FREE'}
+                </span>
+              </div>
+              <p className="text-[10px] text-[#6B5E57] mt-0.5 leading-tight">
+                {isBn ? 'PNG ডাউনলোড ও WhatsApp' : 'Instant PNG & WhatsApp'}
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => update({ format: 'physical' })}
+              className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                giftCard.format === 'physical'
+                  ? 'border-[#8B223C] bg-[#F7EAED] text-[#1E1815]'
+                  : 'border-[#DDD3C5] bg-white text-[#574B44] hover:border-[#8B223C]/40'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold">
+                  <Printer className="w-3.5 h-3.5 text-[#8B223C]" />
+                  {isBn ? 'ফিজিক্যাল কার্ড' : 'Physical Card'}
+                </span>
+                <span className="text-[10px] font-bold text-[#8B223C]">
+                  {isBn ? '+৳ ১০০' : `+৳ ${PHYSICAL_CARD_FEE}`}
+                </span>
+              </div>
+              <p className="text-[10px] text-[#6B5E57] mt-0.5 leading-tight">
+                {isBn ? 'প্রিন্টেড কার্ড পার্সেলে যাবে' : 'Printed card inside parcel'}
+              </p>
+            </button>
+          </div>
+
           {/* Card Occasion Theme Selector (Eid / Birthday / Wedding) */}
           <div className="grid grid-cols-3 gap-1.5">
             {GIFT_THEMES.map((t) => {

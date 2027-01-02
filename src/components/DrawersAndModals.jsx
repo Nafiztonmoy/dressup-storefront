@@ -27,7 +27,7 @@ import {
   Link2,
 } from 'lucide-react';
 import { SIZE_GUIDE_ROWS, STORE_INFO } from '../data/storeConfig';
-import GiftNoteCardBuilder, { GiftCardPreview } from './GiftNoteCardBuilder';
+import GiftNoteCardBuilder, { GiftCardPreview, PHYSICAL_CARD_FEE } from './GiftNoteCardBuilder';
 import {
   computeCartSummary,
   formatTk,
@@ -205,6 +205,7 @@ export function CartDrawer({
 
   const isBn = lang === 'bn';
   const summary = computeCartSummary(cart, offers, catalogById, promoCode);
+  const giftCardFee = giftCard?.enabled && giftCard?.format === 'physical' ? PHYSICAL_CARD_FEE : 0;
 
   if (!open) return null;
 
@@ -439,9 +440,23 @@ export function CartDrawer({
               </span>
             </div>
             {giftCard?.enabled && (
-              <div className="flex justify-between text-xs text-[#2E6B47] font-semibold">
-                <span>{isBn ? 'গিফট নোট ও ডিজিটাল কার্ড' : 'Gift Note & Digital Card'}</span>
-                <span>{isBn ? 'ফ্রি' : 'FREE'}</span>
+              <div
+                className={`flex justify-between text-xs font-semibold ${
+                  giftCardFee > 0 ? 'text-[#6B5E57]' : 'text-[#2E6B47]'
+                }`}
+              >
+                <span>
+                  {giftCardFee > 0
+                    ? isBn
+                      ? 'প্রিন্টেড ফিজিক্যাল গিফট কার্ড'
+                      : 'Printed Physical Gift Card'
+                    : isBn
+                    ? 'গিফট নোট ও ডিজিটাল কার্ড'
+                    : 'Gift Note & Digital Card'}
+                </span>
+                <span className={giftCardFee > 0 ? 'text-[#1E1815] tabular-nums' : ''}>
+                  {giftCardFee > 0 ? `+ ${formatTk(giftCardFee)}` : isBn ? 'ফ্রি' : 'FREE'}
+                </span>
               </div>
             )}
             {summary.discounts.map((d) => (
@@ -452,7 +467,7 @@ export function CartDrawer({
             ))}
             <div className="flex justify-between text-base font-bold text-[#1E1815] pt-2 border-t border-[#ECE4D9]">
               <span>{isBn ? 'মোট' : 'Estimated Total'}</span>
-              <span className="tabular-nums">{formatTk(summary.total)}</span>
+              <span className="tabular-nums">{formatTk(summary.total + giftCardFee)}</span>
             </div>
             <button
               type="button"
@@ -709,7 +724,8 @@ export function CheckoutDrawer({
   const summary = computeCartSummary(cart, offers, catalogById, promoCode);
   const selectedZone = STORE_INFO.delivery.zones.find((z) => z.id === zone);
   const deliveryFee = selectedZone.charge;
-  const grandTotal = summary.total + deliveryFee;
+  const giftCardFee = giftCard?.enabled && giftCard?.format === 'physical' ? PHYSICAL_CARD_FEE : 0;
+  const grandTotal = summary.total + deliveryFee + giftCardFee;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -808,7 +824,11 @@ export function CheckoutDrawer({
             {placedOrder.giftCard && (
               <div className="mt-4 w-full max-w-sm text-left">
                 <p className="text-[11px] font-semibold text-[#8B223C] mb-1.5">
-                  {isBn
+                  {placedOrder.giftCard.format === 'physical'
+                    ? isBn
+                      ? `প্রিন্টেড ফিজিক্যাল গিফট কার্ড (+${formatTk(PHYSICAL_CARD_FEE)}) আপনার পার্সেলের সাথে যুক্ত হয়েছে:`
+                      : `Printed Physical Gift Card (+${formatTk(PHYSICAL_CARD_FEE)}) will be included inside your parcel:`
+                    : isBn
                     ? 'আপনার ফ্রি ডিজিটাল গিফট কার্ড প্রস্তুত — এখনই শেয়ার করুন:'
                     : 'Your Free Digital Gift Card is ready — share or save anytime:'}
                 </p>
@@ -1135,9 +1155,23 @@ export function CheckoutDrawer({
                 </span>
               </div>
               {giftCard?.enabled && (
-                <div className="flex justify-between text-xs text-[#2E6B47] font-semibold">
-                  <span>{isBn ? 'গিফট নোট ও ডিজিটাল কার্ড' : 'Gift Note & Digital Card'}</span>
-                  <span>{isBn ? 'ফ্রি' : 'FREE'}</span>
+                <div
+                  className={`flex justify-between text-xs font-semibold ${
+                    giftCardFee > 0 ? 'text-[#6B5E57]' : 'text-[#2E6B47]'
+                  }`}
+                >
+                  <span>
+                    {giftCardFee > 0
+                      ? isBn
+                        ? 'প্রিন্টেড ফিজিক্যাল গিফট কার্ড'
+                        : 'Printed Physical Gift Card'
+                      : isBn
+                      ? 'গিফট নোট ও ডিজিটাল কার্ড'
+                      : 'Gift Note & Digital Card'}
+                  </span>
+                  <span className={giftCardFee > 0 ? 'text-[#1E1815] tabular-nums' : ''}>
+                    {giftCardFee > 0 ? `+ ${formatTk(giftCardFee)}` : isBn ? 'ফ্রি' : 'FREE'}
+                  </span>
                 </div>
               )}
               <div className="flex justify-between items-baseline pt-2 border-t border-[#ECE4D9]">

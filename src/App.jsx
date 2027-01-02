@@ -160,6 +160,7 @@ export default function App() {
   const [promoCode, setPromoCode] = useState('');
   const [giftCard, setGiftCard] = useState({
     enabled: false,
+    format: 'digital', // 'digital' (FREE) | 'physical' (+৳ 100)
     theme: 'eid',
     to: '',
     from: '',
@@ -634,7 +635,7 @@ export default function App() {
           setOrders((prev) => [order, ...prev]);
           setCart([]);
           setPromoCode('');
-          setGiftCard({ enabled: false, theme: 'eid', to: '', from: '', note: '' });
+          setGiftCard({ enabled: false, format: 'digital', theme: 'eid', to: '', from: '', note: '' });
         }}
       />
 
