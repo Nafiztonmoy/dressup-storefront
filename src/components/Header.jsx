@@ -116,13 +116,13 @@ export default function Header({
               <p className="truncate tracking-wide text-[#F9E7EC]">
                 <span className="sm:hidden">
                   {isBn
-                    ? 'COD · bKash · ৳ ৩,০০০+ ফ্রি ডেলিভারি'
-                    : 'COD · bKash · Free shipping ৳ 3,000+'}
+                    ? 'COD · bKash · Nagad · সারাদেশে ডেলিভারি'
+                    : 'COD · bKash · Nagad · Nationwide'}
                 </span>
                 <span className="hidden sm:inline">
                   {isBn
-                    ? 'সারা বাংলাদেশে ক্যাশ অন ডেলিভারি · bKash ও Nagad · ৳ ৩,০০০+ ফ্রি ডেলিভারি'
-                    : 'COD across Bangladesh · bKash & Nagad · Free shipping over ৳ 3,000'}
+                    ? 'সারা বাংলাদেশে ক্যাশ অন ডেলিভারি · bKash ও Nagad · ঢাকায় ৳ ৮০ ডেলিভারি'
+                    : 'COD across Bangladesh · bKash & Nagad · Inside Dhaka ৳ 80'}
                 </span>
               </p>
             </div>
@@ -565,8 +565,8 @@ export default function Header({
                     </h4>
                     <p className="text-xs text-[#6B5E57] leading-relaxed">
                       {isBn
-                        ? 'ঢাকার ভেতরে ১–২ দিনে ডেলিভারি (৳ ৮০), এবং ৳ ৩,০০০+ অর্ডারে ফ্রি ডেলিভারি।'
-                        : 'Inside Dhaka 1–2 days (৳ 80), nationwide 3–5 days, free shipping over ৳ 3,000.'}
+                        ? 'ঢাকার ভেতরে ১–২ দিনে ডেলিভারি (৳ ৮০) এবং ঢাকার বাইরে ৩–৫ দিনে ডেলিভারি (৳ ১২০)।'
+                        : 'Inside Dhaka 1–2 days (৳ 80) and nationwide across Bangladesh in 3–5 days (৳ 120).'}
                     </p>
                   </div>
                   <button

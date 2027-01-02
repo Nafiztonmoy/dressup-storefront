@@ -85,14 +85,6 @@ export const PROMO_CODES = {
     en: '৳ 200 Off (DRESSUP200)',
     bn: '৳ ২০০ ছাড় (DRESSUP200)',
   },
-  FREESHIP: {
-    code: 'FREESHIP',
-    type: 'freeship',
-    value: 0,
-    minSubtotal: 0,
-    en: 'Free Delivery Unlocked (FREESHIP)',
-    bn: 'ফ্রি ডেলিভারি আনলকড (FREESHIP)',
-  },
 };
 
 export function validatePromoCode(rawCode, subtotal, isBn = false) {
@@ -103,8 +95,8 @@ export function validatePromoCode(rawCode, subtotal, isBn = false) {
     return {
       valid: false,
       message: isBn
-        ? 'কোডটি সঠিক নয়। চেষ্টা করুন: WELCOME10, DRESSUP200 বা FREESHIP'
-        : 'Invalid code. Try WELCOME10, DRESSUP200, EID15, or FREESHIP.',
+        ? 'কোডটি সঠিক নয়। চেষ্টা করুন: WELCOME10, DRESSUP200 বা EID15'
+        : 'Invalid code. Try WELCOME10, DRESSUP200, or EID15.',
     };
   }
   if (subtotal < rule.minSubtotal) {
@@ -161,7 +153,6 @@ export function computeCartSummary(cart, offers, catalogById, promoCode = '') {
   }
 
   // Promo code discount
-  let freeShipByPromo = false;
   const promoCheck = validatePromoCode(promoCode, subtotal);
   if (promoCheck.valid && promoCheck.rule) {
     const r = promoCheck.rule;
@@ -170,15 +161,13 @@ export function computeCartSummary(cart, offers, catalogById, promoCode = '') {
       if (amt > 0) discounts.push({ id: `promo-${r.code}`, en: r.en, bn: r.bn, amount: amt });
     } else if (r.type === 'flat') {
       discounts.push({ id: `promo-${r.code}`, en: r.en, bn: r.bn, amount: Math.min(subtotal, r.value) });
-    } else if (r.type === 'freeship') {
-      freeShipByPromo = true;
     }
   }
 
   const totalSavings = discounts.reduce((s, d) => s + d.amount, 0);
   const total = Math.max(0, subtotal - totalSavings);
 
-  return { subtotal, count, discounts, totalSavings, total, freeShipByPromo };
+  return { subtotal, count, discounts, totalSavings, total };
 }
 
 export function getEffectivePrice(product, offers) {

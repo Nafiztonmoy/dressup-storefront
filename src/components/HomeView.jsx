@@ -964,8 +964,8 @@ export default function HomeView({
             </h3>
             <p className="text-xs text-[#6B5E57] mt-1.5 leading-relaxed">
               {isBn
-                ? 'ঢাকার ভেতরে ১–২ দিন (৳ ৮০) · ঢাকার বাইরে ৩–৫ দিন (৳ ১২০) · ৳ ৩,০০০+ ফ্রি।'
-                : 'Inside Dhaka 1–2 days (৳ 80) · Outside Dhaka 3–5 days (৳ 120) · Free over ৳ 3,000.'}
+                ? 'ঢাকার ভেতরে ১–২ দিন (৳ ৮০) · ঢাকার বাইরে ৩–৫ দিন (৳ ১২০) — সারা বাংলাদেশে হোম ডেলিভারি।'
+                : 'Inside Dhaka 1–2 days (৳ 80) · Outside Dhaka 3–5 days (৳ 120) — doorstep delivery nationwide.'}
             </p>
           </div>
           <div className="p-6 rounded-2xl bg-white border border-[#E5DDD2]">

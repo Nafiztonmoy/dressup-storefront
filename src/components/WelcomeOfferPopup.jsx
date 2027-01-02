@@ -112,10 +112,10 @@ export default function WelcomeOfferPopup({ open, lang, onClose, onNavigate }) {
               >
                 <Truck className="w-4 h-4 text-[#8B223C] mx-auto mb-1" />
                 <p className="text-[11px] font-bold text-[#1E1815]">
-                  {isBn ? 'ফ্রি ডেলিভারি' : 'Free Shipping'}
+                  {isBn ? 'দ্রুত ডেলিভারি' : 'Fast Delivery'}
                 </p>
                 <p className="text-[10px] text-[#6B5E57]">
-                  {isBn ? '৳ ৩,০০০+ অর্ডারে' : 'Over ৳ 3,000'}
+                  {isBn ? 'ঢাকায় ৳ ৮০' : '৳ 80 Inside Dhaka'}
                 </p>
               </button>
             </div>

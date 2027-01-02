@@ -1091,12 +1091,6 @@ export default function ProductDetailView({
                       {isBn ? '৩–৫ কার্যদিবস · ৳ ১২০' : '3–5 business days · ৳ 120'}
                     </p>
                     <p>
-                      <strong>{isBn ? 'ফ্রি ডেলিভারি:' : 'Free Shipping:'}</strong>{' '}
-                      {isBn
-                        ? '৳ ৩,০০০ বা তার বেশি অর্ডারে'
-                        : 'Automatically applied on orders over ৳ 3,000'}
-                    </p>
-                    <p>
                       <strong>{isBn ? 'এক্সচেঞ্জ ও রিটার্ন:' : 'Returns:'}</strong>{' '}
                       {isBn ? STORE_INFO.returnPolicy.bn : STORE_INFO.returnPolicy.en}
                     </p>
@@ -1209,8 +1203,8 @@ export default function ProductDetailView({
                   </div>
                   <p className="text-[11px] text-[#6B5E57] leading-relaxed">
                     {isBn
-                      ? 'সবগুলো পণ্য একসাথে এক ডেলিভারিতে পাবেন — ৳ ৩,০০০+ হলে ডেলিভারি ফ্রি।'
-                      : 'Delivered together in one box — unlock free shipping over ৳ 3,000.'}
+                      ? 'সবগুলো পণ্য একসাথে এক ডেলিভারিতেই পাবেন সারা বাংলাদেশে।'
+                      : 'Delivered together in one single parcel anywhere in Bangladesh.'}
                   </p>
                   <button
                     type="button"

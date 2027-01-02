@@ -10,7 +10,6 @@ export const STORE_INFO = {
     hoursBn: 'প্রতিদিন সকাল ১০টা – রাত ৯টা',
   },
   delivery: {
-    freeThreshold: 3000,
     zones: [
       {
         id: 'inside',

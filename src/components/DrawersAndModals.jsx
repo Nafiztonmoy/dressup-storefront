@@ -400,7 +400,7 @@ export function CartDrawer({
                     </form>
                     <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                       <span className="text-[10px] text-[#6B5E57] font-medium">{isBn ? 'কোড:' : 'Try:'}</span>
-                      {['WELCOME10', 'DRESSUP200', 'FREESHIP'].map((c) => (
+                      {['WELCOME10', 'DRESSUP200', 'EID15'].map((c) => (
                         <button
                           key={c}
                           type="button"
@@ -752,9 +752,7 @@ export function CheckoutDrawer({
 
   const summary = computeCartSummary(cart, offers, catalogById, promoCode);
   const selectedZone = STORE_INFO.delivery.zones.find((z) => z.id === zone);
-  const isFreeDelivery =
-    summary.total >= STORE_INFO.delivery.freeThreshold || summary.freeShipByPromo;
-  const deliveryFee = isFreeDelivery ? 0 : selectedZone.charge;
+  const deliveryFee = selectedZone.charge;
   const giftFee = giftWrap ? GIFT_WRAP_FEE : 0;
   const grandTotal = summary.total + deliveryFee + giftFee;
 
@@ -1027,7 +1025,7 @@ export function CheckoutDrawer({
                           {isBn ? z.bn : z.en}
                         </span>
                         <span className="text-xs font-bold text-[#8B223C]">
-                          {isFreeDelivery ? (isBn ? 'ফ্রি' : 'Free') : formatTk(z.charge)}
+                          {formatTk(z.charge)}
                         </span>
                       </div>
                       <p className="text-[11px] text-[#6B5E57] mt-0.5">
@@ -1201,8 +1199,8 @@ export function CheckoutDrawer({
               )}
               <div className="flex justify-between text-xs text-[#6B5E57]">
                 <span>{isBn ? 'ডেলিভারি চার্জ' : 'Delivery'}</span>
-                <span className="font-semibold text-[#1E1815]">
-                  {deliveryFee === 0 ? (isBn ? 'ফ্রি' : 'Free') : formatTk(deliveryFee)}
+                <span className="font-semibold text-[#1E1815] tabular-nums">
+                  {formatTk(deliveryFee)}
                 </span>
               </div>
               {giftWrap && (
@@ -1477,8 +1475,8 @@ export function ConciergeChat({ lang, open: controlledOpen, setOpen: setControll
     }
     if (/deliver|charge|ডেলিভারি|dhaka|ঢাকা/.test(q)) {
       return isBn
-        ? 'ঢাকার ভেতরে ১–২ দিন (৳ ৮০) এবং ঢাকার বাইরে ৩–৫ দিন (৳ ১২০)। ৳ ৩,০০০+ অর্ডারে ডেলিভারি সম্পূর্ণ ফ্রি!'
-        : 'Inside Dhaka: 1–2 business days (৳ 80). Outside Dhaka: 3–5 business days (৳ 120). Orders over ৳ 3,000 ship FREE!';
+        ? 'ঢাকার ভেতরে ১–২ দিন (৳ ৮০) এবং ঢাকার বাইরে ৩–৫ দিন (৳ ১২০)। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সুবিধা রয়েছে।'
+        : 'Inside Dhaka: 1–2 business days (৳ 80). Outside Dhaka: 3–5 business days (৳ 120). Cash on Delivery available across Bangladesh.';
     }
     if (/showroom|address|ধানমন্ডি|location/.test(q)) {
       return `${STORE_INFO.showroom.en} (${STORE_INFO.showroom.hoursEn}). Hotline: ${STORE_INFO.hotline}`;
