@@ -113,16 +113,6 @@ export default function BrandLoader({
             {current.render()}
           </div>
         </div>
-
-        {/* Official Red DU App Seal badge anchored cleanly on top-right of the medallion */}
-        {!compact && (
-          <img
-            src="/icons/icon-192.png"
-            alt=""
-            aria-hidden="true"
-            className="du-splash-badge absolute -top-0.5 -right-0.5 w-8 h-8 rounded-[9px] shadow-md ring-2 ring-[#FAF7F2]"
-          />
-        )}
       </div>
 
       {/* Crisp Dress Up Wordmark + Sleek Hairline Shimmer Progress Bar */}
@@ -152,11 +142,7 @@ export default function BrandLoader({
           fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
       >
-        {/* Subtle luxury ambient glow & atelier corner frame */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-4 sm:inset-6 rounded-[28px] border border-[#E5DDD2]/80"
-        />
+        {/* Subtle luxury ambient glow (clean frameless full-bleed canvas) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] rounded-full bg-[#E4183C]/[0.045] blur-3xl"

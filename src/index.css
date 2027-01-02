@@ -212,10 +212,6 @@ html.dark .du-splash-screen {
   background: radial-gradient(circle at 50% 45%, #1E1517 0%, #110E0D 70%) !important;
 }
 
-html.dark .du-splash-badge {
-  --tw-ring-color: #110E0D !important;
-}
-
 .animate-loader-spin {
   animation: loaderSpin 1.35s linear infinite;
 }

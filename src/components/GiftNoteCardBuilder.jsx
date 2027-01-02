@@ -226,15 +226,15 @@ function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
   });
 }
 
-// Generate and download a crisp 900x540 PNG Digital Greeting Card with full luxury ornaments
-export function downloadDigitalGiftCard(card, lang = 'en') {
+// Render a crisp 900x540 PNG Digital Greeting Card onto an offscreen HTML5 Canvas
+function renderGiftCardCanvas(card, lang = 'en') {
   const theme = getTheme(card.theme);
   const isBn = lang === 'bn';
   const canvas = document.createElement('canvas');
   canvas.width = 900;
   canvas.height = 540;
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return null;
 
   // Radial luxury backdrop matching the live card
   const rad = ctx.createRadialGradient(450, 110, 40, 450, 270, 560);
@@ -390,21 +390,53 @@ export function downloadDigitalGiftCard(card, lang = 'en') {
     482
   );
   ctx.globalAlpha = 1;
+  return { canvas, theme };
+}
 
+export function downloadDigitalGiftCard(card, lang = 'en') {
+  const rendered = renderGiftCardCanvas(card, lang);
+  if (!rendered) return;
   const link = document.createElement('a');
-  link.download = `dressup-${theme.id}-gift-card.png`;
-  link.href = canvas.toDataURL('image/png');
+  link.download = `dressup-${rendered.theme.id}-gift-card.png`;
+  link.href = rendered.canvas.toDataURL('image/png');
   link.click();
 }
 
-export function shareGiftCardWhatsApp(card, lang = 'en') {
+export async function shareGiftCardWhatsApp(card, lang = 'en') {
   const theme = getTheme(card.theme);
   const isBn = lang === 'bn';
   const headline = isBn ? theme.titleBn : theme.titleEn;
-  const toLine = card.to?.trim() ? (isBn ? `প্রিয় ${card.to.trim()},\n` : `Dear ${card.to.trim()},\n`) : '';
+  const toLine = card.to?.trim()
+    ? isBn
+      ? `প্রিয় ${card.to.trim()},\n`
+      : `Dear ${card.to.trim()},\n`
+    : '';
   const msg = card.note?.trim() || (isBn ? theme.subtitleBn : theme.subtitleEn);
-  const fromLine = card.from?.trim() ? `\n— ${card.from.trim()}` : '';
-  const text = `✨ ${headline} ✨\n\n${toLine}${msg}${fromLine}\n\n🎁 Sent with a Dress Up gift · dressupdemo1.netlify.app`;
+  const fromLine = card.from?.trim() ? `\n- ${card.from.trim()}` : '';
+  // Zero 4-byte emojis so WhatsApp Web/Desktop never renders broken replacement diamonds
+  const text = `*${headline}*\n\n${toLine}"${msg}"${fromLine}\n\nSent with a Dress Up gift | https://dressupdemo1.netlify.app`;
+
+  // On mobile phones supporting Web Share with files, share the actual HD PNG card image!
+  try {
+    if (typeof navigator !== 'undefined' && navigator.share && navigator.canShare) {
+      const rendered = renderGiftCardCanvas(card, lang);
+      if (rendered) {
+        const blob = await new Promise((resolve) => rendered.canvas.toBlob(resolve, 'image/png'));
+        if (blob) {
+          const file = new File([blob], `dressup-${theme.id}-gift-card.png`, {
+            type: 'image/png',
+          });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: headline, text });
+            return;
+          }
+        }
+      }
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+  }
+
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
 }
 
