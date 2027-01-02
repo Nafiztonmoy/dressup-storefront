@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dressup-pwa-v19';
+const CACHE_NAME = 'dressup-pwa-v20';
 const SHELL_URLS = [
   '/',
   '/favicon.svg',
