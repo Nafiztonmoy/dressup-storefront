@@ -317,11 +317,11 @@ html.dark .du-logo-wordmark-img,
 }
 
 .du-charm-herbal {
-  transform-origin: 460px 180px;
+  transform-origin: 490px 182px;
   animation: duCharmHerbalIn 7.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 .du-charm-herbal-sway {
-  transform-origin: 460px 180px;
+  transform-origin: 490px 182px;
   animation: duHerbalSway 2.4s ease-in-out infinite;
 }
 

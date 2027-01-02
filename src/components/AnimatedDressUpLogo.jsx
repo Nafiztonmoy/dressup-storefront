@@ -4,10 +4,10 @@ import React, { useId } from 'react';
  * Animated Official Dress Up Logo — Living Boutique Edition:
  * - Keeps the ACTUAL Dress Up logo (/m/logo-dressup.png) 100% crisp and visible at all times
  * - Miniature full-color charms interact organically INSIDE & AROUND the letters (never lined up on top):
- *     1. Peacock-teal & gold embroidered Dress hanging right INSIDE the grand arch of "D"
+ *     1. Festive ruby-red & gold embroidered Dress hanging right INSIDE the grand arch of "D"
  *     2. Ruby Lipstick & blush Beauty Serum perched playfully on "R–E"
  *     3. Golden Pantry Honey Jar & wooden dipper nestled on the curved floor INSIDE "U"
- *     4. Fresh Botanical Herbal Leaves & berry sprouting at the bottom-right foot under "P"
+ *     4. Champagne-gold Festive Gift Box with crimson satin bow at the bottom-right foot under "P"
  * - Diagonal champagne-gold metallic sheen sweeps strictly inside the crimson Dress Up letters
  * - Fixed SVG viewBox guarantees 0px horizontal shift on the header navbar
  */
@@ -83,11 +83,11 @@ export default function AnimatedDressUpLogo({
             <rect x="356" y="4" width="66" height="172" />
           </clipPath>
 
-          {/* Peacock-teal festive dress silk gradient (pops vibrantly inside crimson "D"!) */}
+          {/* Festive ruby-red dress silk gradient with golden zari contrast inside "D" */}
           <linearGradient id={`${uid}-dress-grad`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#1FA396" />
-            <stop offset="55%" stopColor="#12726A" />
-            <stop offset="100%" stopColor="#0A4B46" />
+            <stop offset="0%" stopColor="#F42B4E" />
+            <stop offset="52%" stopColor="#BF1232" />
+            <stop offset="100%" stopColor="#7E091F" />
           </linearGradient>
 
           {/* Blush beauty serum glass gradient */}
@@ -104,11 +104,11 @@ export default function AnimatedDressUpLogo({
             <stop offset="100%" stopColor="#C96F0A" />
           </linearGradient>
 
-          {/* Fresh botanical leaf gradient */}
-          <linearGradient id={`${uid}-leaf-grad`} x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#3B8C28" />
-            <stop offset="65%" stopColor="#66BD42" />
-            <stop offset="100%" stopColor="#94DE67" />
+          {/* Champagne-gold boutique gift box gradient */}
+          <linearGradient id={`${uid}-gift-grad`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFF1CC" />
+            <stop offset="52%" stopColor="#ECC16A" />
+            <stop offset="100%" stopColor="#C58B2E" />
           </linearGradient>
 
           {/* Champagne-gold sheen gradient */}
@@ -121,7 +121,7 @@ export default function AnimatedDressUpLogo({
           </linearGradient>
         </defs>
 
-        {/* === CHARM 1 (INSIDE THE GRAND ARCH OF "D"): PEACOCK-TEAL & GOLD FESTIVE DRESS === */}
+        {/* === CHARM 1 (INSIDE THE GRAND ARCH OF "D"): FESTIVE RUBY-RED & GOLD DRESS === */}
         <g className="du-charm-dress" aria-hidden="true">
           <g className="du-charm-dress-sway">
             {/* Brass hanger hooked gently inside the upper inner arch of D */}
@@ -140,20 +140,20 @@ export default function AnimatedDressUpLogo({
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            {/* Embroidered festive A-line gown/kameez hanging right inside D (x: 20..84, y: 54..152) */}
+            {/* Embroidered festive ruby-red A-line gown/kameez hanging right inside D */}
             <path
               d="M36 55 C42 62 62 62 68 55 L80 65 L72 80 L65 75 L82 146 Q52 155 22 146 L39 75 L32 80 L24 65 Z"
               fill={`url(#${uid}-dress-grad)`}
-              stroke="#073A36"
+              stroke="#68081B"
               strokeWidth="2.4"
               strokeLinejoin="round"
             />
             {/* Champagne-gold zari embroidered neckline & scalloped border */}
-            <path d="M44 59 L52 74 L60 59" fill="none" stroke="#FAE092" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-            <line x1="52" y1="74" x2="52" y2="94" stroke="#FAE092" strokeWidth="2.2" strokeLinecap="round" />
-            <path d="M29 136 Q52 144 75 136" fill="none" stroke="#FAE092" strokeWidth="2.8" strokeDasharray="4.5 3.5" strokeLinecap="round" />
-            {/* Silk pleat highlight */}
-            <path d="M44 90 L37 132" stroke="#7AE8DC" strokeWidth="2.4" strokeLinecap="round" opacity="0.5" />
+            <path d="M44 59 L52 74 L60 59" fill="none" stroke="#FFE296" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            <line x1="52" y1="74" x2="52" y2="94" stroke="#FFE296" strokeWidth="2.3" strokeLinecap="round" />
+            <path d="M29 136 Q52 144 75 136" fill="none" stroke="#FFE296" strokeWidth="2.9" strokeDasharray="4.5 3.5" strokeLinecap="round" />
+            {/* Crimson silk sheen fold */}
+            <path d="M44 90 L37 132" stroke="#FF9DB1" strokeWidth="2.5" strokeLinecap="round" opacity="0.62" />
             {/* Tiny golden sparkle inside D */}
             <path d="M77 38 v10 M72 43 h10" stroke="#F0C05A" strokeWidth="2.4" strokeLinecap="round" className="du-doodle-twinkle" />
           </g>
@@ -250,33 +250,54 @@ export default function AnimatedDressUpLogo({
           </g>
         </g>
 
-        {/* === CHARM 4 (BOTTOM-RIGHT, NESTLED UNDER "P"'S BOWL): HERBAL LEAVES & BERRY === */}
+        {/* === CHARM 4 (BOTTOM-RIGHT, NESTLED UNDER "P"'S BOWL): LUXURY FESTIVE GIFT BOX === */}
         <g className="du-charm-herbal" aria-hidden="true">
           <g className="du-charm-herbal-sway">
-            {/* Vibrant emerald leaf curving up into the empty pocket below P's bowl */}
-            <path
-              d="M460 180 C456 152 478 130 508 124 C512 152 492 178 460 180 Z"
-              fill={`url(#${uid}-leaf-grad)`}
-              stroke="#27631A"
-              strokeWidth="2.3"
-              strokeLinejoin="round"
+            {/* Champagne-gold gift box body sitting neatly beside P's stem */}
+            <rect
+              x="466"
+              y="144"
+              width="48"
+              height="38"
+              rx="6"
+              fill={`url(#${uid}-gift-grad)`}
+              stroke="#8F6018"
+              strokeWidth="2.2"
             />
-            <path d="M462 178 Q484 152 504 128" fill="none" stroke="#E4F9D4" strokeWidth="2.1" strokeLinecap="round" />
-            {/* Lower companion sprout leaf */}
-            <path
-              d="M462 181 C482 188 510 184 522 166 C504 156 478 164 462 181 Z"
-              fill="#72CA4B"
-              stroke="#27631A"
+            {/* Slightly wider box lid */}
+            <rect
+              x="462"
+              y="133"
+              width="56"
+              height="13"
+              rx="4"
+              fill="#FBE2A4"
+              stroke="#8F6018"
               strokeWidth="2.1"
+            />
+            {/* Rosewood crimson satin ribbon cross-straps */}
+            <rect x="485.5" y="133" width="9" height="49" fill="#C4193B" />
+            <rect x="466" y="159" width="48" height="7.5" fill="#C4193B" />
+            {/* Sculpted satin ribbon bow loops on top of lid */}
+            <path
+              d="M490 133 C477 120 468 124 474 133 C478 136 485 135 490 133 Z"
+              fill="#E1264D"
+              stroke="#7E0E26"
+              strokeWidth="1.8"
               strokeLinejoin="round"
             />
-            <path d="M464 180 Q492 176 516 168" fill="none" stroke="#E4F9D4" strokeWidth="1.7" strokeLinecap="round" />
-            {/* Glossy botanical berry cluster at the stem base */}
-            <circle cx="468" cy="172" r="7.5" fill="#E12650" stroke="#8A1230" strokeWidth="1.8" />
-            <circle cx="465.5" cy="169.5" r="2.2" fill="#FFC2D1" />
-            <circle cx="478" cy="179" r="5.5" fill="#F03D64" stroke="#8A1230" strokeWidth="1.5" />
-            {/* Tiny sparkle beside P's leaf */}
-            <path d="M518 130 v10 M513 135 h10" stroke="#EAB84B" strokeWidth="2.3" strokeLinecap="round" className="du-doodle-twinkle" />
+            <path
+              d="M490 133 C503 120 512 124 506 133 C502 136 495 135 490 133 Z"
+              fill="#E1264D"
+              stroke="#7E0E26"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <circle cx="490" cy="133" r="4.2" fill="#F8D27A" stroke="#7E0E26" strokeWidth="1.5" />
+            {/* Soft gloss shine on box */}
+            <path d="M472 150 v24" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.6" />
+            {/* Tiny golden sparkle beside bow */}
+            <path d="M518 122 v10 M513 127 h10" stroke="#EAB84B" strokeWidth="2.3" strokeLinecap="round" className="du-doodle-twinkle" />
           </g>
         </g>
       </svg>
