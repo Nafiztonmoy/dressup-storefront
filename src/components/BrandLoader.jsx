@@ -4,11 +4,9 @@ import AnimatedDressUpLogo from './AnimatedDressUpLogo';
 const LOADER_ICONS = [
   {
     id: 'jama',
-    en: 'Handcrafted Apparel',
-    bn: 'হাতের কাজের পোশাক',
     render: () => (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-11 h-11">
-        {/* Embroidered Kameez / Jama silhouette */}
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 sm:w-11 sm:h-11">
+        {/* Embroidered Festive Dress / Kameez */}
         <path d="M18 9c1.8 2.4 4 3.4 6 3.4s4.2-1 6-3.4l8 4.2-3 7.3-4.6-2V39H17.6V18.5L13 20.5l-3-7.3L18 9z" />
         <path d="M24 12.5v10" />
         <path d="M21 16.5l3 2.2 3-2.2" />
@@ -18,10 +16,8 @@ const LOADER_ICONS = [
   },
   {
     id: 'cosmetics',
-    en: 'Beautiva Cosmetics',
-    bn: 'বিউটিভা কসমেটিকস',
     render: () => (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-11 h-11">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 sm:w-11 sm:h-11">
         {/* Lipstick + Serum Dropper Bottle */}
         <path d="M14 24h9v15h-9z" />
         <path d="M15.8 24v-6.5h5.4V24" />
@@ -36,10 +32,8 @@ const LOADER_ICONS = [
   },
   {
     id: 'saree',
-    en: 'Festive Sarees',
-    bn: 'উৎসবের শাড়ি',
     render: () => (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-11 h-11">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 sm:w-11 sm:h-11">
         {/* Graceful Saree Drape + Pallu */}
         <path d="M19 10h10l3 8-2 21H18l-2-21 3-8z" />
         <path d="M17.5 14l14 10" />
@@ -51,10 +45,8 @@ const LOADER_ICONS = [
   },
   {
     id: 'pantry',
-    en: 'Yummy Pure Pantry',
-    bn: 'ইয়াম্মি খাঁটি প্যান্ট্রি',
     render: () => (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-11 h-11">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 sm:w-11 sm:h-11">
         {/* Artisanal Honey Jar */}
         <rect x="16" y="10" width="16" height="4.5" rx="2" />
         <path d="M17 14.5h14l3 4.5v16a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V19l3-4.5z" />
@@ -64,16 +56,15 @@ const LOADER_ICONS = [
     ),
   },
   {
-    id: 'herbal',
-    en: 'Herbayur Botanicals',
-    bn: 'হার্বায়ুর ভেষজ',
+    id: 'gift',
     render: () => (
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-11 h-11">
-        {/* Botanical Leaf + Wellness Bowl */}
-        <path d="M24 37V19" />
-        <path d="M24 27C15 26 11 19 12 11c8-1 14 4 12 16z" />
-        <path d="M24 23c8-1 12-6 12-13-7 0-12 4-12 13z" />
-        <path d="M15 37h18" />
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="w-10 h-10 sm:w-11 sm:h-11">
+        {/* Luxury Festive Gift Box */}
+        <rect x="12" y="21" width="24" height="17" rx="3" />
+        <rect x="10" y="15.5" width="28" height="5.5" rx="2" />
+        <path d="M24 15.5V38" />
+        <path d="M24 15.5c-2.8-5-9-5-8.5-1.5.4 2.5 4.8 1.5 8.5 1.5z" />
+        <path d="M24 15.5c2.8-5 9-5 8.5-1.5-.4 2.5-4.8 1.5-8.5 1.5z" />
       </svg>
     ),
   },
@@ -97,49 +88,54 @@ export default function BrandLoader({
 
   const current = LOADER_ICONS[step];
 
-  const inner = (
-    <div className="flex flex-col items-center justify-center text-center select-none">
-      {/* Centered Luxury Medallion with Rotating Rosewood/Gold Ring + Cycling World Icons */}
-      <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
-        {/* Soft glowing aura */}
-        <div className="absolute inset-1 rounded-full bg-[#8B223C]/10 blur-md animate-pulse" />
+  const centerStage = (
+    <div className="relative flex flex-col items-center justify-center text-center select-none px-6">
+      {/* Luxury Medallion with Dual-Tone Orbit Ring + Cycling Dress / Cosmetics / Saree / Pantry / Gift Icons */}
+      <div className="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
+        {/* Soft editorial aura */}
+        <div className="absolute -inset-3 rounded-full bg-gradient-to-tr from-[#E4183C]/12 via-[#D6A954]/14 to-transparent blur-xl animate-pulse" />
 
-        {/* Spinning dual-tone luxury halo */}
+        {/* Outer dashed gold couture ring */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 rounded-full border-[2.5px] border-[#E5DDD2] border-t-[#8B223C] border-r-[#B0843B] animate-loader-spin"
+          className="absolute inset-0 rounded-full border border-dashed border-[#D6A954]/55"
         />
 
-        {/* Inner medallion */}
-        <div className="relative w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-white border border-[#E5DDD2] shadow-lg flex items-center justify-center text-[#8B223C]">
+        {/* Smooth spinning crimson-gold halo */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-1.5 rounded-full border-[2.5px] border-[#E5DDD2] border-t-[#E4183C] border-r-[#C89B54] animate-loader-spin"
+        />
+
+        {/* Inner floating glass medallion */}
+        <div className="relative w-[84px] h-[84px] sm:w-[94px] sm:h-[94px] rounded-full bg-white border border-[#ECE4D9] shadow-[0_14px_34px_-12px_rgba(139,34,60,0.22)] flex items-center justify-center text-[#8B223C]">
           <div key={current.id} className="animate-loader-icon-pop">
             {current.render()}
           </div>
         </div>
+
+        {/* Official Red DU App Seal badge anchored cleanly on top-right of the medallion */}
+        {!compact && (
+          <img
+            src="/icons/icon-192.png"
+            alt=""
+            aria-hidden="true"
+            className="du-splash-badge absolute -top-0.5 -right-0.5 w-8 h-8 rounded-[9px] shadow-md ring-2 ring-[#FAF7F2]"
+          />
+        )}
       </div>
 
-      {/* Brand Wordmark + Active Icon World Label */}
+      {/* Crisp Dress Up Wordmark + Sleek Hairline Shimmer Progress Bar */}
       {!compact && (
-        <div className="mt-5 flex flex-col items-center gap-1.5">
-          <AnimatedDressUpLogo size="md" variant="wordmark" />
+        <div className="mt-7 flex flex-col items-center">
+          <AnimatedDressUpLogo size="lg" variant="wordmark" />
 
-          <p
-            key={`lbl-${current.id}`}
-            className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8B223C] animate-menu-content mt-1"
+          {/* Calm luxury shimmer progress bar (replaces noisy flashing captions) */}
+          <div
+            aria-hidden="true"
+            className="mt-5 w-36 h-[2.5px] rounded-full bg-[#E5DDD2] overflow-hidden relative"
           >
-            {isBn ? current.bn : current.en}
-          </p>
-
-          {/* 5-Icon Progress Dots */}
-          <div className="flex items-center gap-1.5 mt-1.5">
-            {LOADER_ICONS.map((ic, idx) => (
-              <span
-                key={ic.id}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
-                  idx === step ? 'w-5 bg-[#8B223C]' : 'w-1.5 bg-[#D4C5B4]'
-                }`}
-              />
-            ))}
+            <div className="du-splash-bar absolute inset-y-0 w-16 rounded-full bg-gradient-to-r from-[#C89B54] via-[#E4183C] to-[#C89B54]" />
           </div>
         </div>
       )}
@@ -152,23 +148,48 @@ export default function BrandLoader({
         role="status"
         aria-live="polite"
         aria-label={isBn ? 'লোড হচ্ছে' : 'Loading Dress Up'}
-        className={`fixed inset-0 z-[90] bg-[#FAF7F2]/96 backdrop-blur-md flex items-center justify-center transition-opacity duration-350 ${
+        className={`du-splash-screen fixed inset-0 z-[90] h-[100dvh] bg-[#FAF7F2] flex flex-col items-center justify-between pt-[calc(28px+env(safe-area-inset-top))] pb-[calc(28px+env(safe-area-inset-bottom))] px-6 transition-opacity duration-350 overflow-hidden ${
           fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
         }`}
       >
-        {inner}
+        {/* Subtle luxury ambient glow & atelier corner frame */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-4 sm:inset-6 rounded-[28px] border border-[#E5DDD2]/80"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] rounded-full bg-[#E4183C]/[0.045] blur-3xl"
+        />
+
+        {/* Top subtle heritage crest spacer */}
+        <div className="relative z-10 flex items-center gap-2 opacity-75">
+          <span className="w-5 h-px bg-[#C89B54]/70" />
+          <span className="text-[9.5px] font-semibold uppercase tracking-[0.3em] text-[#8E8178]">
+            {isBn ? 'হাউস অফ ড্রেস আপ' : 'HOUSE OF DRESS UP'}
+          </span>
+          <span className="w-5 h-px bg-[#C89B54]/70" />
+        </div>
+
+        {/* Centerpiece */}
+        <div className="relative z-10">{centerStage}</div>
+
+        {/* Clean, serene editorial footer (zero cluttered text) */}
+        <div className="relative z-10 flex flex-col items-center gap-1.5 text-center">
+          <p className="font-serif italic text-[14px] text-[#574B44] tracking-wide">
+            {isBn ? 'পোশাক · বিউটি · প্যান্ট্রি · লিভিং' : 'Fashion · Beauty · Pantry · Living'}
+          </p>
+          <span className="text-[9px] uppercase tracking-[0.28em] text-[#9C8E84]">
+            {isBn ? 'ঢাকা · ২০১৭ থেকে' : 'Dhaka · Est. 2017'}
+          </span>
+        </div>
       </div>
     );
   }
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      aria-label={isBn ? 'লোড হচ্ছে' : 'Loading'}
-      className="min-h-[58vh] w-full flex items-center justify-center px-4 py-12"
-    >
-      {inner}
+    <div className="min-h-[58vh] w-full flex items-center justify-center px-4 py-12">
+      {centerStage}
     </div>
   );
 }

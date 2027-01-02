@@ -1,5 +1,13 @@
-const CACHE_NAME = 'dressup-pwa-v15';
-const SHELL_URLS = ['/', '/favicon.svg', '/manifest.webmanifest'];
+const CACHE_NAME = 'dressup-pwa-v16';
+const SHELL_URLS = [
+  '/',
+  '/favicon.svg',
+  '/favicon-32.png',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/apple-touch-icon.png',
+  '/manifest.webmanifest',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
