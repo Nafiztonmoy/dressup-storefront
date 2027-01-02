@@ -565,8 +565,8 @@ export default function Header({
                     </h4>
                     <p className="text-xs text-[#6B5E57] leading-relaxed">
                       {isBn
-                        ? 'ঢাকার ভেতরে ১–২ দিনে ডেলিভারি (৳ ৬০), এবং ৳ ৩,০০০+ অর্ডারে ফ্রি ডেলিভারি।'
-                        : 'Inside Dhaka 1–2 days (৳ 60), nationwide 3–5 days, free shipping over ৳ 3,000.'}
+                        ? 'ঢাকার ভেতরে ১–২ দিনে ডেলিভারি (৳ ৮০), এবং ৳ ৩,০০০+ অর্ডারে ফ্রি ডেলিভারি।'
+                        : 'Inside Dhaka 1–2 days (৳ 80), nationwide 3–5 days, free shipping over ৳ 3,000.'}
                     </p>
                   </div>
                   <button

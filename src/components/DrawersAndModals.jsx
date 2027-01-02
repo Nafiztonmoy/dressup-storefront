@@ -1429,8 +1429,8 @@ export function ConciergeChat({ lang, open: controlledOpen, setOpen: setControll
     }
     if (/deliver|charge|ডেলিভারি|dhaka|ঢাকা/.test(q)) {
       return isBn
-        ? 'ঢাকার ভেতরে ১–২ দিন (৳ ৬০) এবং ঢাকার বাইরে ৩–৫ দিন (৳ ১২০)। ৳ ৩,০০০+ অর্ডারে ডেলিভারি সম্পূর্ণ ফ্রি!'
-        : 'Inside Dhaka: 1–2 business days (৳ 60). Outside Dhaka: 3–5 business days (৳ 120). Orders over ৳ 3,000 ship FREE!';
+        ? 'ঢাকার ভেতরে ১–২ দিন (৳ ৮০) এবং ঢাকার বাইরে ৩–৫ দিন (৳ ১২০)। ৳ ৩,০০০+ অর্ডারে ডেলিভারি সম্পূর্ণ ফ্রি!'
+        : 'Inside Dhaka: 1–2 business days (৳ 80). Outside Dhaka: 3–5 business days (৳ 120). Orders over ৳ 3,000 ship FREE!';
     }
     if (/showroom|address|ধানমন্ডি|location/.test(q)) {
       return `${STORE_INFO.showroom.en} (${STORE_INFO.showroom.hoursEn}). Hotline: ${STORE_INFO.hotline}`;

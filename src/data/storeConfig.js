@@ -16,7 +16,7 @@ export const STORE_INFO = {
         id: 'inside',
         en: 'Inside Dhaka',
         bn: 'ঢাকার ভেতরে',
-        charge: 60,
+        charge: 80,
         etaEn: '1–2 business days',
         etaBn: '১–২ কার্যদিবস',
       },

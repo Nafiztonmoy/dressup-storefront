@@ -781,7 +781,7 @@ export default function ProductDetailView({
                   <p className="font-semibold text-[#1E1815]">
                     {isBn ? 'দ্রুত ডেলিভারি' : '1–2 Days Dhaka'}
                   </p>
-                  <p className="text-[11px] text-[#6B5E57]">৳ 60 Dhaka · ৳ 120 BD</p>
+                  <p className="text-[11px] text-[#6B5E57]">৳ 80 Dhaka · ৳ 120 BD</p>
                 </div>
               </div>
               <div className="flex items-start gap-2">
@@ -1084,7 +1084,7 @@ export default function ProductDetailView({
                   <div className="space-y-2.5 text-xs sm:text-sm">
                     <p>
                       <strong>{isBn ? 'ঢাকার ভেতরে:' : 'Inside Dhaka:'}</strong>{' '}
-                      {isBn ? '১–২ কার্যদিবস · ৳ ৬০' : '1–2 business days · ৳ 60'}
+                      {isBn ? '১–২ কার্যদিবস · ৳ ৮০' : '1–2 business days · ৳ 80'}
                     </p>
                     <p>
                       <strong>{isBn ? 'ঢাকার বাইরে:' : 'Outside Dhaka:'}</strong>{' '}

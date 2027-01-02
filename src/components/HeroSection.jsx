@@ -240,7 +240,7 @@ export default function HeroSection({ lang, navigate }) {
           </div>
           <div className="flex items-center gap-2">
             <Truck className="w-4 h-4 text-[#8B223C] shrink-0" />
-            <span>{isBn ? 'ঢাকায় ১–২ দিনে ৳ ৬০ ডেলিভারি' : 'Inside Dhaka 1–2 Days · ৳ 60'}</span>
+            <span>{isBn ? 'ঢাকায় ১–২ দিনে ৳ ৮০ ডেলিভারি' : 'Inside Dhaka 1–2 Days · ৳ 80'}</span>
           </div>
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-[#8B223C] shrink-0" />
