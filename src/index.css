@@ -228,52 +228,54 @@ html.dark .du-logo-wordmark-img,
 
 /* Staggered pop-in -> playful hold -> tuck-away choreography (7.6s loop) */
 @keyframes duCharmDressIn {
-  0%, 5%   { opacity: 0; transform: translateY(-28px) scale(0.35); }
-  12%      { opacity: 1; transform: translateY(3px) scale(1.08); }
+  0%, 5%   { opacity: 0; transform: translateY(-24px) scale(0.35); }
+  12%      { opacity: 1; transform: translateY(3px) scale(1.06); }
   16%, 82% { opacity: 1; transform: translateY(0) scale(1); }
-  89%, 100%{ opacity: 0; transform: translateY(-18px) scale(0.4); }
+  89%, 100%{ opacity: 0; transform: translateY(-16px) scale(0.35); }
 }
 
 @keyframes duCharmBeautyIn {
-  0%, 16%  { opacity: 0; transform: translateY(24px) scale(0.3); }
+  0%, 16%  { opacity: 0; transform: translateY(20px) scale(0.3); }
   24%      { opacity: 1; transform: translateY(-4px) scale(1.08); }
   28%, 83% { opacity: 1; transform: translateY(0) scale(1); }
-  90%, 100%{ opacity: 0; transform: translateY(18px) scale(0.35); }
+  90%, 100%{ opacity: 0; transform: translateY(16px) scale(0.35); }
 }
 
+/* Honey jar drops gently down into the bottom of U with a soft bounce */
 @keyframes duCharmHoneyIn {
-  0%, 27%  { opacity: 0; transform: translateY(82px) scale(0.75); }
-  36%      { opacity: 1; transform: translateY(-5px) scale(1.05); }
+  0%, 27%  { opacity: 0; transform: translateY(-95px) scale(0.75); }
+  36%      { opacity: 1; transform: translateY(5px) scale(1.04); }
   40%, 84% { opacity: 1; transform: translateY(0) scale(1); }
-  91%, 100%{ opacity: 0; transform: translateY(82px) scale(0.75); }
+  91%, 100%{ opacity: 0; transform: translateY(-85px) scale(0.75); }
 }
 
+/* Herbal leaves unfurl gracefully outward from the bottom foot of P */
 @keyframes duCharmHerbalIn {
-  0%, 37%  { opacity: 0; transform: scale(0.2) rotate(-24deg); }
-  45%      { opacity: 1; transform: scale(1.1) rotate(5deg); }
+  0%, 37%  { opacity: 0; transform: scale(0.2) rotate(26deg); }
+  45%      { opacity: 1; transform: scale(1.08) rotate(-5deg); }
   49%, 85% { opacity: 1; transform: scale(1) rotate(0deg); }
-  92%, 100%{ opacity: 0; transform: scale(0.2) rotate(18deg); }
+  92%, 100%{ opacity: 0; transform: scale(0.2) rotate(22deg); }
 }
 
-/* Ongoing playful micro-life while charms are perched on DRESSUP */
+/* Ongoing playful micro-life while charms are nestled in/around DRESSUP */
 @keyframes duDressSway {
-  0%, 100% { transform: rotate(-6deg); }
-  50%      { transform: rotate(6.5deg); }
+  0%, 100% { transform: rotate(-5.5deg); }
+  50%      { transform: rotate(6deg); }
 }
 
 @keyframes duBeautyFloat {
   0%, 100% { transform: translateY(0px); }
-  50%      { transform: translateY(-4.5px); }
+  50%      { transform: translateY(-4px); }
 }
 
 @keyframes duHoneyBob {
   0%, 100% { transform: translateY(0px) rotate(-2deg); }
-  50%      { transform: translateY(-4px) rotate(2.5deg); }
+  50%      { transform: translateY(-3.5px) rotate(2.5deg); }
 }
 
 @keyframes duHerbalSway {
-  0%, 100% { transform: rotate(-4.5deg); }
-  50%      { transform: rotate(5deg); }
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(4.5deg); }
 }
 
 @keyframes duDoodleTwinkle {
@@ -289,18 +291,16 @@ html.dark .du-logo-wordmark-img,
 }
 
 .du-charm-dress {
-  transform-box: fill-box;
-  transform-origin: center top;
+  transform-origin: 52px 34px;
   animation: duCharmDressIn 7.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 .du-charm-dress-sway {
-  transform-origin: 156px -28px;
-  animation: duDressSway 2.1s ease-in-out infinite;
+  transform-origin: 52px 34px;
+  animation: duDressSway 2.2s ease-in-out infinite;
 }
 
 .du-charm-beauty {
-  transform-box: fill-box;
-  transform-origin: center bottom;
+  transform-origin: 196px 52px;
   animation: duCharmBeautyIn 7.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 .du-charm-beauty-float {
@@ -308,20 +308,20 @@ html.dark .du-logo-wordmark-img,
 }
 
 .du-charm-honey {
-  transform-origin: 388px 60px;
+  transform-origin: 388px 164px;
   animation: duCharmHoneyIn 7.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 .du-charm-honey-bob {
-  transform-origin: 388px 46px;
+  transform-origin: 388px 150px;
   animation: duHoneyBob 2.3s ease-in-out infinite;
 }
 
 .du-charm-herbal {
-  transform-origin: 472px 52px;
+  transform-origin: 460px 180px;
   animation: duCharmHerbalIn 7.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 .du-charm-herbal-sway {
-  transform-origin: 472px 52px;
+  transform-origin: 460px 180px;
   animation: duHerbalSway 2.4s ease-in-out infinite;
 }
 

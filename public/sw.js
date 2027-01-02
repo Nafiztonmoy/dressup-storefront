@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dressup-pwa-v13';
+const CACHE_NAME = 'dressup-pwa-v14';
 const SHELL_URLS = ['/', '/favicon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
