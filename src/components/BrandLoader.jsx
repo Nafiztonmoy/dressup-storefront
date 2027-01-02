@@ -121,7 +121,7 @@ export default function BrandLoader({
       {/* Brand Wordmark + Active Icon World Label */}
       {!compact && (
         <div className="mt-5 flex flex-col items-center gap-1.5">
-          <AnimatedDressUpLogo size="md" />
+          <AnimatedDressUpLogo size="md" variant="wordmark" />
 
           <p
             key={`lbl-${current.id}`}
