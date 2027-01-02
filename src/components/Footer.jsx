@@ -162,7 +162,23 @@ export default function Footer({
             Dress Up Group © 2026 ·{' '}
             {isBn ? 'ঢাকা, বাংলাদেশ' : 'Dhaka, Bangladesh · Handcrafted Editorial Storefront'}
           </p>
-          <p>Cash on Delivery · bKash · Nagad · Visa · Mastercard</p>
+          <div className="flex items-center flex-wrap justify-center gap-2">
+            <span className="px-2 py-1 rounded-md bg-white/10 text-[#E8DFD2] text-[10px] font-semibold">
+              COD
+            </span>
+            <span className="h-6 px-2 rounded-md bg-white/95 keep-light-frame flex items-center">
+              <img src="/logos/bkash-bn.svg" alt="bKash" className="h-4 w-auto object-contain" />
+            </span>
+            <span className="h-6 px-2 rounded-md bg-white/95 keep-light-frame flex items-center">
+              <img src="/logos/nagad.svg" alt="Nagad" className="h-3.5 w-auto object-contain" />
+            </span>
+            <span className="h-6 px-2 rounded-md bg-white/95 keep-light-frame flex items-center">
+              <img src="/logos/visa.svg" alt="Visa" className="h-2.5 w-auto object-contain" />
+            </span>
+            <span className="h-6 px-2 rounded-md bg-white/95 keep-light-frame flex items-center">
+              <img src="/logos/mastercard.svg" alt="Mastercard" className="h-4 w-auto object-contain" />
+            </span>
+          </div>
         </div>
       </div>
     </footer>

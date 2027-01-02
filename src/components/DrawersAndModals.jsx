@@ -1060,28 +1060,76 @@ export function CheckoutDrawer({
                 </p>
                 <div className="grid grid-cols-2 gap-2.5">
                   {[
-                    { id: 'cod', label: isBn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery', icon: Banknote },
-                    { id: 'bkash', label: 'bKash', icon: Smartphone },
-                    { id: 'nagad', label: 'Nagad', icon: Smartphone },
-                    { id: 'card', label: isBn ? 'ভিসা / মাস্টারকার্ড' : 'Visa / Mastercard', icon: CreditCard },
-                  ].map((pm) => {
-                    const Icon = pm.icon;
-                    return (
-                      <button
-                        key={pm.id}
-                        type="button"
-                        onClick={() => setPayment(pm.id)}
-                        className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
-                          payment === pm.id
-                            ? 'bg-white border-[#8B223C] ring-1 ring-[#8B223C] text-[#1E1815]'
-                            : 'bg-white/70 border-[#DDD3C5] text-[#4B413A]'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4 text-[#8B223C] shrink-0" />
-                        <span className="text-xs font-semibold">{pm.label}</span>
-                      </button>
-                    );
-                  })}
+                    {
+                      id: 'cod',
+                      label: isBn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery',
+                      renderLogo: () => (
+                        <span className="w-8 h-7 rounded-md bg-[#EAF5EE] text-[#2E6B47] flex items-center justify-center shrink-0">
+                          <Banknote className="w-4 h-4" />
+                        </span>
+                      ),
+                    },
+                    {
+                      id: 'bkash',
+                      label: isBn ? 'বিকাশ' : 'bKash',
+                      renderLogo: () => (
+                        <span className="h-7 px-1.5 rounded-md bg-white keep-light-frame flex items-center justify-center shrink-0">
+                          <img
+                            src="/logos/bkash-bn.svg"
+                            alt="bKash"
+                            className="h-5.5 w-auto object-contain"
+                          />
+                        </span>
+                      ),
+                    },
+                    {
+                      id: 'nagad',
+                      label: isBn ? 'নগদ' : 'Nagad',
+                      renderLogo: () => (
+                        <span className="h-7 px-1.5 rounded-md bg-white keep-light-frame flex items-center justify-center shrink-0">
+                          <img
+                            src="/logos/nagad.svg"
+                            alt="Nagad"
+                            className="h-5 w-auto object-contain"
+                          />
+                        </span>
+                      ),
+                    },
+                    {
+                      id: 'card',
+                      label: isBn ? 'কার্ড' : 'Card',
+                      renderLogo: () => (
+                        <span className="h-7 px-1.5 rounded-md bg-white keep-light-frame flex items-center gap-1.5 shrink-0">
+                          <img
+                            src="/logos/visa.svg"
+                            alt="Visa"
+                            className="h-3 w-auto object-contain"
+                          />
+                          <img
+                            src="/logos/mastercard.svg"
+                            alt="Mastercard"
+                            className="h-4.5 w-auto object-contain"
+                          />
+                        </span>
+                      ),
+                    },
+                  ].map((pm) => (
+                    <button
+                      key={pm.id}
+                      type="button"
+                      onClick={() => setPayment(pm.id)}
+                      className={`px-3 py-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
+                        payment === pm.id
+                          ? 'bg-white border-[#8B223C] ring-1 ring-[#8B223C] text-[#1E1815] shadow-xs'
+                          : 'bg-white/80 border-[#DDD3C5] hover:border-[#8B223C]/50 text-[#4B413A]'
+                      }`}
+                    >
+                      {pm.renderLogo()}
+                      <span className="text-xs font-semibold leading-tight truncate">
+                        {pm.label}
+                      </span>
+                    </button>
+                  ))}
                 </div>
                 {payment !== 'cod' && (
                   <p className="text-[11px] text-[#6B5E57] bg-[#F2ECE3] px-3 py-2 rounded-lg">
