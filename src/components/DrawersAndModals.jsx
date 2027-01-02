@@ -27,6 +27,7 @@ import {
   Link2,
 } from 'lucide-react';
 import { SIZE_GUIDE_ROWS, STORE_INFO } from '../data/storeConfig';
+import GiftNoteCardBuilder, { GiftCardPreview } from './GiftNoteCardBuilder';
 import {
   computeCartSummary,
   formatTk,
@@ -176,9 +177,7 @@ export function QuickViewModal({
   );
 }
 
-/* 2. SHOPPING BAG DRAWER (with Free-Shipping Upsells, Promo Code & Festive Gift Wrap) */
-const GIFT_WRAP_FEE = 120;
-
+/* 2. SHOPPING BAG DRAWER (with Upsells, Promo Code & Free Digital Gift Note Card) */
 export function CartDrawer({
   open,
   lang,
@@ -188,10 +187,8 @@ export function CartDrawer({
   catalogById,
   promoCode = '',
   onApplyPromo,
-  giftWrap = false,
-  onToggleGiftWrap,
-  giftNote = '',
-  onChangeGiftNote,
+  giftCard,
+  onChangeGiftCard,
   onQuickAdd,
   onClose,
   onUpdateQty,
@@ -352,6 +349,15 @@ export function CartDrawer({
               );
             })
           )}
+
+          {/* Complimentary Free Gift Note & Digital Greeting Card (Eid / Birthday / Wedding) */}
+          {cart.length > 0 && giftCard && onChangeGiftCard && (
+            <GiftNoteCardBuilder
+              lang={lang}
+              giftCard={giftCard}
+              onChange={onChangeGiftCard}
+            />
+          )}
         </div>
 
         {/* Sticky Footer Summary + Promo Code Input — Deeper Warm Sandstone Contrast */}
@@ -426,71 +432,16 @@ export function CartDrawer({
               </div>
             )}
 
-            {/* Feature #4: Aarong-Style Festive Gift Wrap (+৳ 120) & Personal Note */}
-            {onToggleGiftWrap && (
-              <div className="pb-2.5 border-b border-[#D8CBB9]">
-                <label className="flex items-center justify-between gap-2 cursor-pointer">
-                  <span className="flex items-center gap-2 text-xs font-semibold text-[#1E1815]">
-                    <Gift className="w-4 h-4 text-[#8B223C] shrink-0" />
-                    <span>
-                      {isBn
-                        ? `ফেস্টিভ গিফট বক্স ও কার্ড (+${formatTk(GIFT_WRAP_FEE)})`
-                        : `Add Festive Gift Box & Card (+${formatTk(GIFT_WRAP_FEE)})`}
-                    </span>
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={giftWrap}
-                    onChange={(e) => onToggleGiftWrap(e.target.checked)}
-                    className="accent-[#8B223C] w-4 h-4 cursor-pointer"
-                  />
-                </label>
-                {giftWrap && onChangeGiftNote && (
-                  <div className="mt-2 space-y-1.5 animate-menu-content">
-                    <input
-                      type="text"
-                      maxLength={120}
-                      value={giftNote}
-                      onChange={(e) => onChangeGiftNote(e.target.value)}
-                      placeholder={
-                        isBn
-                          ? 'গিফট কার্ডের মেসেজ লিখুন (ঐচ্ছিক)...'
-                          : 'Personal gift card note (optional)...'
-                      }
-                      className="w-full px-3 py-1.5 rounded-lg bg-white border border-[#D4C4B0] text-xs focus:outline-none focus:border-[#8B223C]"
-                    />
-                    <div className="flex flex-wrap gap-1">
-                      {(isBn
-                        ? ['ঈদ মোবারক!', 'শুভ জন্মদিন!', 'ভালোবাসাসহ']
-                        : ['Eid Mubarak!', 'Happy Birthday!', 'With Love']
-                      ).map((preset) => (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() => onChangeGiftNote(preset)}
-                          className="text-[10px] px-2 py-0.5 rounded-full bg-[#F7EAED] text-[#8B223C] font-medium hover:bg-[#8B223C] hover:text-white transition-colors cursor-pointer"
-                        >
-                          {preset}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
             <div className="flex justify-between text-xs text-[#6B5E57]">
               <span>{isBn ? 'সাবটোটাল' : 'Subtotal'}</span>
               <span className="font-semibold text-[#1E1815] tabular-nums">
                 {formatTk(summary.subtotal)}
               </span>
             </div>
-            {giftWrap && (
-              <div className="flex justify-between text-xs text-[#6B5E57]">
-                <span>{isBn ? 'ফেস্টিভ গিফট বক্স ও কার্ড' : 'Festive Gift Box & Card'}</span>
-                <span className="font-semibold text-[#1E1815] tabular-nums">
-                  + {formatTk(GIFT_WRAP_FEE)}
-                </span>
+            {giftCard?.enabled && (
+              <div className="flex justify-between text-xs text-[#2E6B47] font-semibold">
+                <span>{isBn ? 'গিফট নোট ও ডিজিটাল কার্ড' : 'Gift Note & Digital Card'}</span>
+                <span>{isBn ? 'ফ্রি' : 'FREE'}</span>
               </div>
             )}
             {summary.discounts.map((d) => (
@@ -501,9 +452,7 @@ export function CartDrawer({
             ))}
             <div className="flex justify-between text-base font-bold text-[#1E1815] pt-2 border-t border-[#ECE4D9]">
               <span>{isBn ? 'মোট' : 'Estimated Total'}</span>
-              <span className="tabular-nums">
-                {formatTk(summary.total + (giftWrap ? GIFT_WRAP_FEE : 0))}
-              </span>
+              <span className="tabular-nums">{formatTk(summary.total)}</span>
             </div>
             <button
               type="button"
@@ -672,6 +621,15 @@ export function WishlistDrawer({
               );
             })
           )}
+
+          {/* Complimentary Free Gift Note & Digital Greeting Card (Eid / Birthday / Wedding) */}
+          {cart.length > 0 && giftCard && onChangeGiftCard && (
+            <GiftNoteCardBuilder
+              lang={lang}
+              giftCard={giftCard}
+              onChange={onChangeGiftCard}
+            />
+          )}
         </div>
 
         {/* Shareable Shortlist Footer (#6b) */}
@@ -719,10 +677,8 @@ export function CheckoutDrawer({
   catalogById,
   promoCode = '',
   onApplyPromo,
-  giftWrap = false,
-  onToggleGiftWrap,
-  giftNote = '',
-  onChangeGiftNote,
+  giftCard,
+  onChangeGiftCard,
   onClose,
   onOrderPlaced,
 }) {
@@ -753,8 +709,7 @@ export function CheckoutDrawer({
   const summary = computeCartSummary(cart, offers, catalogById, promoCode);
   const selectedZone = STORE_INFO.delivery.zones.find((z) => z.id === zone);
   const deliveryFee = selectedZone.charge;
-  const giftFee = giftWrap ? GIFT_WRAP_FEE : 0;
-  const grandTotal = summary.total + deliveryFee + giftFee;
+  const grandTotal = summary.total + deliveryFee;
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -785,8 +740,7 @@ export function CheckoutDrawer({
       payment,
       total: grandTotal,
       itemCount: summary.count,
-      giftWrap,
-      giftNote: giftWrap ? giftNote.trim() : '',
+      giftCard: giftCard?.enabled ? { ...giftCard } : null,
       date: new Date().toLocaleDateString('en-GB'),
       status: 'Confirmed · Preparing at Dhaka Atelier',
     };
@@ -825,7 +779,7 @@ export function CheckoutDrawer({
         </div>
 
         {placedOrder ? (
-          <div className="flex-1 p-6 flex flex-col items-center justify-center text-center">
+          <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center text-center">
             <div className="w-16 h-16 rounded-full bg-[#EAF5EE] text-[#2E6B47] flex items-center justify-center mb-4">
               <CheckCircle2 className="w-9 h-9" />
             </div>
@@ -840,7 +794,7 @@ export function CheckoutDrawer({
                 ? `ধন্যবাদ ${placedOrder.name}! আপনার ${formatTk(placedOrder.total)} টাকার অর্ডারটি আমাদের ঢাকা স্টুডিওতে প্রস্তুত হচ্ছে। আপনি হেডারের "অর্ডার ট্র্যাক" থেকে এটি ট্র্যাক করতে পারবেন।`
                 : `Thank you, ${placedOrder.name}! Your order (${formatTk(placedOrder.total)}) is confirmed and being prepared at our Dhaka hub. You can look up ${placedOrder.id} anytime in Track Order.`}
             </p>
-            <div className="mt-5 w-full max-w-sm p-4 rounded-xl bg-white border border-[#E5DDD2] text-left text-xs space-y-1.5">
+            <div className="mt-4 w-full max-w-sm p-4 rounded-xl bg-white border border-[#E5DDD2] text-left text-xs space-y-1.5">
               <p>
                 <strong>{isBn ? 'ডেলিভারি:' : 'Zone:'}</strong> {placedOrder.zone}
               </p>
@@ -850,13 +804,17 @@ export function CheckoutDrawer({
               <p>
                 <strong>{isBn ? 'ঠিকানা:' : 'Address:'}</strong> {placedOrder.address}
               </p>
-              {placedOrder.giftWrap && (
-                <p className="text-[#8B223C]">
-                  <strong>{isBn ? 'গিফট বক্স:' : 'Festive Gift Box:'}</strong>{' '}
-                  {placedOrder.giftNote || (isBn ? 'যুক্ত করা হয়েছে' : 'Included')}
-                </p>
-              )}
             </div>
+            {placedOrder.giftCard && (
+              <div className="mt-4 w-full max-w-sm text-left">
+                <p className="text-[11px] font-semibold text-[#8B223C] mb-1.5">
+                  {isBn
+                    ? 'আপনার ফ্রি ডিজিটাল গিফট কার্ড প্রস্তুত — এখনই শেয়ার করুন:'
+                    : 'Your Free Digital Gift Card is ready — share or save anytime:'}
+                </p>
+                <GiftCardPreview card={placedOrder.giftCard} lang={lang} showActions />
+              </div>
+            )}
             <button
               type="button"
               onClick={onClose}
@@ -1138,40 +1096,13 @@ export function CheckoutDrawer({
                 )}
               </div>
 
-              {/* Festive Gift Wrap & Personal Note inside Checkout (#4) */}
-              {onToggleGiftWrap && (
-                <div className="p-3.5 rounded-xl bg-white border border-[#E5DDD2] space-y-2">
-                  <label className="flex items-center justify-between gap-2 cursor-pointer">
-                    <span className="flex items-center gap-2 text-xs font-semibold text-[#1E1815]">
-                      <Gift className="w-4 h-4 text-[#8B223C] shrink-0" />
-                      <span>
-                        {isBn
-                          ? `ফেস্টিভ গিফট বক্স ও কার্ড (+${formatTk(GIFT_WRAP_FEE)})`
-                          : `Festive Gift Box & Personal Card (+${formatTk(GIFT_WRAP_FEE)})`}
-                      </span>
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={giftWrap}
-                      onChange={(e) => onToggleGiftWrap(e.target.checked)}
-                      className="accent-[#8B223C] w-4 h-4 cursor-pointer"
-                    />
-                  </label>
-                  {giftWrap && onChangeGiftNote && (
-                    <input
-                      type="text"
-                      maxLength={120}
-                      value={giftNote}
-                      onChange={(e) => onChangeGiftNote(e.target.value)}
-                      placeholder={
-                        isBn
-                          ? 'গিফট কার্ডের মেসেজ লিখুন (যেমন: ঈদ মোবারক!)'
-                          : 'Gift card message (e.g. Eid Mubarak!)'
-                      }
-                      className="w-full px-3 py-2 rounded-lg bg-[#FAF7F2] border border-[#DDD3C5] text-xs focus:outline-none focus:border-[#8B223C]"
-                    />
-                  )}
-                </div>
+              {/* Complimentary Free Gift Note & Digital Greeting Card inside Checkout */}
+              {giftCard && onChangeGiftCard && (
+                <GiftNoteCardBuilder
+                  lang={lang}
+                  giftCard={giftCard}
+                  onChange={onChangeGiftCard}
+                />
               )}
 
               {error && (
@@ -1203,12 +1134,10 @@ export function CheckoutDrawer({
                   {formatTk(deliveryFee)}
                 </span>
               </div>
-              {giftWrap && (
-                <div className="flex justify-between text-xs text-[#6B5E57]">
-                  <span>{isBn ? 'ফেস্টিভ গিফট বক্স ও কার্ড' : 'Festive Gift Box & Card'}</span>
-                  <span className="font-semibold text-[#1E1815] tabular-nums">
-                    + {formatTk(GIFT_WRAP_FEE)}
-                  </span>
+              {giftCard?.enabled && (
+                <div className="flex justify-between text-xs text-[#2E6B47] font-semibold">
+                  <span>{isBn ? 'গিফট নোট ও ডিজিটাল কার্ড' : 'Gift Note & Digital Card'}</span>
+                  <span>{isBn ? 'ফ্রি' : 'FREE'}</span>
                 </div>
               )}
               <div className="flex justify-between items-baseline pt-2 border-t border-[#ECE4D9]">

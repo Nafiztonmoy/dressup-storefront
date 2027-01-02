@@ -158,8 +158,13 @@ export default function App() {
   const [orders, setOrders] = useState(() => readStorage(ORDERS_KEY, []));
   const [recentlyViewedIds, setRecentlyViewedIds] = useState(() => readStorage(RECENT_KEY, []));
   const [promoCode, setPromoCode] = useState('');
-  const [giftWrap, setGiftWrap] = useState(false);
-  const [giftNote, setGiftNote] = useState('');
+  const [giftCard, setGiftCard] = useState({
+    enabled: false,
+    theme: 'eid',
+    to: '',
+    from: '',
+    note: '',
+  });
   const [installPrompt, setInstallPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(
     () =>
@@ -584,10 +589,8 @@ export default function App() {
           setPromoCode(code);
           if (code) showToast(lang === 'bn' ? `প্রোমো কোড ${code} প্রয়োগ হয়েছে` : `Promo ${code} applied!`);
         }}
-        giftWrap={giftWrap}
-        onToggleGiftWrap={setGiftWrap}
-        giftNote={giftNote}
-        onChangeGiftNote={setGiftNote}
+        giftCard={giftCard}
+        onChangeGiftCard={setGiftCard}
         onQuickAdd={(p, opt, price) => addToCart(p, opt, price, 1)}
         onClose={() => setCartOpen(false)}
         onUpdateQty={updateCartQty}
@@ -624,17 +627,14 @@ export default function App() {
           setPromoCode(code);
           if (code) showToast(lang === 'bn' ? `প্রোমো কোড ${code} প্রয়োগ হয়েছে` : `Promo ${code} applied!`);
         }}
-        giftWrap={giftWrap}
-        onToggleGiftWrap={setGiftWrap}
-        giftNote={giftNote}
-        onChangeGiftNote={setGiftNote}
+        giftCard={giftCard}
+        onChangeGiftCard={setGiftCard}
         onClose={() => setCheckoutOpen(false)}
         onOrderPlaced={(order) => {
           setOrders((prev) => [order, ...prev]);
           setCart([]);
           setPromoCode('');
-          setGiftWrap(false);
-          setGiftNote('');
+          setGiftCard({ enabled: false, theme: 'eid', to: '', from: '', note: '' });
         }}
       />
 
