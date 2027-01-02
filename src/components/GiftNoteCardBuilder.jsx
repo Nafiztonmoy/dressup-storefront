@@ -23,14 +23,6 @@ export const GIFT_THEMES = [
     subHex: '#D5EAE2',
     badgeBg: 'rgba(243, 210, 131, 0.16)',
     canvasColors: ['#18594D', '#0D352E', '#071E1A'],
-    presetsEn: [
-      'Eid Mubarak! Wishing you endless joy & warmth.',
-      'Warm Eid wishes from our family to yours!',
-    ],
-    presetsBn: [
-      'ঈদ মোবারক! আপনার জীবন আনন্দে ভরে উঠুক।',
-      'পরিবারের সবার পক্ষ থেকে ঈদের শুভেচ্ছা!',
-    ],
   },
   {
     id: 'birthday',
@@ -51,14 +43,6 @@ export const GIFT_THEMES = [
     subHex: '#F9DCE4',
     badgeBg: 'rgba(252, 225, 156, 0.16)',
     canvasColors: ['#9E2243', '#6E152D', '#3F0A18'],
-    presetsEn: [
-      'Happy Birthday! Hope your day is as special as you.',
-      'Wishing you love, joy & timeless moments!',
-    ],
-    presetsBn: [
-      'শুভ জন্মদিন! তোমার দিনটি হোক অনেক সুন্দর।',
-      'অনেক ভালোবাসা ও শুভকামনা রইল!',
-    ],
   },
   {
     id: 'wedding',
@@ -80,14 +64,6 @@ export const GIFT_THEMES = [
     subHex: '#634F45',
     badgeBg: 'rgba(139, 34, 60, 0.1)',
     canvasColors: ['#FFFDF9', '#F6EADB', '#E8D4B8'],
-    presetsEn: [
-      'Congratulations on your wedding! Wishing you forever joy.',
-      'May your new journey together be blessed with love!',
-    ],
-    presetsBn: [
-      'শুভ বিবাহ! আপনাদের নতুন জীবনের জন্য অনেক শুভকামনা।',
-      'চিরকাল সুখী ও সুন্দর থাকুন!',
-    ],
   },
 ];
 
@@ -587,7 +563,6 @@ export default function GiftNoteCardBuilder({
   compact = false,
 }) {
   const isBn = lang === 'bn';
-  const theme = getTheme(giftCard.theme);
   const update = (patch) => onChange({ ...giftCard, ...patch });
 
   return (
@@ -707,7 +682,7 @@ export default function GiftNoteCardBuilder({
             />
           </div>
 
-          {/* Personal Note + Quick Theme Presets */}
+          {/* Personal Note */}
           <input
             type="text"
             maxLength={140}
@@ -720,19 +695,6 @@ export default function GiftNoteCardBuilder({
             }
             className="w-full px-3 py-1.5 rounded-lg bg-white border border-[#D4C4B0] text-xs focus:outline-none focus:border-[#8B223C]"
           />
-
-          <div className="flex flex-wrap gap-1">
-            {(isBn ? theme.presetsBn : theme.presetsEn).map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => update({ note: preset })}
-                className="text-[10px] px-2 py-0.5 rounded-full bg-[#F7EAED] text-[#8B223C] font-medium hover:bg-[#8B223C] hover:text-white transition-colors cursor-pointer"
-              >
-                {preset}
-              </button>
-            ))}
-          </div>
 
           {/* Luxury Foil-Embossed Live Card Preview + Download/WhatsApp */}
           <GiftCardPreview card={giftCard} lang={lang} compact={compact} showActions />
